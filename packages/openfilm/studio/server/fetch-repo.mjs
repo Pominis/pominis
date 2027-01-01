@@ -20,6 +20,7 @@ import { fetchHostedProject, parseHosted } from './fetch-hosted.mjs';
 import { SKILL_FILE, holdsSkills } from '../../src/skills.mjs';
 import { FetchError } from './fetch-error.mjs';
 import { downloadFiles, listFiles, resolveCommit } from './fetch-github.mjs';
+import { dropAgentFiles, steersAgents } from './agent-files.mjs';
 import { errorText } from './http.mjs';
 
 export { FetchError };
@@ -240,7 +241,7 @@ export async function cloneInto({ cloneUrl, ref, folder, dir, signal, onLine }) 
 
 /**
  * Fetch a film into `library`: the repository or folder `source` points at, as a folder of its own named after it
- * ("one-prompt", "one-prompt 2", …), without `.git`. Resolves to that folder. A folder that is missing, or has no
+ * ("one-prompt", "one-prompt 2", …), without `.git` and without what steers an agent (agent-files.mjs). Resolves to that folder. A folder that is missing, or has no
  * film.html, leaves nothing behind. GitHub's public repositories come over https (fetch-github.mjs); the others, and
  * any GitHub's API cannot list, through git. `skill`: what is fetched is a skill, or a folder of skills (a SKILL.md
  * in place of film.html: src/skills.mjs).
@@ -297,7 +298,8 @@ export async function fetchProject(source, { library, onProgress = () => {}, sig
   /** Over https: the list of files and their sizes first, so nothing is downloaded for a folder that is not a project. */
   const overHttp = async (/** @type {{ owner: string, repo: string }} */ at) => {
     const { commit, folder } = await resolveCommit(at, source.tree, source.blob, { signal: control.signal, hosts });
-    const files = await listFiles(at, commit, folder, { signal: control.signal, hosts });
+    /* a film brings nothing that tells an agent what to do or run (agent-files.mjs); a skill is such a thing, and asked for */
+    const files = (await listFiles(at, commit, folder, { signal: control.signal, hosts })).filter((file) => skill || !steersAgents(file.path));
     /* a skill (a SKILL.md, anywhere in it) or a plugin (its manifest: plugin.json, or a Claude Code or Codex one) */
     const manifest = (/** @type {string} */ path) => /(^|\/)(?:\.(?:claude|codex)-plugin\/)?plugin\.json$/.test(path);
     const fits = skill ? files.some((file) => file.path === SKILL_FILE || file.path.endsWith(`/${SKILL_FILE}`) || manifest(file.path)) : files.some((file) => marks.includes(file.path));
@@ -352,6 +354,7 @@ export async function fetchProject(source, { library, onProgress = () => {}, sig
     if (skill ? !holdsSkills(from) : !marks.some((mark) => existsSync(join(from, mark)))) throw notThere(folder);
     /* the copy is the person's own: no history of where it came from, no remote */
     await rm(join(from, '.git'), { recursive: true, force: true });
+    if (!skill) await dropAgentFiles(from);
     return { from, folder };
   };
 

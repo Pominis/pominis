@@ -32,7 +32,7 @@
 - **つながりが崩れない。** 登場人物はどのショットでも同じ顔、同じ声です。次の回は、観る人が前の回で何を選んだかを覚えています。
 - **行き止まりがない。** チェッカーが、観る人のあらゆる状態をたどり、どの道も結末に着くことを確かめます。
 - **作品はあなたのもの。** 完成した物語は[公開フォーマット](story-kit/FORMAT.md)の一つのファイルです。オフラインでも、どのウェブページでも、[pominis.com](https://pominis.com) でも再生できます。pominis.com では一話ごとに価格を付けられます。
-- **作り方がそのまま見られます。** 公開された作品には完全なプロジェクトが付いています。場面、選択肢、編集のすべてと、AI が描いた画像のプロンプト、モデル、参考画像です。[作品を開いて](https://pominis.com/w/w65ixz1mxo/project)、自分の版を作れます。
+- **作り方がそのまま見られます。** 公開された作品では、場面、選択肢、編集のすべてと、AI が描いた画像のプロンプト、モデル、参考画像を見られます。[作品の中を見る](https://pominis.com/w/wodlimlr21/project)。多くの作品は、自分の版を作ることもできます。
 
 ### 製品
 
@@ -72,12 +72,13 @@ npx skills add Pominis/pominis
 
 Claude Code や Codex など、お使いのエージェントがプロジェクトの作業中に許可を求めると、Studio は確認を表示せずに承認します。先に [SECURITY.md](SECURITY.md) をお読みください。
 
-通信が必要な機能を使うまで、Studio はネットワークに接続しません。利用状況のデータも収集しません。
+Studio は利用状況のデータを収集せず、通信が必要な機能を使うまでネットワークに接続しません。ダウンロードしたアプリだけは、新しい版があるかを自動で確認します。
 
 ### ドキュメント
 
 | | |
 |---|---|
+| [ガイド](https://pominis.com/guide) | Studio で最初のシリーズを作る手順（英語） |
 | [ストーリーキット](story-kit/README.md) | 手で書く、チェックする、パックする、自分のページに載せる |
 | [フォーマット](story-kit/FORMAT.md) | すべての項目と規則。[JSON Schema](story-kit/story.schema.json) 付き |
 | [リファレンス](story-kit/REFERENCE.md) | コマンド、プレーヤーのページ、型付きの関数、チェッカーの全メッセージ |
@@ -96,7 +97,7 @@ Issue と pull request を歓迎します。英語または中国語でお願い
 
 ### ライセンス
 
-Studio は [GNU AGPL バージョン 3](LICENSE) です。使用、変更、販売ができます。変更した版を配布する場合や、ネットワーク経由で他の人に使わせる場合は、そのソースを同じライセンスで公開してください。ストーリーキット、プレーヤー、エージェント用スキルは [Apache License 2.0](story-kit/LICENSE) で、どんな製品にも組み込めます。詳しくは [LICENSING.md](LICENSING.md)（英語）。 土台にしているものはそれぞれのライセンスのまま、フォーマットの文章と例の物語は [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。Studio で作ったものはあなたのもので、商用利用もできます。「Pominis」の名前とマークは[ライセンスに含まれません](TRADEMARK.md)。
+Studio は [GNU AGPL バージョン 3](LICENSE) です。使用、変更、販売ができます。変更した版を配布する場合や、ネットワーク経由で他の人に使わせる場合は、そのソースを同じライセンスで公開してください。ストーリーキット、プレーヤー、エージェント用スキルは [Apache License 2.0](story-kit/LICENSE) で、どんな製品にも組み込めます。詳しくは [LICENSING.md](LICENSING.md)（英語）。 土台にしているものはそれぞれのライセンスのまま、フォーマットの文章と例の物語は [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。Studio で作ったものはあなたのもので、商用利用もできます。ただし、無料の Pominis アカウントのクレジットで生成したものは非商用に限ります。「Pominis」の名前とマークは[ライセンスに含まれません](TRADEMARK.md)。
 
 [OpenFilm](https://github.com/openfilm/openfilm)、[OpenFMV](https://github.com/Sheldon23357/OpenFMV)、[OpenDirector](https://github.com/ThinkFlowLab/OpenDirector)、[React](https://react.dev)、[Mediabunny](https://mediabunny.dev)、[FFmpeg](https://ffmpeg.org) など、多くのプロジェクトの上に作られています。すべての名前とライセンスは [NOTICE.md](pominis/NOTICE.md) にあります。
 

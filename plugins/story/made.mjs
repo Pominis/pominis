@@ -12,7 +12,6 @@ export const RECORDS = '.openfilm/media-made.json';
 /** What can be asked for again with the same words. Voices are not among them: who speaks, and how, stands in `notes.cast`. */
 export const KINDS = ['image', 'video', 'music', 'sfx'];
 const SETTINGS = ['ratio', 'size', 'resolution', 'quality', 'duration', 'seconds'];
-const LONG = 8000;
 const plain = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const words = (value, most) => (typeof value === 'string' && value.trim() ? value.trim().slice(0, most) : undefined);
 const short = (value) => (typeof value === 'number' && Number.isFinite(value) ? value : words(value, 40));
@@ -21,7 +20,7 @@ const filled = (thing) => Object.fromEntries(Object.entries(thing).filter(([, va
 /** One of them as it may stand in a package, whoever wrote it; null: it says nothing. `files`: which of those it was given are there. */
 export function recordOf(one, files = () => null) {
   if (!plain(one) || !KINDS.includes(one.kind)) return null;
-  const prompt = words(one.prompt, LONG);
+  const prompt = words(one.prompt, Infinity); /* as long as it is: what a model takes, it says itself */
   if (!prompt) return null;
   const settings = filled(Object.fromEntries(SETTINGS.map((name) => [name, short(plain(one.settings) ? one.settings[name] : undefined)])));
   const from = [

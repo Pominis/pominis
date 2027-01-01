@@ -561,7 +561,7 @@ export async function anewFrom(at, { scene, picture: number, how = '', pick = nu
   const item = held?.studio?.clips?.[scene]?.pictures?.[number - 1]?.item;
   const one = item && [...(about?.pictures.values() ?? [])].find((one) => one.now === item && !one.came);
   const most = forScenes(await serviceFor('image', pick))?.model.spec?.refs ?? 1;
-  const wish = String(how).trim().slice(0, 600);
+  const wish = String(how).trim();
   if (!one) return asTheyDid(at.root, item, wish, most);
   if (!one.prompt || one.open?.length) return null;
   const { prompt, refs, ratio } = told(held, about, one, most, new Map());

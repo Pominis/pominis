@@ -523,7 +523,9 @@ async function planned(root, story, keep) {
     met.add(one.key);
     one.had = await shelf.has(one.key);
     const { size } = await stat(join(root, one.name));
-    bytes += one.had?.bytes ?? (stays(one) ? size : Math.min(SIZE[one.kind.split(' ').at(-1)] ?? 115_000, size));
+    // a clip goes along about as large as it is; of the others one knows what comes of them
+    bytes +=
+      one.had?.bytes ?? (stays(one) || one.kind.endsWith('clip') ? size : Math.min(SIZE[one.kind.split(' ').at(-1)] ?? 115_000, size));
     if (!one.had) {
       todo.push(key);
       effort += weight(one);

@@ -32,20 +32,20 @@
 - **前后一致。** 人物在每个镜头中的形象和声音保持一致；下一集会记住观众在上一集的选择。
 - **没有死路。** 检查器遍历观众可能处于的每一种状态，证明每条路线都能到达结局。
 - **作品归你。** 完成的故事是一个文件，采用[开放格式](story-kit/FORMAT.zh-CN.md)。可以离线播放，可以放在任何网页上，也可以发布到 [pominis.com](https://pominis.com) 并为每一集定价。
-- **作品自带制作过程。** 开放的作品附有完整项目：每个场景、选择和剪辑，以及 AI 画面的提示词、模型和参考图。[打开一部看看](https://pominis.com/zh/w/w65ixz1mxo/project)，并在此基础上改编。
+- **作品自带制作过程。** 开放的作品可以查看每个场景、选择和剪辑，以及 AI 画面的提示词、模型和参考图。[打开一部看看](https://pominis.com/zh/w/wodlimlr21/project)。其中许多可以改编。
 
 ### 产品
 
 | | 适合 |
 |---|---|
-| [桌面版](https://pominis.com/zh/download) | 在自己的电脑上创作，文件留在本地，断网也能使用。支持 macOS 和 Windows |
+| [桌面版](https://pominis.com/zh/download) | 在自己的电脑上创作，文件留在本地，断网也能使用。支持 macOS（Apple 芯片）和 Windows |
 | [网页版 Studio](https://studio.pominis.com) | 无需安装，立即开始 |
 | [pominis.com](https://pominis.com/zh) | 观看他人的作品，发布自己的作品，可免费，也可自行定价 |
 | [故事工具包](story-kit) | 把故事放到自己的网页上，或制作自己的播放器和工具：`npx pominis-story` |
 
 ### 安装
 
-**桌面应用**，支持 macOS 和 Windows，推荐使用：[pominis.com/download](https://pominis.com/zh/download)
+**桌面应用**，支持 macOS（Apple 芯片）和 Windows，推荐使用：[pominis.com/download](https://pominis.com/zh/download)
 
 **在浏览器中使用**，无需安装：[studio.pominis.com](https://studio.pominis.com)
 
@@ -72,12 +72,13 @@ npx skills add Pominis/pominis
 
 Claude Code、Codex 等你自己的助手在处理项目时请求许可，Studio 会直接批准，不向你显示该请求。使用前请阅读 [SECURITY.md](SECURITY.md#中文)。
 
-在你使用需要联网的功能之前，Studio 不会发起网络请求，也不收集任何使用数据。
+Studio 不收集任何使用数据；在你使用需要联网的功能之前，也不会发起网络请求。只有下载的桌面版会自行检查是否有新版本。
 
 ### 文档
 
 | | |
 |---|---|
+| [使用指南](https://pominis.com/zh/guide) | 在 Studio 中制作第一部互动剧集 |
 | [故事工具包](story-kit/README.zh-CN.md) | 手动编写、检查、打包，将故事放到自己的网页上 |
 | [格式说明](story-kit/FORMAT.zh-CN.md) | 每个字段和规则，附 [JSON Schema](story-kit/story.schema.json) |
 | [参考](story-kit/REFERENCE.md) | 命令、播放器页面、带类型的函数、检查器的每条提示 |
@@ -94,7 +95,7 @@ Claude Code、Codex 等你自己的助手在处理项目时请求许可，Studio
 
 ### 许可
 
-Studio 使用 [GNU AGPL 第 3 版](LICENSE)：可以使用、修改和销售；如果对外提供修改版，或让他人通过网络使用修改版，须以同一许可公开其源代码。故事工具包、播放器和助手技能使用 [Apache License 2.0](story-kit/LICENSE)，可放入任何产品。详见 [LICENSING.md](LICENSING.md)（英文）。我们所依赖的项目保留各自的许可，格式说明和示例故事采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。使用 Studio 制作的作品归你所有，可用于商业用途。“Pominis” 名称和标志[不在许可范围内](TRADEMARK.md)。
+Studio 使用 [GNU AGPL 第 3 版](LICENSE)：可以使用、修改和销售；如果对外提供修改版，或让他人通过网络使用修改版，须以同一许可公开其源代码。故事工具包、播放器和助手技能使用 [Apache License 2.0](story-kit/LICENSE)，可放入任何产品。详见 [LICENSING.md](LICENSING.md)（英文）。我们所依赖的项目保留各自的许可，格式说明和示例故事采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。使用 Studio 制作的作品归你所有，可用于商业用途；使用免费 Pominis 账号的积分生成的内容，仅限非商业用途。“Pominis” 名称和标志[不在许可范围内](TRADEMARK.md)。
 
 使用了 [OpenFilm](https://github.com/openfilm/openfilm)、[OpenFMV](https://github.com/Sheldon23357/OpenFMV)、[OpenDirector](https://github.com/ThinkFlowLab/OpenDirector)、[React](https://react.dev)、[Mediabunny](https://mediabunny.dev)、[FFmpeg](https://ffmpeg.org) 等项目，全部名单和许可见 [NOTICE.md](pominis/NOTICE.md)。
 

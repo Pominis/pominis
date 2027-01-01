@@ -8,7 +8,7 @@ In an installed build, choose **Help → Open Source Licenses and Notices**. On 
 press Alt if the menu bar is hidden. The file manager selects `THIRD_PARTY_NOTICES.md` inside
 `Contents/Resources/licenses` on macOS or `resources/licenses` on Windows and Linux.
 
-OpenFilm's [MIT license](../../LICENSE) covers its own desktop code. The folder also contains
+OpenFilm's [MIT license](../../packages/openfilm/LICENSE) covers its own desktop code. The folder also contains
 Electron's license, [source and patch locations](scripts/ELECTRON-SOURCE.txt), Chromium credits and dependency notices. The adjacent `runtime` directory
 contains the notices and source information shipped with the separate programs.
 

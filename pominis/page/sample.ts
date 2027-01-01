@@ -27,10 +27,10 @@ export async function laySample(language: string): Promise<void> {
   told = language;
   setTimeout(() => page.toggleAttribute('data-laying', false), 500);
 }
-export async function openSample(): Promise<void> {
+export async function openSample(at: 'play' | 'story' = 'play'): Promise<void> {
   const { project } = await asked(tongue(), false);
   if (!project) return;
-  openNext(project.id, 'play');
+  openNext(project.id, at);
   studioHost?.tabs?.open(project.id);
 }
 /** What its card says it is. */

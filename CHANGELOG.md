@@ -39,7 +39,7 @@ The first public release.
 
 **Privacy, security and licence**
 
-- The Studio does not contact Pominis until you sign in, publish or open the community. A shared story ends with the line "Made with Pominis Studio", which you can turn off.
+- The Studio does not contact Pominis until you sign in, publish or open the community; the downloaded app also looks for a newer version. A shared story ends with the line "Made with Pominis Studio", which you can turn off.
 - The built-in assistant runs its commands in a sandbox. Claude Code, Codex and other agents can do on this computer what you can: see [SECURITY.md](SECURITY.md).
 - The Studio is under the GNU AGPL, version 3; the story kit, the player and the skill are under the Apache License 2.0 ([LICENSING.md](LICENSING.md)). The video editor is OpenFilm 0.6.1, under MIT ([NOTICE](NOTICE)).
 

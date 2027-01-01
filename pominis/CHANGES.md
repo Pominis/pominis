@@ -87,4 +87,4 @@ Fixed here by a build rule or in a file of ours:
 Not fixed here:
 
 16. `chat-quote-dom.ts`, `selectionToCandidate`: a triple click on the last paragraph of an answer selects past its end, and "Comment, Quote, Copy" does not appear.
-17. `common.mjs`, `modelOf`: a model the service does not know is silently replaced by the first of its list, and billed.
+17. `common.mjs`, `modelOf`: a model the service does not know is silently replaced by the first of its list, and billed. Our own sound service refuses it (`pominis/money/openrouter-sound.mjs`).

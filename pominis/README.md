@@ -37,7 +37,7 @@ This builds the desktop app on a Mac; it needs Xcode's command line tools and 5 
 
 `pominis/dev/try-app.sh` tests the app without showing a window. `POMINIS_APP="<path>/Pominis Studio.app" pominis/dev/walk.sh en` walks through the Studio with the app's files.
 
-- **The app is not signed.** With a Developer ID, `POMINIS_SIGN` signs and notarizes it (`dev/app.sh`).
+- **An app you build yourself is not signed.** With a Developer ID, `POMINIS_SIGN` signs and notarizes it (`dev/app.sh`).
 - **To distribute it**, put the files of `.dev/app/out` and `app/install.sh` at one address and enter that address as `BRAND.app.downloads`. The app looks for updates only if `BRAND.app.updates` is set: [`app/UPDATES.md`](app/UPDATES.md).
 - **It can be installed beside OpenFilm.** Its data is in `~/.pominis-studio`, `~/Movies/Pominis Studio` and `~/Library/Application Support/Pominis Studio`; it uses port 4717 and `pominis-studio://` links. To open a project made with `start.sh`, choose File, Open Project… and look in `~/PominisStudio/Projects`.
 

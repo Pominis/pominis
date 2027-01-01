@@ -14,6 +14,7 @@ import { openProject } from '../../../packages/openfilm/studio/ui/src/lib/naviga
 import { sideHistory } from '../../../packages/openfilm/studio/ui/src/lib/side-history.ts';
 import { openNext } from '../doors.ts';
 import { share } from '../MyStories.tsx';
+import { openSample } from '../sample.ts';
 import { by } from '../tongue.ts';
 
 const STEPS = ['make', 'see', 'ring', 'save'] as const satisfies readonly Deed[];
@@ -63,10 +64,11 @@ const keep = (shut: boolean) => {
   }
   return shut;
 };
-/** To the last project there is, or the one that is open; to the box on the home where there is none. */
+/** To the last project there is, or the one that is open. Where there is none, what can be played and changed is the example; the rest begins in the box on the home. */
 async function lead(step: Step, here: string | null): Promise<void> {
   const mine = (await api.projects().catch(() => [])).filter((one) => !one.missing && !(one as { example?: boolean }).example);
   const last = mine.find(({ id }) => id === here) ?? [...mine].sort((a, b) => (b.openedAt ?? 0) - (a.openedAt ?? 0))[0];
+  if (!last && (step === 'see' || step === 'ring')) return openSample(step === 'see' ? 'play' : 'story');
   if (step === 'make' || !last) {
     sideHistory.open({ page: 'home' });
     window.setTimeout(() => box()?.focus(), 300);

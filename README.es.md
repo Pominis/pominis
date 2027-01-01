@@ -32,7 +32,7 @@ Escribe una frase y haz una serie que se puede jugar: una IA la escribe, la dibu
 - **Todo encaja.** Los personajes tienen la misma cara y la misma voz en cada plano, y el episodio siguiente sabe qué eligió el espectador en el anterior.
 - **Nadie se queda atascado.** Un verificador recorre todos los estados en los que puede estar un espectador y demuestra que cada camino llega a un final.
 - **Es tuya.** Una historia terminada es un solo archivo en un [formato abierto](story-kit/FORMAT.md). Se reproduce sin conexión, en cualquier página web o en [pominis.com](https://pominis.com), donde puedes poner precio a cada episodio.
-- **Mira cómo se hizo.** Una obra abierta trae su proyecto completo, con cada escena, decisión y corte, y el prompt, el modelo y las imágenes de referencia de lo que dibujó la IA. [Abre una](https://pominis.com/w/w65ixz1mxo/project) y haz tu propia versión.
+- **Mira cómo se hizo.** Una obra abierta muestra cada escena, decisión y corte, y el prompt, el modelo y las imágenes de referencia de lo que dibujó la IA. [Mira una por dentro](https://pominis.com/w/wodlimlr21/project). De muchas puedes hacer tu propia versión.
 
 ### Productos
 
@@ -72,12 +72,13 @@ El asistente puede ser Claude Code, Codex u otro en el que ya hayas iniciado ses
 
 Cuando Claude Code, Codex u otro agente tuyo pide permiso mientras trabaja en un proyecto, el Studio lo concede sin mostrarte la solicitud: lee antes [SECURITY.md](SECURITY.md).
 
-El Studio no hace peticiones de red hasta que usas algo que las necesita, y no recoge datos de uso.
+El Studio no recoge datos de uso y no hace peticiones de red hasta que usas algo que las necesita. Solo la app descargada comprueba por sí misma si hay una versión nueva.
 
 ### Documentación
 
 | | |
 |---|---|
+| [Guía](https://pominis.com/guide) | cómo hacer tu primera serie en el Studio (en inglés) |
 | [Kit de historias](story-kit/README.md) | escribir a mano, verificar, empaquetar, poner una historia en tu página |
 | [El formato](story-kit/FORMAT.md) | todos los campos y reglas, con un [JSON Schema](story-kit/story.schema.json) |
 | [Referencia](story-kit/REFERENCE.md) | comandos, la página del reproductor, funciones con tipos, todos los mensajes del verificador |
@@ -96,7 +97,7 @@ Los issues y los pull requests son bienvenidos, en inglés o en chino. [CONTRIBU
 
 ### Licencia
 
-El Studio está bajo la [GNU AGPL, versión 3](LICENSE): úsalo, cámbialo y véndelo, y comparte el código de toda versión modificada que entregues o dejes usar a través de una red. El kit de historias, el reproductor y la habilidad para agentes están bajo la [Apache License 2.0](story-kit/LICENSE) y caben en cualquier producto. Los detalles, en [LICENSING.md](LICENSING.md). Aquello en lo que nos apoyamos conserva la suya, y el texto del formato y las historias de ejemplo están bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lo que haces con el Studio es tuyo, también para uso comercial. El nombre «Pominis» y su signo [no forman parte de la licencia](TRADEMARK.md).
+El Studio está bajo la [GNU AGPL, versión 3](LICENSE): úsalo, cámbialo y véndelo, y comparte el código de toda versión modificada que entregues o dejes usar a través de una red. El kit de historias, el reproductor y la habilidad para agentes están bajo la [Apache License 2.0](story-kit/LICENSE) y caben en cualquier producto. Los detalles, en [LICENSING.md](LICENSING.md). Aquello en lo que nos apoyamos conserva la suya, y el texto del formato y las historias de ejemplo están bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lo que haces con el Studio es tuyo, también para uso comercial; lo que generas con los créditos de una cuenta gratuita de Pominis es para uso no comercial. El nombre «Pominis» y su signo [no forman parte de la licencia](TRADEMARK.md).
 
 Hecho con [OpenFilm](https://github.com/openfilm/openfilm), [OpenFMV](https://github.com/Sheldon23357/OpenFMV), [OpenDirector](https://github.com/ThinkFlowLab/OpenDirector), [React](https://react.dev), [Mediabunny](https://mediabunny.dev), [FFmpeg](https://ffmpeg.org) y muchos más: [NOTICE.md](pominis/NOTICE.md) los nombra a todos, con sus licencias.
 

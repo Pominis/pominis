@@ -22,6 +22,8 @@ const LIBRARY = [
   [/OpenFilm(\\?['’]s) (?:own )?(music|sound effects|stickers)/g, 'the free library$1 $2'],
   [/OpenFilm\\?['’]s (?:own |free )*library/g, 'the free library'],
   [/OpenFilm['’]s own packs/g, 'its own packs'],
+  [/OpenFilm(\\?['’]s) vector search/g, 'the free library$1 vector search'],
+  [/OpenFilm 的向量检索/g, '免费素材库的向量检索'],
   [/OpenFilm (?:自己)?的(?:免费)?素材库/g, '免费素材库'],
   [/OpenFilm の(?:無料)?ライブラリ/g, '無料ライブラリ'],
   [/OpenFilm(?:의)? (?:무료 )?라이브러리/g, '무료 라이브러리'],
@@ -117,7 +119,7 @@ const js = JSON.stringify;
 const KEEPERS = "['openfilm', 'riverisbuilding']";
 export const RULES = [
   /* Assets shows the words a picture was made with, to be read and copied: whole, and not their first 400 letters */
-  { file: 'plugins/canvas/made.mjs', from: 'const PROMPT_MAX = 400;', to: 'const PROMPT_MAX = 8000;' },
+  { file: 'plugins/canvas/made.mjs', from: 'const PROMPT_MAX = 400;', to: 'const PROMPT_MAX = Infinity;' },
   { file: `${SRC}openfilm-command.mjs`, from: 'sq(`${bin}/openfilm`)', to: `sq(\`\${bin}/${COMMAND}\`)` },
   {
     file: `${SRC}openfilm-command.mjs`,

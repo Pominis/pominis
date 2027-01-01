@@ -9,6 +9,13 @@ A finished storyboard, its pictures and voices, can be played and published as i
    - **What stands in quotation marks is spoken, word for word, and nothing else is.** It is the line of the story exactly. A sign or a letter is named without quotation marks.
    - `opts.sec` is as long as the recording. Longer than eight seconds a face begins to drift: propose to make two lines of it.
    - Leave the recording (`film-s1-…-voice`) and the model as they are.
+   - **What the body does, not what is felt**: the jaw, the breath, where the eyes go, a hand that stops. Whoever listens answers with the face before the line is over.
+   - **What is there, not what is missing**: "falls on his face", "exactly three people". What one forbids tends to appear.
+   - Words may be many, a moment may not be crowded. What does not come after a few tries is not said better but made simpler, or two shots.
+   - A hard movement is under way when the shot begins ("already mid-swing"), never in its middle.
+   - Left and right are the camera's; where somebody stands is said from things that stay, in metres, the same in every shot of the scene, and the camera keeps to its side.
+   - Size needs a measure beside it: "his hand as wide as the car".
+   - No music in a clip, only what one would hear there.
 3. Then stop. Say in two sentences what lies there and what it costs, and that they press "Make all" (全部生成) at the group, or one shot first. Only when they ask you to make them: `pominis media get video` for one shot after the other, with the note's words and the node's prompt, `--input-reference` its picture and `--voice` its recording (`--first-frame` where there is none), `--model` and `--duration` as on the node, and add each file as the node's version. The Studio asks the person for each.
 
 What was made goes to its line by itself, in the language that is spoken. When the words of a line change afterwards, `pominis story film` lays that shot anew.

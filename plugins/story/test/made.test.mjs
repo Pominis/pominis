@@ -89,7 +89,7 @@ test('a package comes from anybody: only words are taken for words, and only its
     recordOf(
       {
         kind: 'image',
-        prompt: ` ${'x'.repeat(9000)}`,
+        prompt: ` ${'x'.repeat(40_000)}`,
         model: { a: 1 },
         settings: { ratio: ['1'], size: '1k', evil: 'y' },
         from: ['../../etc', 'images/a.jpg', 7],
@@ -98,7 +98,7 @@ test('a package comes from anybody: only words are taken for words, and only its
     ),
     {
       kind: 'image',
-      prompt: 'x'.repeat(8000),
+      prompt: 'x'.repeat(40_000),
       settings: { size: '1k' },
       from: ['images/a.jpg'],
     },

@@ -271,7 +271,7 @@ export function readPlan(
       pictures.push({ id, prompt: '', like: null, shows: [], page: String(one.own), own: true });
       continue;
     }
-    if (prompt.length < 6 || prompt.length > 1500) wrong.push(`${place}: \`prompt\` says what is seen, in 6 to 1500 signs.`);
+    if (prompt.length < 6) wrong.push(`${place}: \`prompt\` says what is seen, in at least 6 signs.`);
     if (like !== null && !pictures.some((other) => other.id === like))
       wrong.push(`${place}: \`like\` is the id of a picture that stands before it.`);
     const { shows: named, strange } = mentions(prompt, names);

@@ -1,6 +1,6 @@
 # Design references and media credits
 
-OpenFilm's [MIT licence](../LICENSE) covers the project's own code. For bundled dependencies, fonts, icons and
+OpenFilm's [MIT licence](../packages/openfilm/LICENSE) covers the project's own code. For bundled dependencies, fonts, icons and
 binaries, see [third-party notices](../THIRD_PARTY_NOTICES.md). For the media in a particular film, check the
 individual files, the item's listing and the project's credits.
 

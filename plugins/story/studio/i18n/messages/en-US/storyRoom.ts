@@ -108,7 +108,7 @@ export const storyRoom = {
   "story.clip.into": "Add to story",
   "story.clip.alone": "A scene of its own",
   "story.clip.after": "After “{title}”",
-  "story.board.cut": "Cut",
+  "story.board.cut": "Open in Cut",
   "story.board.near": "Open",
   "story.board.oneScene": "Merge into one scene",
   "story.board.single": "Split into scenes",

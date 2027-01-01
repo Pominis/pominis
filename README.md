@@ -32,20 +32,20 @@ Write one sentence and make a series people can play. An AI writes, draws, voice
 - **It stays consistent.** Characters look and sound the same from shot to shot, and the next episode remembers what the viewer chose in the last one.
 - **Nobody gets stuck.** A checker tries every state a viewer can be in and proves that each path reaches an ending.
 - **It belongs to you.** A finished story is one file in an [open format](story-kit/FORMAT.md). It plays offline, on any web page, or on [pominis.com](https://pominis.com), where you can charge for an episode.
-- **See how it was made.** An open work brings its whole project, with every scene, choice and cut, and for what an AI drew the prompt, the model and the reference images. [Open one](https://pominis.com/w/w65ixz1mxo/project) and remix it.
+- **See how it was made.** An open work shows every scene, choice and cut, and for what an AI drew the prompt, the model and the reference images. [Look inside one](https://pominis.com/w/wodlimlr21/project). Many can be remixed.
 
 ### Products
 
 | | For |
 |---|---|
-| [Desktop app](https://pominis.com/download) | working on your own computer, with your files where they are, also offline. macOS and Windows |
+| [Desktop app](https://pominis.com/download) | working on your own computer, with your files where they are, also offline. macOS (Apple silicon) and Windows |
 | [Online Studio](https://studio.pominis.com) | starting right away, with nothing to install |
 | [pominis.com](https://pominis.com) | playing what others have made, and publishing your own, free or at your price |
 | [Story kit](story-kit) | a story on your own page, a player or a tool of your own: `npx pominis-story` |
 
 ### Installation
 
-**As an app** for macOS and Windows, the easiest way: [pominis.com/download](https://pominis.com/download)
+**As an app** for macOS (Apple silicon) and Windows, the easiest way: [pominis.com/download](https://pominis.com/download)
 
 **In your browser**, with nothing to install: [studio.pominis.com](https://studio.pominis.com)
 
@@ -72,12 +72,13 @@ The assistant can be Claude Code, Codex or another agent you are already signed 
 
 When Claude Code, Codex or another agent of yours asks for permission while it works on a project, the Studio approves the request without showing it to you: read [SECURITY.md](SECURITY.md) first.
 
-The Studio makes no network requests until you use something that needs one, and has no telemetry.
+The Studio has no telemetry, and makes no network requests until you use something that needs one. Only the downloaded app asks by itself whether there is a newer version.
 
 ### Documentation
 
 | | |
 |---|---|
+| [Guide](https://pominis.com/guide) | how to make your first series in the Studio |
 | [Story kit](story-kit/README.md) | write by hand, check, pack, and put a story on your own page |
 | [The format](story-kit/FORMAT.md) | every field and rule, with a [JSON Schema](story-kit/story.schema.json) |
 | [Reference](story-kit/REFERENCE.md) | commands, the player's page, typed functions, every checker message |
@@ -94,7 +95,7 @@ Issues and pull requests are welcome, in English or Chinese. [CONTRIBUTING.md](C
 
 ### Licence
 
-The Studio is under the [GNU AGPL, version 3](LICENSE): use, change and sell it, and share the source of any changed version that you give out or let others use over a network. The story kit, the player and the agent skill are under the [Apache License 2.0](story-kit/LICENSE): put them into anything. [LICENSING.md](LICENSING.md) has the details. The projects we build on keep their own licences; the format specification and the example stories are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). What you make with the Studio is yours, including for commercial use. The Pominis name and logo [are not covered by the licence](TRADEMARK.md).
+The Studio is under the [GNU AGPL, version 3](LICENSE): use, change and sell it, and share the source of any changed version that you give out or let others use over a network. The story kit, the player and the agent skill are under the [Apache License 2.0](story-kit/LICENSE): put them into anything. [LICENSING.md](LICENSING.md) has the details. The projects we build on keep their own licences; the format specification and the example stories are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). What you make with the Studio is yours, including for commercial use; what you generate with the credits of a free Pominis account is for non-commercial use. The Pominis name and logo [are not covered by the licence](TRADEMARK.md).
 
 Built with [OpenFilm](https://github.com/openfilm/openfilm), [OpenFMV](https://github.com/Sheldon23357/OpenFMV), [OpenDirector](https://github.com/ThinkFlowLab/OpenDirector), [React](https://react.dev), [Mediabunny](https://mediabunny.dev), [FFmpeg](https://ffmpeg.org) and many more: [NOTICE.md](pominis/NOTICE.md) names all of them, with their licences.
 

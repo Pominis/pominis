@@ -73,7 +73,7 @@ npx skills add Pominis/pominis
 
 ## 来源与许可
 
-这个工具包是 [Pominis Studio](../README.zh-CN.md) 中可以独立使用的部分：规则、播放器和打包工具完全相同。Studio 还可以为故事制作画面、配音和剪辑，并能打开工具包支持的所有故事；`pack` 也接受磁盘上的 Studio 项目（需要 [ffmpeg](https://ffmpeg.org)）。在 [pominis.com](https://pominis.com) 上，观众可以观看此类故事并为其付费。
+这个工具包是 [Pominis Studio](../README.zh-CN.md) 中可以独立使用的部分：规则、播放器和打包工具完全相同。Studio 还可以为故事制作画面、配音和剪辑，并能打开工具包支持的所有故事；`pack` 也接受磁盘上的 Studio 项目（需要 [ffmpeg](https://ffmpeg.org)）。在 [pominis.com](https://pominis.com) 上，观众可以观看此类故事，免费或按作者定价。
 
 格式的规则和引擎最早来自 [OpenFMV](https://github.com/Sheldon23357/OpenFMV)（MIT）。播放器包含 React（MIT）和 Material Symbols（Apache-2.0），它们的许可见 [`player/LICENSES.txt`](player/LICENSES.txt)。
 

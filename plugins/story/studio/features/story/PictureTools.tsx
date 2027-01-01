@@ -326,7 +326,6 @@ function Again({
       {!more && (
         <input
           value={how}
-          maxLength={600}
           aria-label={t("story.redraw.how")}
           placeholder={t("story.redraw.how")}
           data-testid="picture-how"
@@ -449,7 +448,6 @@ function Redrawing({
           className="ps-input ps-textarea"
           rows={2}
           value={how}
-          maxLength={600}
           autoFocus
           aria-label={t("story.redraw.how")}
           placeholder={t("story.redraw.how")}

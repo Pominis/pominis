@@ -35,6 +35,16 @@ export const EYE = [
     first: "import { builtIn } from '../../../../../../../pominis/page/maker.ts';",
   },
   { file: `${UI}components/library-page/SubjectFoot.tsx`, from: "by === OPENFILM ? 'OpenFilm' :", to: 'by === OPENFILM ? builtIn() :' },
+  // whose a connector is: theirs are in the program, as all of these
+  {
+    file: `${UI}components/chat-home/tools/ToolSide.tsx`,
+    first: "import { builtIn } from '../../../../../../../../pominis/page/maker.ts';",
+  },
+  {
+    file: `${UI}components/chat-home/tools/ToolSide.tsx`,
+    from: "who === 'openfilm' ? 'OpenFilm' :",
+    to: "who === 'openfilm' ? builtIn() :",
+  },
   // a command an assistant runs stands in the chat as it is called here, also where it was typed with its whole path; which of its commands it is, is said of our program as of theirs
   { file: 'apps/desktop/chat/src/lib/local-agent-run.ts', first: "import { asTyped } from '../../../../../pominis/page/steps.ts';" },
   {

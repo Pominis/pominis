@@ -63,9 +63,15 @@ const named = (res) => {
   const id = res.headers.get('x-generation-id');
   return id && /^[\w-]{4,120}$/.test(id) ? { generation: id } : {};
 };
+/** The model that was asked for, the first of its kind if none was. One we do not have is refused: another in its place would be billed, and nobody asked for it. */
+function chosen(verb, ctx) {
+  if (ctx.model && !(SOUND_MODELS[verb] ?? []).some(({ id }) => id === ctx.model))
+    throw Object.assign(new Error(`${NAME} has no model ${ctx.model} here. Nothing was sent, nothing is billed.`), { code: 'no-model' });
+  return modelOf(SOUND_MODELS, verb, ctx);
+}
 async function speech(args, ctx) {
   const voice = needed(args, 'voice');
-  const model = modelOf(SOUND_MODELS, 'tts', ctx);
+  const model = chosen('tts', ctx);
   if (!Object.hasOwn(VOICES, voice) || !speaks(model, voice))
     throw Object.assign(new Error(`${NAME} has no voice ${voice}. It has: ${voicesFor(model).join(', ')}. Nothing was sent.`), {
       rejected: true,
@@ -107,7 +113,7 @@ async function speech(args, ctx) {
 async function music(args, ctx) {
   const prompt = needed(args, 'prompt');
   const sec = number(args.sec);
-  const model = modelOf(SOUND_MODELS, 'music', ctx);
+  const model = chosen('music', ctx);
   const res = await ask(
     '/api/v1/chat/completions',
     {
@@ -155,7 +161,7 @@ function voices(args, ctx) {
   const wish = text(args.gender).toLowerCase().slice(0, 1);
   const words = text(args.prompt).toLowerCase();
   const limit = Math.min(30, Math.max(1, Math.round(number(args.limit) ?? 5)));
-  const model = modelOf(SOUND_MODELS, 'tts', ctx);
+  const model = chosen('tts', ctx);
   const list = Object.entries(VOICES)
     .filter(([name, one]) => speaks(model, name) && (!wish || one.gender === wish))
     .sort((a, b) => Number(words.includes(b[1].word)) - Number(words.includes(a[1].word)));

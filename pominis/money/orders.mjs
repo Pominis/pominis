@@ -329,7 +329,7 @@ export async function redraw(at, { scene, picture: number, how = '', everywhere 
       number,
       title: say(story.nodes[scene].title, story),
       of: picture.item,
-      how: String(how).trim().slice(0, 600),
+      how: String(how).trim(),
       all: everywhere === true,
       ...made(service, by),
       /* as the first drawing (story.mjs): left out, the service takes its lowest, and beside the others one sees which was drawn again */

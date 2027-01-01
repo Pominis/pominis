@@ -32,7 +32,7 @@
 - **흐트러지지 않습니다.** 인물은 모든 숏에서 같은 얼굴과 같은 목소리입니다. 다음 화는 보는 사람이 지난 화에서 무엇을 골랐는지 압니다.
 - **막히는 곳이 없습니다.** 검사기가 보는 사람이 있을 수 있는 모든 상태를 따라가며, 모든 길이 결말에 닿는지 증명합니다.
 - **작품은 만든 사람의 것.** 완성된 이야기는 [공개 형식](story-kit/FORMAT.md)의 파일 하나입니다. 오프라인에서도, 어떤 웹 페이지에서도, [pominis.com](https://pominis.com)에서도 재생됩니다. pominis.com에서는 화마다 가격을 정할 수 있습니다.
-- **어떻게 만들었는지 볼 수 있습니다.** 공개된 작품에는 모든 장면, 선택, 편집과 AI가 그린 이미지의 프롬프트, 모델, 참고 이미지까지 전체 프로젝트가 들어 있습니다. [작품을 열어](https://pominis.com/w/w65ixz1mxo/project) 나만의 버전을 만들어 보세요.
+- **어떻게 만들었는지 볼 수 있습니다.** 공개된 작품에서는 모든 장면, 선택, 편집과 AI가 그린 이미지의 프롬프트, 모델, 참고 이미지를 볼 수 있습니다. [작품 안을 들여다보기](https://pominis.com/w/wodlimlr21/project). 많은 작품은 나만의 버전으로 만들 수도 있습니다.
 
 ### 제품
 
@@ -72,12 +72,13 @@ npx skills add Pominis/pominis
 
 Claude Code나 Codex 등 사용 중인 에이전트가 프로젝트 작업 중에 권한을 요청하면 Studio는 이를 표시하지 않고 승인합니다. 먼저 [SECURITY.md](SECURITY.md)를 읽어 주세요.
 
-네트워크가 필요한 기능을 사용하기 전까지 Studio는 네트워크 요청을 보내지 않으며, 사용 데이터도 수집하지 않습니다.
+Studio는 사용 데이터를 수집하지 않으며, 네트워크가 필요한 기능을 사용하기 전까지 네트워크 요청을 보내지 않습니다. 내려받은 앱만 새 버전이 있는지 스스로 확인합니다.
 
 ### 문서
 
 | | |
 |---|---|
+| [가이드](https://pominis.com/guide) | Studio에서 첫 시리즈를 만드는 방법(영어) |
 | [스토리 키트](story-kit/README.md) | 직접 쓰고, 검사하고, 묶고, 내 페이지에 올리기 |
 | [형식](story-kit/FORMAT.md) | 모든 항목과 규칙, [JSON Schema](story-kit/story.schema.json) 포함 |
 | [레퍼런스](story-kit/REFERENCE.md) | 명령, 플레이어 페이지, 타입이 있는 함수, 검사기의 모든 메시지 |
@@ -96,7 +97,7 @@ Claude Code나 Codex 등 사용 중인 에이전트가 프로젝트 작업 중�
 
 ### 라이선스
 
-Studio는 [GNU AGPL 버전 3](LICENSE)을 따릅니다. 사용, 수정, 판매할 수 있으며, 수정한 버전을 배포하거나 네트워크로 다른 사람이 쓰게 하면 그 소스를 같은 라이선스로 공개해야 합니다. 스토리 키트, 플레이어, 에이전트 스킬은 [Apache License 2.0](story-kit/LICENSE)이므로 어떤 제품에도 넣을 수 있습니다. 자세한 내용은 [LICENSING.md](LICENSING.md)(영어)에 있습니다. 기반이 된 것들은 각자의 라이선스를 따르고, 형식 설명과 예제 이야기는 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)입니다. Studio로 만든 것은 만든 사람의 것이며 상업적으로도 이용할 수 있습니다. “Pominis”라는 이름과 표시는 [라이선스에 포함되지 않습니다](TRADEMARK.md).
+Studio는 [GNU AGPL 버전 3](LICENSE)을 따릅니다. 사용, 수정, 판매할 수 있으며, 수정한 버전을 배포하거나 네트워크로 다른 사람이 쓰게 하면 그 소스를 같은 라이선스로 공개해야 합니다. 스토리 키트, 플레이어, 에이전트 스킬은 [Apache License 2.0](story-kit/LICENSE)이므로 어떤 제품에도 넣을 수 있습니다. 자세한 내용은 [LICENSING.md](LICENSING.md)(영어)에 있습니다. 기반이 된 것들은 각자의 라이선스를 따르고, 형식 설명과 예제 이야기는 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)입니다. Studio로 만든 것은 만든 사람의 것이며 상업적으로도 이용할 수 있습니다. 단, 무료 Pominis 계정의 크레딧으로 생성한 것은 비상업적으로만 이용할 수 있습니다. “Pominis”라는 이름과 표시는 [라이선스에 포함되지 않습니다](TRADEMARK.md).
 
 [OpenFilm](https://github.com/openfilm/openfilm), [OpenFMV](https://github.com/Sheldon23357/OpenFMV), [OpenDirector](https://github.com/ThinkFlowLab/OpenDirector), [React](https://react.dev), [Mediabunny](https://mediabunny.dev), [FFmpeg](https://ffmpeg.org) 등 여러 프로젝트를 바탕으로 만들었습니다. 모든 이름과 라이선스는 [NOTICE.md](pominis/NOTICE.md)에 있습니다.
 

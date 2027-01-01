@@ -8,7 +8,7 @@ import { linesOf } from '../core.mjs';
 import { lineOut, placing, readSound, readVoice, soundOf, speechSeconds, spoken } from '../voices.mjs';
 import { level, measure } from '../../../pominis/money/level.mjs';
 import { ranked } from '../../../pominis/money/sound.mjs';
-import { direction } from '../../../pominis/money/openrouter-sound.mjs';
+import { direction, withSound } from '../../../pominis/money/openrouter-sound.mjs';
 import { highOf, mp3, speech } from '../../../pominis/dev/stand-in/sounds.mjs';
 
 const said = (text) => spoken(linesOf(text)[0]);
@@ -196,4 +196,15 @@ test('a direction added to a line that has its voice: the old one goes on being 
     placing(root, story, sound).operations.map((one) => [one.words, one.item]),
     [['林夏（很轻）：谁？', `assets/audio/vo/${out}.m4a`]],
   );
+});
+
+test('a model we do not have is refused before anything is sent: no other one in its place, and no bill', async () => {
+  const sound = { id: 'openrouter', run: async () => assert.fail('sent on'), models: {}, verbs: [] };
+  withSound(sound);
+  const ctx = { model: 'somebody/new-voice', fetch: () => assert.fail('sent') };
+  for (const [verb, args] of [
+    ['tts', { text: 'Hello', voice: 'Kore' }],
+    ['music', { prompt: 'calm' }],
+  ])
+    await assert.rejects(async () => sound.run(verb, args, ctx), /no model somebody\/new-voice here\. Nothing was sent/);
 });

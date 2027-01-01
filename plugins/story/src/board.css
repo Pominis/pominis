@@ -173,6 +173,10 @@
   border-radius: 0;
   background: none;
 }
+/* a press takes the little film away from under the hand, and a browser sends no click from what is gone: it is the card that is pressed */
+.pb-cover > * {
+  pointer-events: none;
+}
 /* of an upright picture the part where faces are */
 .is-card .pb-cover .ps-thumb img {
   object-position: 50% 26%;

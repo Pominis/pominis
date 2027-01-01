@@ -20,6 +20,8 @@ import { fileURLToPath } from 'node:url';
 import { startStudio } from '../../packages/openfilm/studio/server/server.mjs';
 import { desktopAccount } from '../../packages/openfilm/studio/server/account.mjs';
 import { acceptWebSocket } from '../../packages/openfilm/studio/server/websocket.mjs';
+import { closeBrowsers } from '../../packages/openfilm/src/browser.mjs';
+import { recordProblem } from '../../packages/openfilm/src/problems.mjs';
 import { readPreferences, registerChatIpc, writePreferences } from '../../apps/desktop/src/chat-ipc.mjs';
 import { firstMessageOf } from '../../apps/desktop/src/first-message.mjs';
 import { createChatDrafts } from '../../apps/desktop/src/chat-drafts.mjs';
@@ -550,9 +552,13 @@ const door = createServer(async (req, res) => {
   }
   if (!allowed(req)) return reply(403, { error: 'not from Studio' });
   if (url.pathname === '/calls') return reply(200, Object.fromEntries(calls));
-  const channel = decodeURIComponent(url.pathname.replace(/^\/ipc\//, ''));
+  const channel = plainly(url.pathname.replace(/^\/ipc\//, ''));
   const chunks = [];
-  for await (const c of req) chunks.push(c);
+  try {
+    for await (const c of req) chunks.push(c);
+  } catch {
+    return res.destroy(); // whoever asked has gone in the middle of it
+  }
   const fn = handlers.get(channel);
   /* a press that asks for something nobody here answers looks dead: said in the log, and the walk stops at it (../dev/walk.mjs) */
   const known = Boolean(fn) || channel in EMPTY;
@@ -646,5 +652,16 @@ const stop = async () => {
   await studio.close().catch(() => {});
   process.exit(0);
 };
+/* as OpenFilm's own start has it (packages/openfilm/studio/server/main.mjs), whose place this file takes: what nobody waited for is written down and ends nothing */
+process.on('uncaughtException', (error) => {
+  console.error('uncaught:', error);
+  recordProblem({ area: 'studio', step: 'uncaught', what: String(error?.message ?? error) });
+  if (/playwright-core/.test(String(error?.stack ?? ''))) return void closeBrowsers();
+  process.exit(1);
+});
+process.on('unhandledRejection', (error) => {
+  console.error('unhandled rejection:', error);
+  recordProblem({ area: 'studio', step: 'unhandled rejection', what: String(error?.message ?? error) });
+});
 process.once('SIGTERM', stop);
 process.once('SIGINT', stop);

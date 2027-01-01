@@ -73,7 +73,7 @@ Version 0.3. The kit is young; the format is meant to last.
 
 ## Credits and licence
 
-This kit is the part of [Pominis Studio](../README.md) that works on its own: the same rules, the same player, the same packer. The Studio also makes the pictures, voices and cuts of a story. It opens every story this kit reads, and `pack` accepts a Studio project as it is on disk (this needs [ffmpeg](https://ffmpeg.org)). On [pominis.com](https://pominis.com), people watch such stories and pay for them.
+This kit is the part of [Pominis Studio](../README.md) that works on its own: the same rules, the same player, the same packer. The Studio also makes the pictures, voices and cuts of a story. It opens every story this kit reads, and `pack` accepts a Studio project as it is on disk (this needs [ffmpeg](https://ffmpeg.org)). On [pominis.com](https://pominis.com), people watch such stories, free or at their maker's price.
 
 The format's rules and the engine started from [OpenFMV](https://github.com/Sheldon23357/OpenFMV) (MIT). The player contains React (MIT) and Material Symbols (Apache-2.0); their licences are in [`player/LICENSES.txt`](player/LICENSES.txt).
 

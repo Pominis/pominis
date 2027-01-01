@@ -11,7 +11,7 @@
 
 ## What you make is yours
 
-Stories, films and everything else you make with the Studio belong to you, for commercial use as well. The AGPL covers the program, not its output. The player inside an exported story is under Apache-2.0.
+Stories, films and everything else you make with the Studio belong to you, for commercial use as well. One thing depends on our service, not on this licence: what you generate with the credits of a free Pominis account is for non-commercial use ([terms](https://pominis.com/terms)). The AGPL covers the program, not its output. The player inside an exported story is under Apache-2.0.
 
 ## Additional permissions
 

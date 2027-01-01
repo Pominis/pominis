@@ -694,14 +694,13 @@ import { join as join3 } from "node:path";
 var RECORDS = ".openfilm/media-made.json";
 var KINDS = ["image", "video", "music", "sfx"];
 var SETTINGS = ["ratio", "size", "resolution", "quality", "duration", "seconds"];
-var LONG = 8e3;
 var plain2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 var words = (value, most) => typeof value === "string" && value.trim() ? value.trim().slice(0, most) : void 0;
 var short = (value) => typeof value === "number" && Number.isFinite(value) ? value : words(value, 40);
 var filled = (thing2) => Object.fromEntries(Object.entries(thing2).filter(([, value]) => value !== void 0));
 function recordOf(one, files = () => null) {
   if (!plain2(one) || !KINDS.includes(one.kind)) return null;
-  const prompt = words(one.prompt, LONG);
+  const prompt = words(one.prompt, Infinity);
   if (!prompt) return null;
   const settings = filled(Object.fromEntries(SETTINGS.map((name) => [name, short(plain2(one.settings) ? one.settings[name] : void 0)])));
   const from = [
@@ -1526,7 +1525,7 @@ async function planned(root, story, keep) {
     met.add(one.key);
     one.had = await shelf.has(one.key);
     const { size: size2 } = await stat3(join6(root, one.name));
-    bytes += one.had?.bytes ?? (stays(one) ? size2 : Math.min(SIZE[one.kind.split(" ").at(-1)] ?? 115e3, size2));
+    bytes += one.had?.bytes ?? (stays(one) || one.kind.endsWith("clip") ? size2 : Math.min(SIZE[one.kind.split(" ").at(-1)] ?? 115e3, size2));
     if (!one.had) {
       todo.push(key);
       effort += weight(one);
