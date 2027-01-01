@@ -474,6 +474,14 @@ export const RULES = [
     from: '  return `${at}?v=${',
     to: '  return `/api/pominis/cover/${encodeURIComponent(project.id)}?v=${',
   },
+  // one's own library has one name: theirs is "Library" in the menu, "My library" in the list and "Mine" while it is empty
+  { file: `${UI}i18n/en.ts`, from: 'emptyTitle: "Nothing in Mine yet"', to: 'emptyTitle: "Nothing in your library yet"' },
+  {
+    file: `${UI}i18n/en.ts`,
+    from: 'emptyBody: "What is in Mine is there in every project:',
+    to: 'emptyBody: "What is in your library is there in every project:',
+  },
+  { file: `${UI}i18n/en.ts`, from: 'choose Save to Mine. Keep it in order', to: 'choose Save to Library. Keep it in order' },
   // what somebody says into the microphone is written down by a model on their own computer: OpenFilm's service for it is not ours
   ...[
     ['en', "Heard by OpenFilm\\'s own model, or by one installed on this computer", 'Heard by a model installed on this computer'],

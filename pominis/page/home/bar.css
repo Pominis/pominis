@@ -191,8 +191,12 @@ header:not([data-veils]):has(> [data-project-sidebar]:not([data-docked]))::befor
 }
 [data-project-navigator] > [data-navigation-column] {
   margin: 10px var(--side-pad) 0;
-  padding: 10px 0 0;
+  padding: 0;
   border-top: 1px solid var(--side-rule);
+}
+/* the room over the first of them is its own, not the list's: the projects going by were seen in it, over their heading */
+[data-project-navigator] > [data-navigation-column] > :first-child {
+  padding-top: 10px;
 }
 [data-project-navigator] > [data-navigation-column]:not(:has([data-navigation-project-group], [data-library-list])) {
   border-color: transparent;

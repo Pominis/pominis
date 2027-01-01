@@ -29,10 +29,11 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
     Object.entries((await story()).nodes)
       .filter(([, node]) => node.kind === 'scene')
       .map(([node]) => node);
-  /** The list of projects, by the ways a person has: the name at the top left, then Projects. */
+  /** The list of projects, by the way a person has: the home, and "All" beside "My projects". */
   const shelf = async () => {
-    if (!(await page.locator('[data-project-sidebar]').count())) await page.locator('[data-project-sidebar-trigger]').first().click();
-    await page.locator('[data-navigation-page=home]').click();
+    await page.goto(origin);
+    await box.waitFor();
+    await page.locator('.pmh-all').click();
     await page.locator('[data-projects-new]').waitFor();
     await pause(700);
   };
@@ -97,7 +98,7 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
       ([n, t, b]) => {
         const dataTransfer = new DataTransfer();
         dataTransfer.items.add(new File([b], n, { type: t }));
-        const on = document.querySelector('[data-projects-page] [data-projects-new]');
+        const on = document.querySelector('[data-chat-home] [data-home-mode=story]');
         for (const kind of ['dragenter', 'dragover', 'drop'])
           on.dispatchEvent(new DragEvent(kind, { bubbles: true, cancelable: true, dataTransfer }));
       },
@@ -110,18 +111,14 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
     .join('\n\n');
 
   return {
-    /** The first page: OpenFilm's own page of projects with our box on it, and every way to begin from there. */
+    /** The first page: OpenFilm's own with our box on it, the page of projects behind it, and every way to begin from there. */
     async first() {
       await settle('steps');
       say(!/key=/.test(page.url()), 'first: the address holds no key', page.url().replace(/key=\w+/, 'key=…'));
       const docked = () => page.locator('header[data-titlebar][data-sidebar-docked]').count();
-      say(
-        (await page.locator('[data-chat-home] [data-testid=first-idea]').count()) &&
-          (await page.locator('[data-projects-new]').isVisible()),
-        "first: the box stands on OpenFilm's page of projects, above the shelf",
-      );
+      const ways_ = await page.locator('[data-chat-home] [data-home-mode]').count();
+      say((await box.isVisible()) && ways_ === 3, "first: the box stands on OpenFilm's first page, under its three ways", ways_);
       say(await docked(), 'first: the list at the left is open');
-      say((await until(() => example.count(), 8000)) === 1, 'first: the example lies on the shelf and says that it is one');
       await shot('first-page');
       if (await docked()) {
         await page.locator('[data-project-sidebar-trigger]').first().click();
@@ -133,7 +130,7 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
       const top = await box.boundingBox();
       const size = page.viewportSize();
       await page.setViewportSize({ width: 1280, height: 430 });
-      await page.locator('[data-browser-item]').last().scrollIntoViewIfNeeded();
+      await page.locator('[data-testid=home-mine]').scrollIntoViewIfNeeded();
       say(((await box.boundingBox())?.y ?? top.y) < top.y - 20, 'first: the box goes up with the page as one scrolls');
       await page.setViewportSize({ width: 820, height: 720 });
       await pause(500);
@@ -145,6 +142,9 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
       await shot('first-narrow');
       await page.setViewportSize(size);
 
+      await shelf();
+      say((await until(() => example.count(), 8000)) === 1, 'first: the example lies on the shelf and says that it is one');
+      await shot('shelf-first');
       if (!say(await example.count(), 'first: the example can be pressed')) return;
       const count = (await projects()).length;
       await example.locator('img').click();
@@ -158,7 +158,7 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
       say(await seen(page.locator('.react-flow__node'), 20000), 'first: its board is the tab beside it');
       say((await projects()).length === count, 'first: it is there once, not anew with each press', count);
 
-      await settle('steps');
+      await shelf();
       const listed = (await (await ways()).innerText()).split('\n').filter(Boolean);
       say(listed.length >= 4, 'first: the other ways to begin stand in the menu beside "New project"', listed.join(', '));
       await page.keyboard.press('Escape');
@@ -167,7 +167,7 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
         await until(async () => /projects\//.test(page.url()) && page.locator('.react-flow__pane').count(), 20000),
         'first: an empty board opens',
       );
-      await settle('steps');
+      await shelf();
       const asks = page.waitForEvent('filechooser', { timeout: 8000 }).catch(() => null);
       await choose(zh ? '从剧本开始' : 'From a script');
       const chooser = await asks;
@@ -182,6 +182,7 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
       await drop('song.mp3', 'audio/mpeg', 'x');
       say(await seen(page.locator('[data-chat-home] [role=alert]'), 5000), 'first: a file nobody can read is said to be one');
 
+      await shelf();
       const ask = async (what) => {
         await page
           .locator('[data-projects-new]')
@@ -205,8 +206,17 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
       await ask(zh ? '新建项目' : 'New project');
       say(await atBox(), 'first: "New project" leads out of it, to the box');
       await ask(zh ? '新对话' : 'New chat');
-      say((await atBox()) && (await page.locator('[data-projects-new]').isVisible()), 'first: "New chat" leads to the same box');
+      const chat = page.locator('[data-chat-home] [data-home-mode=chat]');
+      say(
+        await until(
+          async () =>
+            (await chat.getAttribute('aria-selected')) === 'true' || (await box.evaluate((one) => document.activeElement === one)),
+          8000,
+        ),
+        'first: "New chat" leads to a box of the first page',
+      );
 
+      await shelf();
       const key = await example.getAttribute('data-browser-item');
       await example.scrollIntoViewIfNeeded();
       await pause(600);
@@ -221,8 +231,7 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
         await until(async () => !(await page.locator(`[data-browser-item="${key}"]`).count()), 10000),
         'first: the example goes to the bin like any story',
       );
-      await page.goto(origin);
-      await box.waitFor();
+      await shelf();
       await pause(2500);
       say(!(await example.count()) && (await projects()).length > 0, 'first: and stays away', (await projects()).length);
       await choose(zh ? /示例|例子/ : /example/i);
@@ -234,15 +243,8 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
       await shelf();
       const had = (await projects()).length;
       await page.locator('[data-start=new]').first().click();
-      const menu = page.locator('[role=menu]').last();
-      const there = await seen(menu, 5000);
-      say(
-        there && (await menu.getByRole('menuitem').count()) >= 6,
-        'second: "New project" on the shelf opens the menu beside it',
-        there && (await menu.innerText()).split('\n').filter(Boolean).join(', '),
-      );
+      const there = say(await atBox(), 'second: "New project" on the shelf leads to the box');
       await shot('new-project');
-      await page.keyboard.press('Escape');
       await fold();
       say((await projects()).length === had, 'second: no empty project is left behind', `${had} to ${(await projects()).length}`);
       if (!there) await settle('steps');
@@ -558,8 +560,9 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
       await pause(900);
       const box = page.locator('[data-prompt-editor]').last();
       const inBox = async () => (await box.innerText()).trim();
-      /* OpenFilm's list marks a draft no more since 0.6.1: one goes back to the conversation itself */
-      const before = page.locator('[data-project-sidebar]').getByText(zh ? /^婚礼前十分钟/ : /^Ten minutes before/i);
+      /* OpenFilm's list marks a draft no more since 0.6.1: one goes back to the conversation itself, which lies under its project */
+      const title = (await page.locator('[data-conversation-new]').locator('xpath=../..').locator('button').first().innerText()).trim();
+      const before = page.locator(`[data-navigation-project-group="${at}"]`).getByText(title, { exact: true });
       const begun = zh ? '第一场再慢一点' : 'The first scene a little slower';
       await empty();
       await page.keyboard.type(begun);
@@ -590,7 +593,10 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
 
       // a passage of an answer, with a comment sent at once: what is chosen on the board goes with it
       const [first] = await scenes();
-      await card(first).click({ position: { x: 20, y: 8 } });
+      await page.goto(`${origin}/projects/${at}?view=story&scene=${first}`); // the board keeps its place while the list at its left folds: the first scene may stand over the edge
+      await card(first).waitFor();
+      await pause(1500);
+      if ((await words(id('chosen'))) === (zh ? '整个故事' : 'The whole story')) await card(first).click({ position: { x: 20, y: 8 } });
       await pause(600);
       const chosen = await words(id('chosen'));
       const passage = page.locator('[data-role=assistant] [data-selection-anchor=text]').last();
@@ -603,16 +609,16 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
       const bar = id('chat-selection-toolbar');
       if (say(await seen(bar, 5000), 'typed: a passage of an answer that is marked can be commented on', await words(bar))) {
         await shot('quote');
-        await page.locator('[data-selection-action=quote]').click(); // "Comment" until 0.6.1
+        await page.locator('[data-selection-action=quote]').click();
         const comment = zh ? '这里说的是哪一场？' : 'Which scene is this about?';
-        await id('quote-comment-input').fill(comment);
+        const sent = () => (existsSync(LOG) ? readFileSync(LOG, 'utf8') : '').split('\n').filter((one) => one.includes('chat_references'));
+        const had = sent().length; // the log goes on from walk to walk
+        await id('quote-input').fill(comment);
         await shot('comment');
-        await page.locator('[data-cp-action=send-now]').click();
+        await id('quote-input').press('Meta+Enter'); // sent at once; "Done" lays it onto the message
         const told = await until(async () => {
-          const all = readFileSync(LOG, 'utf8')
-            .split('\n')
-            .filter((one) => one.includes('chat_references'));
-          return all.at(-1)?.includes(comment) && all.at(-1);
+          const all = sent();
+          return all.length > had && all.at(-1).includes(comment) && all.at(-1);
         }, 20000);
         say(
           told && told.includes(`#scene=${first}`),
@@ -627,7 +633,7 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
       // a picture goes into the library, from the canvas as from a scene
       const saved = (await get('/api/locations')).saved.path;
       const inLibrary = () => (existsSync(saved) ? readdirSync(saved, { recursive: true }).map((one) => one.split('/').at(-1)) : []);
-      const row = page.getByRole('menuitem', { name: zh ? '存入资产' : 'Save to Assets' });
+      const row = page.getByRole('menuitem', { name: zh ? /存入资产|保存到资产/ : 'Save to Library' });
       /* the same file a second time is the copy that lies there already: so its name is looked for, and what the page says */
       const keep = async (what, on, file) => {
         const name = file.split('/').at(-1);
@@ -635,10 +641,10 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
         await pause(600);
         await shot('save');
         if (say(await row.count(), `typed: ${what}: the menu offers the library`)) await row.click();
-        const told = await seen(page.getByText(zh ? /已存入资产/ : /Saved to Assets/), 9000);
+        const told = await seen(page.getByText(zh ? /已存入资产|已保存到资产/ : /Saved to Library/), 9000);
         say(told && inLibrary().includes(name), `typed: ${what}: a copy lies there, and it is said`, name);
         await page
-          .getByText(zh ? /已存入资产/ : /Saved to Assets/)
+          .getByText(zh ? /已存入资产|已保存到资产/ : /Saved to Library/)
           .waitFor({ state: 'detached', timeout: 12000 })
           .catch(() => {});
       };
