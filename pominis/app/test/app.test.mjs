@@ -134,6 +134,23 @@ test('what of ours runs in the app finds every file it asks for, from where it l
     }
 });
 
+test('our plugin finds every file it asks for from where it lies in the app, which is in the package of OpenFilm', () => {
+  const files = all('plugins/story').filter(
+    (one) => one.endsWith('.mjs') && !/node_modules|\/(?:test|studio|src|player\/dist|sample)\/|\/build\.mjs$/.test(one),
+  );
+  assert.ok(files.length > 40, String(files.length));
+  for (const file of files)
+    for (const [, asked] of text(file).matchAll(/^(?:import|export)[^;]*?from\s*'(\.[^']+)'/gm)) {
+      const lies = normalize(join(dirname(file), asked));
+      assert.ok(
+        lies.startsWith('pominis/')
+          ? RUNS.test(lies) && existsSync(join(root, lies))
+          : existsSync(join(root, lies.startsWith('plugins/') ? '' : 'packages/openfilm', lies)),
+        `${file} asks for ${asked}: the app has no ${lies}`,
+      );
+    }
+});
+
 test('what the start from a terminal runs of the app lies outside its archive, also what is started by its path', () => {
   const scripts = [
     .../scripts: \[([^\]]*)\]/.exec(text('apps/desktop/scripts/node-programs.mjs'))[1].matchAll(/"src\/([\w-]+\.mjs)"/g),

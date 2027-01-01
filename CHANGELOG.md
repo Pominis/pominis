@@ -4,9 +4,9 @@ Changes that users will notice, newest first. The Studio, the story kit and the 
 
 **Compatibility.** A version 1 story keeps playing in every later player, with the same endings. The [fixtures](story-kit/fixtures) are added to, never changed. A new field may only add something to see or hear, and older players ignore it. Anything that could change where a viewer ends up comes as an extension node or with version 2, and a player that supports version 2 still plays version 1.
 
-## Studio 0.1
+## Studio 0.1.1, January 2027
 
-The first release.
+The first public release.
 
 **Writing**
 
@@ -47,7 +47,11 @@ The first release.
 
 - `npx skills add` teaches your own coding agent to write stories the same way, on any system: from one sentence to a checked story in words that plays in the browser and is one file to send.
 
-## Story kit 0.3.0
+## Story kit 0.3.1, January 2027
+
+- The kit has its home in the Studio's repository. Its licence stays Apache-2.0.
+
+## Story kit 0.3.0, December 2026
 
 - `try.html`: a page for writing a story, with every mistake shown with its line, and playing it. One file that works from disk and offline.
 - `new` starts a small story of your own.

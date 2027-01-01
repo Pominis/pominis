@@ -300,6 +300,12 @@ export const RULES = [
     from: "createRequire(createRequire(import.meta.url).resolve('openfilm/package.json'))('mammoth')",
     to: "createRequire(import.meta.url)('./word.cjs')",
   },
+  // in the app our plugin lies in OpenFilm's package, not beside it
+  ...['src/media-fingerprint.mjs', 'studio/server/media-made.mjs'].map((file) => ({
+    file: 'plugins/story/remade.mjs',
+    from: `'../../packages/openfilm/${file}'`,
+    to: `'../../${file}'`,
+  })),
 ];
 
 /** Of this folder, what runs in the app; from there the ways to OpenFilm's own files are others. */
