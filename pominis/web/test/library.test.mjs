@@ -1,7 +1,8 @@
 /** What leaves for OpenFilm's servers: nothing by itself; their free library when somebody asks for it.   pominis/dev/test.sh rules */
 import assert from 'node:assert/strict';
-import { fork } from 'node:child_process';
+import { fork, spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -82,4 +83,27 @@ test('nothing leaves at the start or with a project; opening the library fetches
     child.kill('SIGKILL');
     rmSync(box, { recursive: true, force: true });
   }
+});
+
+test('of our community the lists are read, and what only counts is never sent from somebody’s own computer', async () => {
+  const asked = [];
+  const server = createServer((req, res) => {
+    asked.push(`${req.method} ${req.url}`);
+    req.resume();
+    res.writeHead(200, { 'content-type': 'application/json' }).end('{}');
+  });
+  await new Promise((go) => server.listen(0, '127.0.0.1', go));
+  const at = `http://127.0.0.1:${server.address().port}`;
+  const { NODE_TEST_CONTEXT: _t, POMINIS_OUT: _o, ...env } = process.env;
+  const code = `await import(${JSON.stringify(new URL('../quiet.mjs', import.meta.url).href)});
+    await fetch('${at}/v1/community/index');
+    for (const what of ['views', 'installs']) await fetch('${at}/v1/community/' + what, { method: 'POST', body: '{}' });`;
+  const child = spawn(process.execPath, ['--input-type=module', '-e', code], {
+    env: { ...env, POMINIS_COMMUNITY: at, POMINIS_SERVICE: at, POMINIS_SITE: at },
+    stdio: ['ignore', 'ignore', 'inherit'],
+  });
+  const ended = await new Promise((go) => child.once('exit', go));
+  server.close();
+  assert.equal(ended, 0);
+  assert.deepEqual(asked, ['GET /v1/community/index']);
 });

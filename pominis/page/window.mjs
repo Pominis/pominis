@@ -658,7 +658,7 @@ export const sideHistory = {`,
   {
     file: `${UI}components/chat-home/ChatHome.tsx`,
     first:
-      "import { videoOn } from '../../../../../../../pominis/page/video.ts'; import { theWays, useBox } from '../../../../../../../pominis/page/ways.ts'; import { FirstPage } from '../../../../../../../pominis/page/FirstPage.tsx'; import { Reel } from '../../../../../../../pominis/page/home/Films.tsx'; import { Mine } from '../../../../../../../pominis/page/home/Mine.tsx'; import { Offer, useMet } from '../../../../../../../pominis/page/met.tsx';",
+      "import { videoOn } from '../../../../../../../pominis/page/video.ts'; import { theWays, useBox } from '../../../../../../../pominis/page/ways.ts'; import { FirstPage } from '../../../../../../../pominis/page/FirstPage.tsx'; import { Reel } from '../../../../../../../pominis/page/home/Films.tsx'; import { Mine } from '../../../../../../../pominis/page/home/Mine.tsx';",
   },
   { file: `${UI}components/chat-home/ChatHome.tsx`, from: 'React.useState(createHomeMode);', to: 'React.useState(theWays);' },
   { file: `${UI}components/chat-home/ChatHome.tsx`, from: "import { createHomeMode } from './home-mode';\n", to: '' },
@@ -677,18 +677,20 @@ export const sideHistory = {`,
     from: ' canvas={<CanvasStart busy={making} onCreate={blank} />}\n',
     to: ' canvas={<CanvasStart busy={making} onCreate={blank} />}\n              story={<FirstPage look={{ box: `${styles.say} ${home.sheets}`, cards: home.sheets, ...sheets }} open={onOpenProject} />}\n',
   },
-  // the gallery of the first page has the works of a community, its events, articles and makers: without one it is five empty places, and on somebody's own computer it waits until they ask for it (met.tsx)
-  {
-    file: `${UI}components/chat-home/ChatHome.tsx`,
-    from: "  const there = React.useMemo(() => PARTS.filter((part) => part !== 'activities' || told), [told]);",
-    to: BRAND.community
-      ? "  const met = useMet();\n  const there = React.useMemo(() => PARTS.filter((part) => (part !== 'activities' || told) && (part !== 'ideas' || met)), [told, met]);"
-      : "  const there = React.useMemo(() => PARTS.filter((part) => part !== 'ideas' && (part !== 'activities' || told)), [told]);",
-  },
+  // the gallery of the first page has the works of a community, its events, articles and makers: without one it is five empty places
+  ...(BRAND.community
+    ? []
+    : [
+        {
+          file: `${UI}components/chat-home/ChatHome.tsx`,
+          from: "  const there = React.useMemo(() => PARTS.filter((part) => part !== 'activities' || told), [told]);",
+          to: "  const there = React.useMemo(() => PARTS.filter((part) => part !== 'ideas' && (part !== 'activities' || told)), [told]);",
+        },
+      ]),
   {
     file: `${UI}components/chat-home/ChatHome.tsx`,
     from: "            {shown('ideas') && <Inspiration />}",
-    to: "            <Mine open={onOpenProject} />\n            {shown('ideas') && <Offer />}\n            {there.includes('ideas') && shown('ideas') && <Inspiration />}",
+    to: "            <Mine open={onOpenProject} />\n            {there.includes('ideas') && shown('ideas') && <Inspiration />}",
   },
   {
     file: `${UI}components/chat-home/home-mode.ts`,

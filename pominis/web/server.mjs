@@ -9,7 +9,6 @@
  */
 import { DESK, handsOf } from './tab/hands.mjs';
 import { unasked } from './quiet.mjs';
-import { signedIn } from './met.mjs';
 import { DESKTOP } from './shut.mjs';
 import './trash.mjs';
 import { Server, createServer } from 'node:http';
@@ -46,6 +45,7 @@ import { layShelf } from './shelf.mjs';
 import { whenGone } from './stays.mjs';
 import { stayAwake } from './awake.mjs';
 import { OUT } from './out.mjs';
+import { plainly } from './plainly.mjs';
 import { AT, openDesk } from './tab/desk.mjs';
 import { cancelSignIn } from '../../packages/openfilm/studio/server/sign-in.mjs';
 import { SELF, turnsEnd } from './turns.mjs';
@@ -182,7 +182,6 @@ const awake = stayAwake({ making: busy, log: (line) => log(line) });
 const key = told.key ?? randomBytes(24).toString('hex');
 rmSync(join(HOME, 'key'), { force: true });
 await layShelf(log);
-await signedIn();
 const agentSessions = new Map();
 const studio = await unasked(() =>
   startStudio({

@@ -49,7 +49,7 @@ This builds the desktop app on a Mac; it needs Xcode's command line tools and 5 
 
 ## With an account and a community
 
-The Studio is complete without either. A server can add accounts with credits, models without keys, and a place to publish. Pominis runs one; its addresses are in `brand.mjs`, and nothing is requested from it until you ask for something it provides (`web/met.mjs`, tested by `web/test/met.test.mjs` and `dev/silent.sh`). The server itself is not part of this repository. You can enter another server's addresses, or none; without an address, the buttons that need it are not shown.
+The Studio is complete without either. A server can add accounts with credits, models without keys, and a place to publish. Pominis runs one; its addresses are in `brand.mjs`. The server itself is not part of this repository. You can enter another server's addresses, or none; without an address, the buttons that need it are not shown.
 
 | In `brand.mjs` | What the server provides | Who calls it |
 |---|---|---|

@@ -72,7 +72,7 @@ The assistant can be Claude Code, Codex or another agent you are already signed 
 
 When Claude Code, Codex or another agent of yours asks for permission while it works on a project, the Studio approves the request without showing it to you: read [SECURITY.md](SECURITY.md) first.
 
-The Studio has no telemetry, and makes no network requests until you use something that needs one. Only the downloaded app asks by itself whether there is a newer version.
+The Studio has no telemetry. It reads the public community for its first page; the downloaded app also looks for newer versions.
 
 ### Documentation
 

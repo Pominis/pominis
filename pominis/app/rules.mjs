@@ -205,12 +205,12 @@ export const RULES = [
   },
   {
     file: `${SRC}studio-process.mjs`,
-    first: `import { unasked } from '${OURS}web/quiet.mjs'; import { signedIn } from '${OURS}web/met.mjs'; import { layShelf } from '${OURS}web/shelf.mjs'; import { busy as making } from '${OURS}money/story.mjs';`,
+    first: `import { unasked } from '${OURS}web/quiet.mjs'; import { layShelf } from '${OURS}web/shelf.mjs'; import { busy as making } from '${OURS}money/story.mjs';`,
   },
   {
     file: `${SRC}studio-process.mjs`,
     from: 'studio = await startStudio({',
-    to: 'await layShelf(); await signedIn(); studio = await unasked(() => startStudio({',
+    to: 'await layShelf(); studio = await unasked(() => startStudio({',
   }, // with what of the community comes along (../shelf)
   {
     file: `${SRC}studio-process.mjs`,

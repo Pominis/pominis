@@ -34,7 +34,7 @@ export const ja: Words = {
     numbers: (one) => `再生 ${one.played} 回・いいね ${one.likes} 件・コメント ${one.comments} 件`,
   },
   first: {
-    title: '次は何が起きる？',
+    title: '物語をインタラクティブに',
     hint: 'ストーリーを説明。@ でキャラクターと場所を追加',
     scriptHint: '脚本をここに貼るか、左の + でファイルを選んでください',
     add: '動画、脚本、画像、ストーリーファイルを加える',

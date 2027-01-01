@@ -5,7 +5,7 @@
  */
 /**
  * `own`: the address that stands here for everybody. POMINIS_SERVICE, POMINIS_COMMUNITY and POMINIS_SITE say another one, `none` that there is none, while the page is built and
- * when it starts. In the page the Studio's server says them (web/server.mjs). None of them is asked for anything before a person asks (web/met.mjs).
+ * when it starts. In the page the Studio's server says them (web/server.mjs).
  */
 const tried = (name, own = '') => {
   const said = globalThis.process?.env?.[name] ?? globalThis.openfilmWeb?.addresses?.[name] ?? own;

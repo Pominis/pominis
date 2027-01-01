@@ -33,7 +33,7 @@ export const ko: Words = {
     numbers: (one) => `재생 ${one.played}회 · 좋아요 ${one.likes}개 · 댓글 ${one.comments}개`,
   },
   first: {
-    title: '다음엔 무슨 일이 일어날까?',
+    title: '이야기를 인터랙티브하게',
     hint: '스토리를 설명하세요. @를 입력해 캐릭터와 장소를 추가할 수 있습니다',
     scriptHint: '대본을 여기에 붙이거나 왼쪽 +로 파일을 고르세요',
     add: '영상, 대본, 이미지, 스토리 파일 추가',

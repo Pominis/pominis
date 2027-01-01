@@ -1,5 +1,5 @@
 /**
- * What may leave for OpenFilm's servers: their free library, when somebody asks for it, and nothing else. What may leave for ours, and when: met.mjs. Loaded before
+ * What may leave for OpenFilm's servers: their free library, when somebody asks for it, and nothing else. Loaded before
  * anything of theirs.
  *
  * The addresses their code reads from the environment are ours (../brand.mjs) or lead to a port nobody listens on, so what asks for them
@@ -12,11 +12,12 @@ import { Server } from 'node:http';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BRAND } from '../brand.mjs';
-import { NOT_YET, counts, meets, signedIn, unasked as notYet } from './met.mjs';
 
 const NOWHERE = 'http://127.0.0.1:9';
 const env = process.env;
 const OWN = 'https://openfilm.dev/library';
+/* `none` (brand.mjs) is no address: whoever reads these themselves finds nothing, and so does every program that is begun from here */
+for (const name of ['POMINIS_SERVICE', 'POMINIS_COMMUNITY', 'POMINIS_SITE']) if (env[name] === 'none') env[name] = '';
 env.OPENFILM_API_URL ??= BRAND.service || NOWHERE;
 if (BRAND.service) env.POMINIS_SERVICE ??= BRAND.service;
 if (BRAND.community) env.POMINIS_COMMUNITY ??= BRAND.community;
@@ -36,6 +37,8 @@ env.OPENFILM_NO_UPDATE_CHECK ??= '1';
 const theirs = /(^|\.)openfilm\.(dev|ai|com)$/i;
 const SEARCH = '/v1/library/search';
 let asked = false;
+/** What only counts is never sent from somebody's own computer. */
+const counts = BRAND.community && !env.POMINIS_OUT ? new URL(BRAND.community).origin : '';
 /** Whether a request to a server of theirs may go. */
 export const lets = (url, method) =>
   asked && ((/^(GET|HEAD)$/.test(method) && url.pathname.startsWith('/library/')) || (method === 'POST' && url.pathname === SEARCH));
@@ -50,8 +53,8 @@ globalThis.fetch = function fetch(input, init) {
   if (url.href === NOWHERE + SEARCH && BRAND.library === OWN) url = input = new URL(SEARCH, OWN); // it asks where accounts are, too; those stay nowhere
   const method = (init?.method ?? input.method ?? 'GET').toUpperCase();
   if (url.origin === NOWHERE) return Promise.resolve(Response.json({ message: `Cannot ${method} ${url.pathname}` }, { status: 404 }));
-  if (notYet(url)) return signedIn().then(() => (notYet(url) ? NOT_YET() : send.call(this, input, init)));
-  if (counts(url, method)) return Promise.resolve(Response.json({}));
+  if (counts && method === 'POST' && url.origin === counts && /^\/v1\/community\/(views|installs)$/.test(url.pathname))
+    return Promise.resolve(Response.json({}));
   if (!theirs.test(url.hostname) || lets(url, method)) return send.call(this, input, init);
   console.warn(`not called: ${url.hostname}${url.pathname}`);
   return Promise.reject(new TypeError('fetch failed: Pominis Studio does not call this address'));
@@ -92,7 +95,6 @@ Server.prototype.emit = function (what, req, res, ...rest) {
     res.end();
     return true;
   }
-  if (what === 'request' && meets(req, res, () => emit.call(this, what, req, res, ...rest))) return true;
   const about = what === 'request' && BRAND.community && req.method === 'GET' && ABOUT.exec(req.url)?.[1];
   if (about) {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });

@@ -316,34 +316,6 @@
   font: inherit;
 }
 
-.pmh-offer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
-  width: 100%;
-  margin: 40px 0 24px;
-}
-.pmh-offer h2 {
-  font: 600 16px/24px var(--pmh-sans);
-}
-.pmh-offer button {
-  height: 34px;
-  padding: 0 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font: 500 14px/20px var(--pmh-sans);
-}
-.pmh-offer button:hover {
-  background: color-mix(in srgb, var(--text) 8%, transparent);
-}
-.pmh-offer p:empty {
-  display: none;
-}
-.pmh-offer p {
-  color: var(--pmh-grey);
-  font-size: 14px;
-}
 .pmh-how {
   margin: 12px 0 0;
   color: var(--pmh-grey);

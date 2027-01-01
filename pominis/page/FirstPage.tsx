@@ -35,13 +35,12 @@ import { handed as picked } from './home/handed.ts';
 import { onHanded } from '../../packages/openfilm/studio/ui/src/lib/chat-hand.ts';
 import { subjectOf } from './home/things.ts';
 import { guest, online, there, useEarly } from './online.ts';
-import { meet } from './met.tsx';
 import { theWays, useBox } from './ways.ts';
 import './home/home.css';
 
 const WORDS = {
   zh: {
-    title: '接下来会发生什么？',
+    title: '把你的故事变成互动剧集',
     hint: '描述你的故事，按 @ 添加角色和地点',
     scriptHint: '在此粘贴剧本，或点击 + 选择文件',
     add: '添加视频、剧本、图片或故事文件',
@@ -97,7 +96,7 @@ const WORDS = {
     } as Record<string, string>,
   },
   en: {
-    title: 'What happens next?',
+    title: 'Make your story interactive',
     hint: 'Describe your story. Type @ to add characters and places.',
     scriptHint: 'Paste your script here, or choose its file with the +',
     add: 'Add clips, a script, pictures or a story file',
@@ -388,10 +387,9 @@ export function FirstPage({
   /** `then`: what begins by itself afterwards: what stands in the box (`1`), or the short cut that was pressed; `files`: what goes with it. */
   const signIn = (then: string | null = null, files: Kept = {}) => {
     if (!online())
-      return void meet().then(async (away) => {
-        const said = away ? null : await agents()?.connect('openfilm');
-        setError(away || (said && 'ok' in said && !said.ok ? said.error ?? '' : ''));
-      });
+      return void agents()
+        ?.connect('openfilm')
+        .then((said) => setError('ok' in said && !said.ok ? said.error ?? '' : ''));
     there().signIn?.(then ? `/?${GO}=${then}` : '/', keepFiles(files));
   };
   const waits = useEarly()?.waits === true;

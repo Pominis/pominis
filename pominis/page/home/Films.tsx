@@ -28,7 +28,7 @@ const before = (lang: string): Film[] | null => {
 };
 export function useFront(): Film[] | null {
   const lang = tongue() === 'zh' ? 'zh' : 'en';
-  const era = useCommunityIndexEra(); // they are read again when the community is first asked for (met.tsx), and when its lists change
+  const era = useCommunityIndexEra(); // they are read again when its lists change
   const [films, set] = React.useState<Film[] | null>(before(lang) ?? (BRAND.community ? null : []));
   React.useEffect(() => {
     if (!BRAND.community) return undefined;
@@ -67,11 +67,17 @@ const SLOW = 7000;
 const line = () => (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** The first row under the box begins with the same films: these are the ones after it, as long as there are three. Whether their projects are open is nothing to them. */
+const ROW = 4;
+const onTop = (films: Film[]) => {
+  const moving = films.filter(({ clip }) => clip);
+  return moving.length >= ROW + 3 ? moving.slice(ROW, ROW + 3) : moving.slice(0, 3);
+};
 /** Over the question on the home, whichever way one is at. */
 export const Reel = () => <Posters films={useFront()} />;
 export function Posters({ films }: { films: Film[] | null }) {
   const [broken, setBroken] = React.useState(false);
-  const three = React.useMemo(() => films?.filter(({ project }) => !project).slice(0, 3) ?? null, [films]);
+  const three = React.useMemo(() => films && onTop(films), [films]);
   const stage = React.useRef<HTMLDivElement>(null);
   const [turn, setTurn] = React.useState(0);
   const [held, setHeld] = React.useState(false);

@@ -367,17 +367,7 @@ export const RULES = [
       to: "publish={(false as boolean) && publish && !('items' in publish",
     },
   ),
-  ...(BRAND.community
-    ? [
-        ...COMMUNITY,
-        { file: WINDOW_AT, first: "import { opensOf } from '../../../../../../pominis/page/met.tsx';" },
-        {
-          file: WINDOW_AT,
-          from: '  if (!studioHost) { desktopOffer?.(); return; }\n  set({ open: true, fromHome: how.fromHome,',
-          to: '  if (!studioHost) { desktopOffer?.(); return; }\n  opensOf(how.line ?? (how.page ? state.line : FIRST_LINE));\n  set({ open: true, fromHome: how.fromHome,',
-        },
-      ]
-    : []),
+  ...(BRAND.community ? COMMUNITY : []),
   // "Plugins" in the bar is one place for all there is to add. OpenFilm's Community is for films now, and its plugins, skills and material are stores one comes to from the Library, each by
   // itself: here their page of plugins has a row of each of the others below its own (PluginsFront.tsx), the way over all of these pages begins there, and so does their window
   { file: WINDOW_AT, from: "FIRST_LINE: PluginsLine = 'examples';", to: "FIRST_LINE: PluginsLine = 'plugins';" },

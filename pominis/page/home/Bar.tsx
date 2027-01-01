@@ -20,7 +20,6 @@ import { Mark, Word } from './Mark.tsx';
 import { Early, More, called, toSite } from './Me.tsx';
 import { Arrows, Sign } from './Sign.tsx';
 import { FOLDED } from './side.ts';
-import { meet } from '../met.tsx';
 
 const SAY = {
   home: { zh: '首页', en: 'Home', ja: 'ホーム', ko: '홈', es: 'Inicio' },
@@ -327,13 +326,12 @@ export function SignIn() {
 function SignInHere() {
   const { own } = useOpenFilmAccount();
   const providers = useProviders();
-  const [away, setAway] = React.useState('');
   if (!BRAND.service || !own || own.source) return null;
   return (
     <>
-      {away || providers.problem ? (
+      {providers.problem ? (
         <p className="pmb-away" role="status">
-          {away || providers.problem}
+          {providers.problem}
         </p>
       ) : null}
       <button
@@ -341,7 +339,7 @@ function SignInHere() {
         className="pmb-in"
         title={by(SAY.signIn)}
         data-testid="sign-in"
-        onClick={() => void meet().then((said) => (setAway(said), said ? undefined : providers.signIn('openfilm')))}
+        onClick={() => void providers.signIn('openfilm')}
       >
         <Sign name="login" />
         <span>{by(SAY.signIn)}</span>

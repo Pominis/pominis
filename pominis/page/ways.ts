@@ -19,11 +19,11 @@ export const wayWord = (way: Mode): string =>
 /** The question over the box: ours where a story begins. */
 export const useQuestion = (theirs: string): string => {
   const ours = by({
-    zh: '接下来会发生什么？',
-    en: 'What happens next?',
-    ja: '次は何が起きる？',
-    ko: '다음엔 무슨 일이 일어날까?',
-    es: '¿Qué pasa después?',
+    zh: '把你的故事变成互动剧集',
+    en: 'Make your story interactive',
+    ja: '物語をインタラクティブに',
+    ko: '이야기를 인터랙티브하게',
+    es: 'Haz interactiva tu historia',
   });
   return useHomeMode(ways) === 'story' ? ours : theirs;
 };

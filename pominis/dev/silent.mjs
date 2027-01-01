@@ -74,30 +74,6 @@ try {
   await page.locator('[data-testid=first-idea]').waitFor();
   await pause(12_000);
   quiet('home again, and a while');
-
-  /* and what needs somebody, when somebody asks */
-  const offer = page.locator('[data-testid=community-offer]');
-  if (process.platform !== 'darwin')
-    say(true, 'what needs somebody is not pressed here: only the sandbox of a Mac has no way out, and somebody would answer');
-  else if (await offer.count()) {
-    await offer.getByRole('button').click();
-    await offer.getByText('cannot be reached right now').waitFor();
-    say(true, 'the community, asked for: that nobody answers is said in words');
-    await page.locator('[data-testid=sign-in], [data-testid=first-sign-in]').first().click();
-    await page.locator('.pmb-away, .pmh-wrong').first().waitFor();
-    say(/cannot be reached right now/.test(await words()), 'signing in: the same');
-    const hosts = new Set(
-      heard().map((one) =>
-        one
-          .split('\t')[0]
-          .replace(/^the name /, '')
-          .replace(/:\d+$/, ''),
-      ),
-    );
-    say(hosts.size === 1, `asked for all this time: ${[...hosts].join(', ')}, and nobody else`);
-    await page.locator('[data-testid=first-idea]').fill('It goes on');
-    say(true, 'and the first page takes one’s words as before');
-  } else say(true, 'this Studio was built without a community: there is nothing to press');
 } catch (error) {
   const shown = join(root, '.dev/box/tmp/silent.png');
   await page.screenshot({ path: shown }).catch(() => {});

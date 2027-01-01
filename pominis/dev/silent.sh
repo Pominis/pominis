@@ -1,8 +1,9 @@
 #!/bin/bash
-# pominis/dev/silent.sh   nothing asks outside before a person asks for it. Starts the Studio in the sandbox as somebody has it who has just built it, with nothing kept from before,
-# opens the first page, the places beside it, the board of the example and the player, and fails on the first request, connection or looked-up name that leads off this
-# computer, of the page or of any program of the Studio (hears.mjs). Then it presses what needs Pominis, where nobody can answer in the sandbox: that has to be said in words.
+# pominis/dev/silent.sh   a Studio that is to ask nobody asks nobody. Starts the Studio in the sandbox as somebody has it who has just built it, with nothing kept from before and with no
+# service, community or website (`none`, brand.mjs), opens the first page, the places beside it, the board of the example and the player, and fails on the first request, connection or
+# looked-up name that leads off this computer, of the page or of any program of the Studio (hears.mjs).
 # Needs the page (pominis build light) and a browser: Chrome, or POMINIS_ALSO=<folder with `browsers` in it, as Playwright keeps them>. POMINIS_PORT: another port than 4860.
+export POMINIS_SERVICE=none POMINIS_COMMUNITY=none POMINIS_SITE=none
 cd "$(dirname "$0")/../.."
 P="${POMINIS_PORT:-4860}"; HEARD="$PWD/.dev/box/tmp/heard.txt"; LOG=.dev/silent.log
 [ -f apps/desktop/shell/dist/index.html ] || { echo "First: pominis build light"; exit 1; }

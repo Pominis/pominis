@@ -47,7 +47,7 @@ jobs:
       - run: git diff --exit-code story-kit skills pominis # what is built from the sources is what lies here
       - run: pominis/dev/test.sh form types rights rules cut kit
       - run: pominis/build.sh light # the page: that it can be built at all
-      - run: pominis/dev/silent.sh # and that it asks nobody before a person does
+      - run: pominis/dev/silent.sh # the first page, the board and the player open; without our addresses nobody is asked
 
   linux: # as the README says it: from a clone to the Studio's page
     runs-on: ubuntu-latest

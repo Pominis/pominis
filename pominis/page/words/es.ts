@@ -39,7 +39,7 @@ export const es: Words = {
       }`,
   },
   first: {
-    title: '¿Qué pasa después?',
+    title: 'Haz interactiva tu historia',
     hint: 'Describe tu historia. Escribe @ para añadir personajes y lugares.',
     scriptHint: 'Pega aquí tu guion o elige el archivo con el +',
     add: 'Añadir clips, un guion, imágenes o un archivo de historia',

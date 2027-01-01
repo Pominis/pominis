@@ -1,4 +1,4 @@
-/** Loaded before a program (`node --import`): writes down every connection it or a program of its begins that leads off this computer, a line for each: `host:port`, a tab, and who began it. For silent.sh and web/test/met.test.mjs. */
+/** Loaded before a program (`node --import`): writes down every connection it or a program of its begins that leads off this computer, a line for each: `host:port`, a tab, and who began it. For silent.sh. */
 import { appendFileSync } from 'node:fs';
 import dgram from 'node:dgram';
 import dns from 'node:dns';

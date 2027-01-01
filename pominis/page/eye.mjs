@@ -80,7 +80,7 @@ export const EYE = [
           to: "s.status === 'off' ? null",
         },
       ]),
-  // the card about the project's repository asks GitHub for its stars and faces as the first page opens: nothing is asked there by itself (../web/met.mjs). The way to the repository stands in the menu
+  // the card about the project's repository asks GitHub for its stars and faces as the first page opens: nothing is asked there by itself. The way to the repository stands in the menu
   { file: `${UI}components/chat-home/ChatHome.tsx`, from: '        <OpenSource dressed={look} />\n', to: '' },
   // how one adds a service, and every version's notes: pages of ours, or none
   {
