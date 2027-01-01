@@ -2,7 +2,7 @@
 
 [English](GUIDE.md) · **简体中文**
 
-本文介绍 [README](README.zh-CN.md) 中第一个故事之外的功能。请在克隆的文件夹中运行命令；使用 npm 时，将 `node kit.mjs` 换成 `npx pominis-story`。
+本文介绍 [README](README-zh-CN.md) 中第一个故事之外的功能。请在克隆的文件夹中运行命令；使用 npm 时，将 `node kit.mjs` 换成 `npx pominis-story`。
 
 ## 手动编写
 

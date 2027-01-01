@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://pominis.com"><b>pominis.com</b></a> ·
   <a href="https://pominis.com/w/wi9ckwni7m"><b>作品を遊ぶ</b></a> ·
-  <a href="https://pominis.github.io/pominis/">ブラウザーで書く</a> ·
+  <a href="https://pominis.github.io/pominis/">ブラウザーでフォーマットを試す</a> ·
   <a href="#ドキュメント">ドキュメント</a> ·
   <a href="https://github.com/Pominis/pominis/discussions">ディスカッション</a> ·
   <a href="https://discord.com/invite/9BpmqB2hEa">Discord</a> ·
@@ -38,14 +38,14 @@
 
 | | 用途 |
 |---|---|
-| [デスクトップアプリ](https://pominis.com/download) | 自分のコンピューターで制作。ファイルは手元のまま、オフラインでも使えます。macOS と Windows |
+| [デスクトップアプリ](https://pominis.com/download) | 自分のコンピューターで制作。ファイルは手元のまま、オフラインでも使えます。macOS（Apple シリコン）と Windows |
 | [オンライン版 Studio](https://studio.pominis.com) | インストールなしですぐに始める |
 | [pominis.com](https://pominis.com) | ほかの人の作品を見る。自分の作品を無料または好きな価格で公開する |
 | [ストーリーキット](story-kit) | 物語を自分のページに載せる。プレーヤーやツールを自作する：`npx pominis-story` |
 
 ### インストール
 
-**アプリとして**(macOS と Windows、おすすめ): [pominis.com/download](https://pominis.com/download)
+**アプリとして**（macOS（Apple シリコン）と Windows、おすすめ）: [pominis.com/download](https://pominis.com/download)
 
 **ブラウザーで Studio を使う**(インストール不要): [studio.pominis.com](https://studio.pominis.com)
 

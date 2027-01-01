@@ -2804,26 +2804,26 @@ var EN = {
   m: { child: "a boy", young: "a young man", middle: "a man", old: "an old man" }
 };
 var ZH = {
-  f: { child: "\u5973\u5B69", young: "\u5E74\u8F7B\u5973\u4EBA", middle: "\u5973\u4EBA", old: "\u8001\u5E74\u5973\u4EBA" },
-  m: { child: "\u7537\u5B69", young: "\u5E74\u8F7B\u7537\u4EBA", middle: "\u7537\u4EBA", old: "\u8001\u5E74\u7537\u4EBA" }
+  f: { child: "女孩", young: "年轻女人", middle: "女人", old: "老年女人" },
+  m: { child: "男孩", young: "年轻男人", middle: "男人", old: "老年男人" }
 };
 var JA = {
-  f: { child: "\u5973\u306E\u5B50", young: "\u82E5\u3044\u5973\u6027", middle: "\u5973\u6027", old: "\u5E74\u914D\u306E\u5973\u6027" },
-  m: { child: "\u7537\u306E\u5B50", young: "\u82E5\u3044\u7537\u6027", middle: "\u7537\u6027", old: "\u5E74\u914D\u306E\u7537\u6027" }
+  f: { child: "女の子", young: "若い女性", middle: "女性", old: "年配の女性" },
+  m: { child: "男の子", young: "若い男性", middle: "男性", old: "年配の男性" }
 };
 var KO = {
-  f: { child: "\uC5EC\uC790\uC544\uC774", young: "\uC80A\uC740 \uC5EC\uC790", middle: "\uC5EC\uC790", old: "\uB098\uC774 \uB4E0 \uC5EC\uC790" },
-  m: { child: "\uB0A8\uC790\uC544\uC774", young: "\uC80A\uC740 \uB0A8\uC790", middle: "\uB0A8\uC790", old: "\uB098\uC774 \uB4E0 \uB0A8\uC790" }
+  f: { child: "여자아이", young: "젊은 여자", middle: "여자", old: "나이 든 여자" },
+  m: { child: "남자아이", young: "젊은 남자", middle: "남자", old: "나이 든 남자" }
 };
 var ES = {
-  f: { child: "una ni\xF1a", young: "una mujer joven", middle: "una mujer", old: "una mujer mayor" },
-  m: { child: "un ni\xF1o", young: "un hombre joven", middle: "un hombre", old: "un hombre mayor" }
+  f: { child: "una niña", young: "una mujer joven", middle: "una mujer", old: "una mujer mayor" },
+  m: { child: "un niño", young: "un hombre joven", middle: "un hombre", old: "un hombre mayor" }
 };
 function voiceInWords({ sex, age, how }, language) {
   const of = by(language, { zh: ZH, en: EN, ja: JA, ko: KO, es: ES })[sex];
-  return [of?.[age] ?? of?.middle, how?.trim()].filter(Boolean).join(by(language, { zh: "\uFF1A", en: ": ", ja: "\uFF1A" }));
+  return [of?.[age] ?? of?.middle, how?.trim()].filter(Boolean).join(by(language, { zh: "：", en: ": ", ja: "：" }));
 }
-var narratorIn = (language) => by(language, { zh: "\u65C1\u767D", en: "Narrator", ja: "\u8A9E\u308A", ko: "\uD574\uC124", es: "Narraci\xF3n" });
+var narratorIn = (language) => by(language, { zh: "旁白", en: "Narrator", ja: "語り", ko: "해설", es: "Narración" });
 function voiceFromWords(said2) {
   const sex = /\b(?:wom[ae]n|girl|female|lady|mujer|niña)\b|女|여자/i.test(said2) ? "f" : /\b(?:m[ae]n|boy|male|hombre|niño)\b|男|남자/i.test(said2) ? "m" : null;
   if (!sex) return null;
@@ -3138,7 +3138,7 @@ function doubts(story3, id) {
   return (several ? Object.keys(text2) : [story3.languages.default]).flatMap((language) => {
     const written = textIn(story3, id, language);
     return linesOf(written, namesIn(story3)).filter((line) => line.name && isDoubtful(story3, id, language, line.name)).map((line) => {
-      const stop = wide(Array.from(line.words)[0]) || wide(Array.from(line.name).at(-1)) ? "\u3002" : ". ";
+      const stop = wide(Array.from(line.words)[0]) || wide(Array.from(line.name).at(-1)) ? "。" : ". ";
       const at = written.indexOf(line.whole);
       const value = `${written.slice(0, at)}${line.name}${stop}${line.words}${written.slice(at + line.whole.length)}`;
       return {
@@ -3214,7 +3214,7 @@ function unknownSpeakers(story3) {
 }
 
 // plugins/story/studio/features/story/core/voicing.ts
-var TONES = { "?": "?", "\uFF1F": "?", "!": "!", "\uFF01": "!" };
+var TONES = { "?": "?", "？": "?", "!": "!", "！": "!" };
 var speaker = ({ name }) => name.replace(/ ?[(（][^)）]*[)）]$/u, "").trim().toLowerCase();
 var letters = ({ words: words2 }) => words2.replace(/\uff08[^\uff08\uff09]*\uff09|\([^()]*\)/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 var said = (line) => `${speaker(line)}
@@ -4307,10 +4307,196 @@ function resolveLayout(story3, options = {}) {
 }
 
 // plugins/story/studio/i18n/messages/en-US/story.ts
-var story = { "story.finding.shape_format": 'This is not an interactive story of format version 1: `format` must be "interactive-story" and `formatVersion` 1.', "story.finding.shape_type": "`{field}` has the wrong type; it must be: {expected}.", "story.finding.shape_encoding": "This text contains a broken character that cannot be saved.", "story.finding.shape_size": "The manifest is {bytes} bytes; at most {limit} are allowed.", "story.finding.shape_depth": "Something here lies more than {limit} levels deep.", "story.finding.shape_required": "`{field}` is missing.", "story.finding.shape_unknown_field": "The format has no field `{field}` here; players ignore it.", "story.finding.shape_value": "`{field}` must be one of: {allowed}.", "story.finding.shape_limit": "`{field}` holds {count} entries; at most {limit} are allowed.", "story.finding.shape_id": "\u201C{id}\u201D is not a valid id: start with a small letter, then small letters, digits or _, 32 characters at most.", "story.finding.shape_story_id": "\u201C{id}\u201D is not a valid story id: 4 to 64 small letters and digits.", "story.finding.shape_own_parent": "This is the `storyId` of a story it was made from (`parents`). A story of its own needs one of its own: take this one out, and packing makes another.", "story.finding.shape_language": "\u201C{language}\u201D is not a language code (examples: en, zh-CN, pt-BR).", "story.finding.shape_url": "This has to be an address that begins with https:// (at most {limit} characters).", "story.finding.shape_text_default": "This text is missing in the default language ({language}).", "story.finding.shape_text_length": "This text has {length} characters; at most {limit} are allowed here.", "story.finding.shape_range": "`min` \u2264 `initial` \u2264 `max` must hold, with `min` and `max` at most {limit} apart.", "story.finding.shape_enum": "An enum needs 2 to {limit} different values, and `initial` must be one of them.", "story.finding.shape_start": "The story starts with an ending.", "story.finding.shape_kind": "There is no node kind \u201C{kind}\u201D: use scene, choice, branch or ending; an extension has a dot in its name.", "story.finding.shape_link_missing": "This leads nowhere yet: `{field}` must name the next node.", "story.finding.shape_link_unknown": "This leads to \u201C{to}\u201D, which does not exist.", "story.finding.shape_options": "A choice has 1 to {limit} options; this one has {count}.", "story.finding.shape_option_place": "`place` is the middle of the button on the picture: two numbers from 0 to 1, from the left and from the top.", "story.finding.shape_reserved_id": "\u201C{id}\u201D is a word of the format and cannot be a name here.", "story.finding.shape_duplicate_id": "Two options of this choice have the id \u201C{id}\u201D.", "story.finding.shape_timer": "The timer must be a whole number of seconds from {min} to {max}; leave it out to wait for the viewer.", "story.finding.shape_timer_path": "With a timer, a choice needs either a `default` option or a `timeout` path, not both; without a timer it has no `timeout`.", "story.finding.shape_default": "\u201C{default}\u201D cannot be the default: it must be an option of this choice without a condition.", "story.finding.shape_condition": "This is not a condition: write exactly one of all, any, not, visited, picked, or var with either `value` or `other`; lists may not be empty.", "story.finding.shape_condition_size": "This condition is too large: at most {levels} levels and {parts} parts.", "story.finding.shape_operator": "\u201C{operator}\u201D only works with int variables; \u201C{variable}\u201D is not one.", "story.finding.shape_compare": "\u201C{variable}\u201D and \u201C{other}\u201D cannot be compared: they need the same type and the same values.", "story.finding.shape_unknown_variable": "There is no variable \u201C{variable}\u201D.", "story.finding.shape_unknown_pick": "\u201C{pick}\u201D is not an option, a time-out or an outcome of this story.", "story.finding.shape_variable_value": "This value does not fit the variable \u201C{variable}\u201D.", "story.finding.shape_change": "A change is either `set` with `to`, or `add` with `by`.", "story.finding.shape_outcomes": "An extension node needs at least one outcome.", "story.finding.shape_unknown_outcome": "\u201C{outcome}\u201D is not one of the outcomes of this node.", "story.finding.shape_config": "This does not follow the rules of {kind}.", "story.finding.shape_message_place": "A character's message comes after an ending; put this node behind one with `after`.", "story.finding.shape_setback": "A setback sends the viewer back to the choice, so it cannot have \u201C{field}\u201D.", "story.finding.shape_next": "`next` names the episode that goes on from this ending, so the ending needs `continues`.", "story.finding.shape_after_kind": "A {kind} cannot come after an ending; only branches and extension nodes can.", "story.finding.shape_after_entry": "\u201C{to}\u201D belongs to what runs after an ending; nothing else may lead there.", "story.finding.shape_place": "\u201C{path}\u201D is in the wrong place: a file like this lies in {folder} and ends in {endings}.", "story.finding.shape_path": "\u201C{path}\u201D is not a valid file name in a package.", "story.finding.shape_path_twice": "\u201C{path}\u201D is listed twice (upper and lower case count as the same).", "story.finding.shape_file_missing": "\u201C{path}\u201D is used but not listed in `files`.", "story.finding.shape_file_size": "\u201C{path}\u201D is too large: at most {limit} bytes.", "story.finding.shape_hash": "`sha256` must be 64 small hexadecimal digits.", "story.finding.shape_seconds": "This is no length: more than 0 seconds, at most 600 for `stays`, and the shortest path before the longest.", "story.finding.shape_picture_scene": "Pictures belong to a scene, or to a message as the face of who writes it; \u201C{id}\u201D is neither.", "story.finding.shape_picture_from": "The first picture comes with the beginning of line 1, and each one after it later: with a later line (`from`), or later in the same line (`at`, the share of the line that is over by then, 0 to 1).", "story.finding.shape_sound_scene": "Sounds belong to a scene, and \u201C{id}\u201D is none.", "story.finding.shape_sound_from": "A sound comes with a line, counted from 1 (`from`), or a share of that line later (`at`, 0 to 1).", "story.finding.shape_voice_scene": "Voices belong to the lines of a scene, and \u201C{id}\u201D is none.", "story.finding.shape_voice_lines": "There are {voices} voices for {language}, but the text has {lines} lines in it: one entry for each line, null where nobody speaks.", "story.finding.dead_end": "From here no ending can be reached any more.", "story.finding.dead_end_fallback": "In a player without this extension, no ending can be reached from here.", "story.finding.never_ends": "A viewer who does nothing stays in this loop for ever.", "story.finding.instant_loop": "The story loops here without showing anything.", "story.finding.no_option": "A viewer can get here with nothing to choose: add an option without a condition.", "story.finding.never_shown": "No viewer ever gets here.", "story.finding.never_available": "No viewer can ever take this option.", "story.finding.never_taken": "Case {number} of this branch is never the one chosen.", "story.finding.ending_unreachable": "No viewer ever reaches this ending.", "story.finding.always_skipped": "This choice is never shown: there is always only one option, and a timer.", "story.finding.after_only": "\u201C{name}\u201D goes on to the next episode, but only what comes after an ending changes it. Whoever does not open that hands on the value from before.", "story.finding.setback_by_default": "This is what happens when nobody picks, and it ends in a dead end before the next choice: whoever only watches is stopped here.", "story.finding.setback_only": "A viewer can come here with only dead ends ahead, and then going back to the last choice does not help.", "story.finding.same_either_way": "Every option leads to the same, and nothing asks for the pick later.", "story.finding.caption_none": "Somebody speaks in this video, and it has no captions.", "story.finding.caption_gap": "Captions in {language} are missing here; other scenes have them.", "story.finding.picture_unused": "This picture never comes: it waits for line {from}, and the text has {lines} in {language}.", "story.finding.sound_unused": "This sound is never heard: it waits for line {from}, and the text has {lines} in {language}.", "story.finding.music_missing": "There is no sound for the music \u201C{music}\u201D; it stays silent there.", "story.finding.text_gap": "{count} texts are not in \u201C{language}\u201D, the first of them here; viewers who read that language see the original.", "story.finding.speaker_unknown": "\u201C{name}\u201D looks like somebody who speaks, but the line is read as nobody's. If somebody says it, `people` has to name them; if nobody does, set what follows the colon in quotation marks.", "story.finding.notes_closed": "`notes` hold the truth behind the story, and `credits.remix` does not say that others may write on in it. Packing leaves them out.", "story.finding.not_fully_checked": "The story has more than {limit} situations; the check stopped there.", "story.finding.label_empty": "This option has no text yet.", "story.finding.name_doubtful": "\u201C{name}\u201D speaks only this once: is it a person, or a sentence? A sentence ends with a full stop, not with a colon.", "story.finding.scene_no_clip": "This scene has no video.", "story.finding.scene_stale": "This scene changed after its video was made; render it again.", "story.finding.clip_aspect": "The video is {width}\xD7{height}, but the episode is {aspect}.", "story.finding.picture_missing": "Picture {number} of this scene is no longer on the canvas.", "story.finding.picture_long": "Moving picture {number} of this scene lasts {seconds} s, but is on screen for {shown} s only: most of it is never seen.", "story.finding.sound_missing": "Sound {number} of this scene is no longer on the canvas; it stays silent there.", "story.finding.voice_missing": "The voice of \u201C{words}\u201D is no longer on the canvas; the line is read without it.", "story.finding.voice_none": "Nobody says \u201C{words}\u201D yet: this line is new or was changed, and the other lines here have voices.", "story.finding.route_untested": "The path {route} has not been played to its ending since it last changed." };
+var story = {
+  "story.finding.shape_format": 'This is not an interactive story of format version 1: `format` must be "interactive-story" and `formatVersion` 1.',
+  "story.finding.shape_type": "`{field}` has the wrong type; it must be: {expected}.",
+  "story.finding.shape_encoding": "This text contains a broken character that cannot be saved.",
+  "story.finding.shape_size": "The manifest is {bytes} bytes; at most {limit} are allowed.",
+  "story.finding.shape_depth": "Something here lies more than {limit} levels deep.",
+  "story.finding.shape_required": "`{field}` is missing.",
+  "story.finding.shape_unknown_field": "The format has no field `{field}` here; players ignore it.",
+  "story.finding.shape_value": "`{field}` must be one of: {allowed}.",
+  "story.finding.shape_limit": "`{field}` holds {count} entries; at most {limit} are allowed.",
+  "story.finding.shape_id": "“{id}” is not a valid id: start with a small letter, then small letters, digits or _, 32 characters at most.",
+  "story.finding.shape_story_id": "“{id}” is not a valid story id: 4 to 64 small letters and digits.",
+  "story.finding.shape_own_parent": "This is the `storyId` of a story it was made from (`parents`). A story of its own needs one of its own: take this one out, and packing makes another.",
+  "story.finding.shape_language": "“{language}” is not a language code (examples: en, zh-CN, pt-BR).",
+  "story.finding.shape_url": "This has to be an address that begins with https:// (at most {limit} characters).",
+  "story.finding.shape_text_default": "This text is missing in the default language ({language}).",
+  "story.finding.shape_text_length": "This text has {length} characters; at most {limit} are allowed here.",
+  "story.finding.shape_range": "`min` ≤ `initial` ≤ `max` must hold, with `min` and `max` at most {limit} apart.",
+  "story.finding.shape_enum": "An enum needs 2 to {limit} different values, and `initial` must be one of them.",
+  "story.finding.shape_start": "The story starts with an ending.",
+  "story.finding.shape_kind": "There is no node kind “{kind}”: use scene, choice, branch or ending; an extension has a dot in its name.",
+  "story.finding.shape_link_missing": "This leads nowhere yet: `{field}` must name the next node.",
+  "story.finding.shape_link_unknown": "This leads to “{to}”, which does not exist.",
+  "story.finding.shape_options": "A choice has 1 to {limit} options; this one has {count}.",
+  "story.finding.shape_option_place": "`place` is the middle of the button on the picture: two numbers from 0 to 1, from the left and from the top.",
+  "story.finding.shape_reserved_id": "“{id}” is a word of the format and cannot be a name here.",
+  "story.finding.shape_duplicate_id": "Two options of this choice have the id “{id}”.",
+  "story.finding.shape_timer": "The timer must be a whole number of seconds from {min} to {max}; leave it out to wait for the viewer.",
+  "story.finding.shape_timer_path": "With a timer, a choice needs either a `default` option or a `timeout` path, not both; without a timer it has no `timeout`.",
+  "story.finding.shape_default": "“{default}” cannot be the default: it must be an option of this choice without a condition.",
+  "story.finding.shape_condition": "This is not a condition: write exactly one of all, any, not, visited, picked, or var with either `value` or `other`; lists may not be empty.",
+  "story.finding.shape_condition_size": "This condition is too large: at most {levels} levels and {parts} parts.",
+  "story.finding.shape_operator": "“{operator}” only works with int variables; “{variable}” is not one.",
+  "story.finding.shape_compare": "“{variable}” and “{other}” cannot be compared: they need the same type and the same values.",
+  "story.finding.shape_unknown_variable": "There is no variable “{variable}”.",
+  "story.finding.shape_unknown_pick": "“{pick}” is not an option, a time-out or an outcome of this story.",
+  "story.finding.shape_variable_value": "This value does not fit the variable “{variable}”.",
+  "story.finding.shape_change": "A change is either `set` with `to`, or `add` with `by`.",
+  "story.finding.shape_outcomes": "An extension node needs at least one outcome.",
+  "story.finding.shape_unknown_outcome": "“{outcome}” is not one of the outcomes of this node.",
+  "story.finding.shape_config": "This does not follow the rules of {kind}.",
+  "story.finding.shape_message_place": "A character's message comes after an ending; put this node behind one with `after`.",
+  "story.finding.shape_setback": "A setback sends the viewer back to the choice, so it cannot have “{field}”.",
+  "story.finding.shape_next": "`next` names the episode that goes on from this ending, so the ending needs `continues`.",
+  "story.finding.shape_after_kind": "A {kind} cannot come after an ending; only branches and extension nodes can.",
+  "story.finding.shape_after_entry": "“{to}” belongs to what runs after an ending; nothing else may lead there.",
+  "story.finding.shape_place": "“{path}” is in the wrong place: a file like this lies in {folder} and ends in {endings}.",
+  "story.finding.shape_path": "“{path}” is not a valid file name in a package.",
+  "story.finding.shape_path_twice": "“{path}” is listed twice (upper and lower case count as the same).",
+  "story.finding.shape_file_missing": "“{path}” is used but not listed in `files`.",
+  "story.finding.shape_file_size": "“{path}” is too large: at most {limit} bytes.",
+  "story.finding.shape_hash": "`sha256` must be 64 small hexadecimal digits.",
+  "story.finding.shape_seconds": "This is no length: more than 0 seconds, at most 600 for `stays`, and the shortest path before the longest.",
+  "story.finding.shape_picture_scene": "Pictures belong to a scene, or to a message as the face of who writes it; “{id}” is neither.",
+  "story.finding.shape_picture_from": "The first picture comes with the beginning of line 1, and each one after it later: with a later line (`from`), or later in the same line (`at`, the share of the line that is over by then, 0 to 1).",
+  "story.finding.shape_sound_scene": "Sounds belong to a scene, and “{id}” is none.",
+  "story.finding.shape_sound_from": "A sound comes with a line, counted from 1 (`from`), or a share of that line later (`at`, 0 to 1).",
+  "story.finding.shape_voice_scene": "Voices belong to the lines of a scene, and “{id}” is none.",
+  "story.finding.shape_voice_lines": "There are {voices} voices for {language}, but the text has {lines} lines in it: one entry for each line, null where nobody speaks.",
+  "story.finding.dead_end": "From here no ending can be reached any more.",
+  "story.finding.dead_end_fallback": "In a player without this extension, no ending can be reached from here.",
+  "story.finding.never_ends": "A viewer who does nothing stays in this loop for ever.",
+  "story.finding.instant_loop": "The story loops here without showing anything.",
+  "story.finding.no_option": "A viewer can get here with nothing to choose: add an option without a condition.",
+  "story.finding.never_shown": "No viewer ever gets here.",
+  "story.finding.never_available": "No viewer can ever take this option.",
+  "story.finding.never_taken": "Case {number} of this branch is never the one chosen.",
+  "story.finding.ending_unreachable": "No viewer ever reaches this ending.",
+  "story.finding.always_skipped": "This choice is never shown: there is always only one option, and a timer.",
+  "story.finding.after_only": "“{name}” goes on to the next episode, but only what comes after an ending changes it. Whoever does not open that hands on the value from before.",
+  "story.finding.setback_by_default": "This is what happens when nobody picks, and it ends in a dead end before the next choice: whoever only watches is stopped here.",
+  "story.finding.setback_only": "A viewer can come here with only dead ends ahead, and then going back to the last choice does not help.",
+  "story.finding.same_either_way": "Every option leads to the same, and nothing asks for the pick later.",
+  "story.finding.caption_none": "Somebody speaks in this video, and it has no captions.",
+  "story.finding.caption_gap": "Captions in {language} are missing here; other scenes have them.",
+  "story.finding.picture_unused": "This picture never comes: it waits for line {from}, and the text has {lines} in {language}.",
+  "story.finding.sound_unused": "This sound is never heard: it waits for line {from}, and the text has {lines} in {language}.",
+  "story.finding.music_missing": "There is no sound for the music “{music}”; it stays silent there.",
+  "story.finding.text_gap": "{count} texts are not in “{language}”, the first of them here; viewers who read that language see the original.",
+  "story.finding.speaker_unknown": "“{name}” looks like somebody who speaks, but the line is read as nobody's. If somebody says it, `people` has to name them; if nobody does, set what follows the colon in quotation marks.",
+  "story.finding.notes_closed": "`notes` hold the truth behind the story, and `credits.remix` does not say that others may write on in it. Packing leaves them out.",
+  "story.finding.not_fully_checked": "The story has more than {limit} situations; the check stopped there.",
+  "story.finding.label_empty": "This option has no text yet.",
+  "story.finding.name_doubtful": "“{name}” speaks only this once: is it a person, or a sentence? A sentence ends with a full stop, not with a colon.",
+  "story.finding.scene_no_clip": "This scene has no video.",
+  "story.finding.scene_stale": "This scene changed after its video was made; render it again.",
+  "story.finding.clip_aspect": "The video is {width}×{height}, but the episode is {aspect}.",
+  "story.finding.picture_missing": "Picture {number} of this scene is no longer on the canvas.",
+  "story.finding.picture_long": "Moving picture {number} of this scene lasts {seconds} s, but is on screen for {shown} s only: most of it is never seen.",
+  "story.finding.sound_missing": "Sound {number} of this scene is no longer on the canvas; it stays silent there.",
+  "story.finding.voice_missing": "The voice of “{words}” is no longer on the canvas; the line is read without it.",
+  "story.finding.voice_none": "Nobody says “{words}” yet: this line is new or was changed, and the other lines here have voices.",
+  "story.finding.route_untested": "The path {route} has not been played to its ending since it last changed."
+};
 
 // plugins/story/studio/i18n/messages/zh-CN/story.ts
-var story2 = { "story.finding.shape_format": '\u6587\u4EF6\u4E0D\u662F\u7B2C 1 \u7248\u4E92\u52A8\u6545\u4E8B\u683C\u5F0F\uFF1Aformat \u5E94\u4E3A "interactive-story"\uFF0CformatVersion \u5E94\u4E3A 1\u3002', "story.finding.shape_type": "`{field}` \u7C7B\u578B\u9519\u8BEF\uFF0C\u5E94\u4E3A\uFF1A{expected}\u3002", "story.finding.shape_encoding": "\u6B64\u6BB5\u6587\u5B57\u5305\u542B\u65E0\u6CD5\u4FDD\u5B58\u7684\u635F\u574F\u5B57\u7B26\u3002", "story.finding.shape_size": "\u6E05\u5355\u6587\u4EF6\u4E3A {bytes} \u5B57\u8282\uFF0C\u4E0A\u9650 {limit}\u3002", "story.finding.shape_depth": "\u5D4C\u5957\u8D85\u8FC7 {limit} \u5C42\u3002", "story.finding.shape_required": "\u7F3A\u5C11 `{field}`\u3002", "story.finding.shape_unknown_field": "\u683C\u5F0F\u4E2D\u6B64\u4F4D\u7F6E\u6CA1\u6709 `{field}`\uFF0C\u64AD\u653E\u5668\u4F1A\u5FFD\u7565\u5B83\u3002", "story.finding.shape_value": "`{field}` \u53EA\u80FD\u4E3A\uFF1A{allowed}\u3002", "story.finding.shape_limit": "`{field}` \u6709 {count} \u9879\uFF0C\u6700\u591A {limit} \u9879\u3002", "story.finding.shape_id": "\u201C{id}\u201D \u4E0D\u662F\u6709\u6548\u6807\u8BC6\uFF1A\u987B\u4EE5\u5C0F\u5199\u5B57\u6BCD\u5F00\u5934\uFF0C\u4EC5\u542B\u5C0F\u5199\u5B57\u6BCD\u3001\u6570\u5B57\u548C _\uFF0C\u6700\u591A 32 \u4E2A\u5B57\u7B26\u3002", "story.finding.shape_story_id": "\u201C{id}\u201D \u4E0D\u662F\u6709\u6548\u7684\u6545\u4E8B\u6807\u8BC6\uFF1A\u987B\u4E3A 4 \u5230 64 \u4E2A\u5C0F\u5199\u5B57\u6BCD\u6216\u6570\u5B57\u3002", "story.finding.shape_own_parent": "\u6B64 `storyId` \u5C5E\u4E8E\u539F\u4F5C\uFF08\u89C1 `parents`\uFF09\u3002\u6539\u7F16\u7684\u6545\u4E8B\u987B\u6709\u81EA\u5DF1\u7684\u6807\u8BC6\uFF1A\u5220\u9664\u6B64\u884C\uFF0C\u6253\u5305\u65F6\u5C06\u81EA\u52A8\u751F\u6210\u3002", "story.finding.shape_language": "\u201C{language}\u201D \u4E0D\u662F\u8BED\u8A00\u4EE3\u7801\uFF08\u4F8B\u5982 en\u3001zh-CN\u3001pt-BR\uFF09\u3002", "story.finding.shape_url": "\u987B\u4E3A\u4EE5 https:// \u5F00\u5934\u7684\u7F51\u5740\uFF08\u6700\u591A {limit} \u4E2A\u5B57\u7B26\uFF09\u3002", "story.finding.shape_text_default": "\u6B64\u6BB5\u6587\u5B57\u7F3A\u5C11\u9ED8\u8BA4\u8BED\u8A00\uFF08{language}\uFF09\u7248\u672C\u3002", "story.finding.shape_text_length": "\u6B64\u6BB5\u6587\u5B57\u6709 {length} \u4E2A\u5B57\u7B26\uFF0C\u4E0A\u9650 {limit} \u4E2A\u3002", "story.finding.shape_range": "\u987B\u6EE1\u8DB3 min \u2264 initial \u2264 max\uFF0C\u4E14 min \u4E0E max \u6700\u591A\u76F8\u5DEE {limit}\u3002", "story.finding.shape_enum": "enum \u53D8\u91CF\u987B\u6709 2 \u5230 {limit} \u4E2A\u4E0D\u540C\u7684\u503C\uFF0Cinitial \u987B\u4E3A\u5176\u4E2D\u4E4B\u4E00\u3002", "story.finding.shape_start": "\u6545\u4E8B\u7684\u5F00\u5934\u662F\u7ED3\u5C40\u3002", "story.finding.shape_kind": "\u6CA1\u6709 \u201C{kind}\u201D \u7C7B\u578B\u7684\u8282\u70B9\uFF1A\u53EF\u4F7F\u7528 scene\u3001choice\u3001branch\u3001ending\uFF1B\u6269\u5C55\u73A9\u6CD5\u7684\u540D\u79F0\u4E2D\u542B\u4E00\u4E2A\u70B9\u3002", "story.finding.shape_link_missing": "\u672A\u8FDE\u63A5\u4E0B\u4E00\u4E2A\u8282\u70B9\uFF08{field}\uFF09\u3002", "story.finding.shape_link_unknown": "\u6B64\u5904\u6307\u5411 \u201C{to}\u201D\uFF0C\u4F46\u8BE5\u8282\u70B9\u4E0D\u5B58\u5728\u3002", "story.finding.shape_options": "\u4E00\u4E2A\u9009\u62E9\u987B\u6709 1 \u5230 {limit} \u4E2A\u9009\u9879\uFF0C\u6B64\u5904\u6709 {count} \u4E2A\u3002", "story.finding.shape_option_place": "place \u4E3A\u6309\u94AE\u4E2D\u5FC3\u5728\u753B\u9762\u4E0A\u7684\u4F4D\u7F6E\uFF1A\u4E24\u4E2A 0 \u5230 1 \u7684\u6570\uFF0C\u4F9D\u6B21\u4E3A\u8DDD\u5DE6\u4FA7\u548C\u8DDD\u9876\u90E8\u7684\u6BD4\u4F8B\u3002", "story.finding.shape_reserved_id": "\u201C{id}\u201D \u662F\u683C\u5F0F\u7684\u4FDD\u7559\u8BCD\uFF0C\u4E0D\u80FD\u7528\u4F5C\u540D\u79F0\u3002", "story.finding.shape_duplicate_id": "\u6B64\u9009\u62E9\u4E2D\u6709\u4E24\u4E2A\u9009\u9879\u7684\u6807\u8BC6\u5747\u4E3A \u201C{id}\u201D\u3002", "story.finding.shape_timer": "\u5012\u8BA1\u65F6\u987B\u4E3A {min} \u5230 {max} \u7684\u6574\u6570\u79D2\uFF1B\u5982\u4E0D\u9650\u65F6\uFF0C\u8BF7\u7701\u7565\u3002", "story.finding.shape_timer_path": "\u6709\u5012\u8BA1\u65F6\u7684\u9009\u62E9\u987B\u8BBE\u7F6E\u9ED8\u8BA4\u9009\u9879 default \u6216\u8D85\u65F6\u53BB\u5411 timeout\uFF0C\u4E14\u53EA\u80FD\u8BBE\u7F6E\u4E00\u4E2A\uFF1B\u6CA1\u6709\u5012\u8BA1\u65F6\u5219\u4E0D\u80FD\u8BBE\u7F6E timeout\u3002", "story.finding.shape_default": "\u201C{default}\u201D \u4E0D\u80FD\u4F5C\u4E3A\u9ED8\u8BA4\u9009\u9879\uFF1A\u9ED8\u8BA4\u9009\u9879\u987B\u4E3A\u6B64\u9009\u62E9\u4E2D\u4E0D\u5E26\u6761\u4EF6\u7684\u9009\u9879\u3002", "story.finding.shape_condition": "\u6761\u4EF6\u65E0\u6548\uFF1A\u53EA\u80FD\u4F7F\u7528 all\u3001any\u3001not\u3001visited\u3001picked \u4E4B\u4E00\uFF0C\u6216 var \u52A0 value \u6216 other\uFF1B\u5217\u8868\u4E0D\u80FD\u4E3A\u7A7A\u3002", "story.finding.shape_condition_size": "\u6761\u4EF6\u8FC7\u5927\uFF1A\u6700\u591A {levels} \u5C42\u3001{parts} \u4E2A\u90E8\u5206\u3002", "story.finding.shape_operator": "\u201C{operator}\u201D \u4EC5\u9002\u7528\u4E8E int \u53D8\u91CF\uFF0C\u201C{variable}\u201D \u4E0D\u662F int \u53D8\u91CF\u3002", "story.finding.shape_compare": "\u201C{variable}\u201D \u4E0E \u201C{other}\u201D \u65E0\u6CD5\u6BD4\u8F83\uFF1A\u7C7B\u578B\u548C\u53EF\u9009\u503C\u987B\u4E00\u81F4\u3002", "story.finding.shape_unknown_variable": "\u53D8\u91CF \u201C{variable}\u201D \u4E0D\u5B58\u5728\u3002", "story.finding.shape_unknown_pick": "\u201C{pick}\u201D \u4E0D\u662F\u6B64\u6545\u4E8B\u4E2D\u7684\u9009\u9879\u3001\u8D85\u65F6\u6216\u7ED3\u679C\u3002", "story.finding.shape_variable_value": "\u8BE5\u503C\u4E0D\u9002\u7528\u4E8E\u53D8\u91CF \u201C{variable}\u201D\u3002", "story.finding.shape_change": "\u4E00\u9879\u53D8\u5316\u987B\u4E3A set \u52A0 to\uFF0C\u6216 add \u52A0 by\u3002", "story.finding.shape_outcomes": "\u6269\u5C55\u73A9\u6CD5\u987B\u81F3\u5C11\u6709\u4E00\u4E2A\u7ED3\u679C\u3002", "story.finding.shape_unknown_outcome": "\u201C{outcome}\u201D \u4E0D\u662F\u6B64\u8282\u70B9\u7684\u7ED3\u679C\u3002", "story.finding.shape_config": "\u4E0D\u7B26\u5408 {kind} \u7684\u89C4\u5219\u3002", "story.finding.shape_message_place": "\u89D2\u8272\u53D1\u6765\u7684\u6D88\u606F\u987B\u4F4D\u4E8E\u7ED3\u5C40\u4E4B\u540E\uFF1A\u4F7F\u7528\u7ED3\u5C40\u7684 after \u8FDE\u63A5\u5230\u6B64\u5904\u3002", "story.finding.shape_setback": "\u6B64\u5904\u4E3A\u6B7B\u8DEF\uFF0C\u89C2\u4F17\u5C06\u8FD4\u56DE\u4E0A\u4E00\u4E2A\u9009\u62E9\uFF0C\u56E0\u6B64\u4E0D\u80FD\u5305\u542B \u201C{field}\u201D\u3002", "story.finding.shape_next": "next \u6307\u5B9A\u6B64\u7ED3\u5C40\u4E4B\u540E\u7684\u4E0B\u4E00\u96C6\uFF0C\u56E0\u6B64\u8BE5\u7ED3\u5C40\u987B\u6709 continues\u3002", "story.finding.shape_after_kind": "\u7ED3\u5C40\u4E4B\u540E\u4E0D\u80FD\u8FDE\u63A5 {kind}\uFF0C\u53EA\u80FD\u8FDE\u63A5 branch \u548C\u6269\u5C55\u73A9\u6CD5\u3002", "story.finding.shape_after_entry": "\u201C{to}\u201D \u4EC5\u5728\u7ED3\u5C40\u4E4B\u540E\u8FD0\u884C\uFF0C\u5176\u4ED6\u4F4D\u7F6E\u4E0D\u80FD\u8FDE\u63A5\u5230\u5B83\u3002", "story.finding.shape_place": "\u201C{path}\u201D \u4F4D\u7F6E\u9519\u8BEF\uFF1A\u6B64\u7C7B\u6587\u4EF6\u987B\u4F4D\u4E8E {folder}\uFF0C\u4E14\u4EE5 {endings} \u7ED3\u5C3E\u3002", "story.finding.shape_path": "\u201C{path}\u201D \u4E0D\u662F\u5305\u5185\u6709\u6548\u7684\u6587\u4EF6\u540D\u3002", "story.finding.shape_path_twice": "\u201C{path}\u201D \u91CD\u590D\u5217\u51FA\uFF08\u4E0D\u533A\u5206\u5927\u5C0F\u5199\uFF09\u3002", "story.finding.shape_file_missing": "\u4F7F\u7528\u4E86 \u201C{path}\u201D\uFF0C\u4F46\u672A\u5728 files \u4E2D\u5217\u51FA\u3002", "story.finding.shape_file_size": "\u201C{path}\u201D \u8FC7\u5927\uFF0C\u4E0A\u9650 {limit} \u5B57\u8282\u3002", "story.finding.shape_hash": "sha256 \u987B\u4E3A 64 \u4F4D\u5C0F\u5199\u5341\u516D\u8FDB\u5236\u6570\u5B57\u3002", "story.finding.shape_seconds": "\u957F\u5EA6\u65E0\u6548\uFF1A\u987B\u5927\u4E8E 0 \u79D2\uFF0C`stays` \u6700\u591A 600\uFF0C\u6700\u77ED\u8DEF\u7EBF\u987B\u5199\u5728\u6700\u957F\u8DEF\u7EBF\u4E4B\u524D\u3002", "story.finding.shape_picture_scene": "\u56FE\u7247\u53EA\u80FD\u7528\u4E8E\u573A\u666F\uFF0C\u6216\u4F5C\u4E3A\u89D2\u8272\u6D88\u606F\u7684\u5934\u50CF\uFF1B\u201C{id}\u201D \u4E24\u8005\u90FD\u4E0D\u662F\u3002", "story.finding.shape_picture_from": "\u7B2C\u4E00\u5F20\u56FE\u7247\u4ECE\u7B2C 1 \u884C\u5F00\u59CB\u663E\u793A\uFF0C\u540E\u7EED\u56FE\u7247\u987B\u4F9D\u6B21\u66F4\u665A\uFF1A\u4ECE\u66F4\u9760\u540E\u7684\u884C\uFF08from\uFF09\u5F00\u59CB\uFF0C\u6216\u5728\u540C\u4E00\u884C\u4E2D\u66F4\u665A\uFF08at\uFF0C\u6B64\u884C\u6717\u8BFB\u8FDB\u5EA6\uFF0C0 \u5230 1\uFF09\u3002", "story.finding.shape_sound_scene": "\u97F3\u6548\u53EA\u80FD\u7528\u4E8E\u573A\u666F\uFF0C\u201C{id}\u201D \u4E0D\u662F\u573A\u666F\u3002", "story.finding.shape_sound_from": "\u97F3\u6548\u4ECE\u6307\u5B9A\u884C\u5F00\u59CB\uFF08from\uFF0C\u4ECE 1 \u8BA1\u6570\uFF09\uFF0C\u4E5F\u53EF\u5728\u8BE5\u884C\u6717\u8BFB\u5230\u4E00\u5B9A\u8FDB\u5EA6\u65F6\uFF08at\uFF0C0 \u5230 1\uFF09\u64AD\u653E\u3002", "story.finding.shape_voice_scene": "\u914D\u97F3\u53EA\u80FD\u7528\u4E8E\u573A\u666F\u7684\u53F0\u8BCD\uFF0C\u201C{id}\u201D \u4E0D\u662F\u573A\u666F\u3002", "story.finding.shape_voice_lines": "{language} \u6709 {voices} \u6761\u914D\u97F3\uFF0C\u4F46\u6587\u5B57\u6709 {lines} \u884C\uFF1A\u6BCF\u884C\u5BF9\u5E94\u4E00\u9879\uFF0C\u65E0\u4EBA\u8BF4\u8BDD\u5904\u586B\u5199 null\u3002", "story.finding.dead_end": "\u7531\u6B64\u5904\u65E0\u6CD5\u5230\u8FBE\u4EFB\u4F55\u7ED3\u5C40\u3002", "story.finding.dead_end_fallback": "\u64AD\u653E\u5668\u4E0D\u652F\u6301\u6B64\u6269\u5C55\u73A9\u6CD5\u65F6\uFF0C\u7531\u6B64\u5904\u65E0\u6CD5\u5230\u8FBE\u4EFB\u4F55\u7ED3\u5C40\u3002", "story.finding.never_ends": "\u89C2\u4F17\u4E0D\u505A\u9009\u62E9\u65F6\uFF0C\u6545\u4E8B\u4F1A\u5728\u6B64\u5904\u65E0\u9650\u5FAA\u73AF\u3002", "story.finding.instant_loop": "\u6545\u4E8B\u4F1A\u5728\u6B64\u5904\u5FAA\u73AF\uFF0C\u4E14\u6CA1\u6709\u4EFB\u4F55\u753B\u9762\u3002", "story.finding.no_option": "\u89C2\u4F17\u5230\u8FBE\u6B64\u5904\u65F6\u53EF\u80FD\u6CA1\u6709\u53EF\u9009\u9009\u9879\uFF1A\u8BF7\u6DFB\u52A0\u4E00\u4E2A\u4E0D\u5E26\u6761\u4EF6\u7684\u9009\u9879\u3002", "story.finding.never_shown": "\u89C2\u4F17\u65E0\u6CD5\u5230\u8FBE\u6B64\u5904\u3002", "story.finding.never_available": "\u6B64\u9009\u9879\u6C38\u8FDC\u4E0D\u53EF\u9009\u3002", "story.finding.never_taken": "\u6B64\u5206\u652F\u7684\u7B2C {number} \u79CD\u60C5\u51B5\u6C38\u8FDC\u4E0D\u4F1A\u89E6\u53D1\u3002", "story.finding.ending_unreachable": "\u89C2\u4F17\u65E0\u6CD5\u5230\u8FBE\u6B64\u7ED3\u5C40\u3002", "story.finding.always_skipped": "\u6B64\u9009\u62E9\u4E0D\u4F1A\u51FA\u73B0\uFF1A\u59CB\u7EC8\u53EA\u6709\u4E00\u4E2A\u53EF\u9009\u9009\u9879\uFF0C\u4E14\u6709\u5012\u8BA1\u65F6\u3002", "story.finding.after_only": "\u201C{name}\u201D \u4F1A\u5E26\u5165\u4E0B\u4E00\u96C6\uFF0C\u4F46\u4EC5\u5728\u7ED3\u5C40\u4E4B\u540E\u7684\u90E8\u5206\u4FEE\u6539\u3002\u672A\u6253\u5F00\u8BE5\u90E8\u5206\u7684\u89C2\u4F17\uFF0C\u5E26\u5165\u7684\u662F\u539F\u503C\u3002", "story.finding.setback_by_default": "\u89C2\u4F17\u672A\u9009\u62E9\u65F6\u5C06\u8FDB\u5165\u6B64\u8DEF\u7EBF\uFF0C\u4F46\u5B83\u5728\u4E0B\u4E00\u4E2A\u9009\u62E9\u4E4B\u524D\u5C31\u5230\u8FBE\u6B7B\u8DEF\uFF1A\u53EA\u770B\u4E0D\u9009\u7684\u89C2\u4F17\u5C06\u505C\u5728\u6B64\u5904\u3002", "story.finding.setback_only": "\u89C2\u4F17\u5230\u8FBE\u6B64\u5904\u65F6\uFF0C\u524D\u65B9\u53EF\u80FD\u53EA\u6709\u6B7B\u8DEF\uFF0C\u8FD4\u56DE\u4E0A\u4E00\u4E2A\u9009\u62E9\u4E5F\u65E0\u6CD5\u7EE7\u7EED\u3002", "story.finding.same_either_way": "\u5404\u9009\u9879\u7684\u540E\u7EED\u5185\u5BB9\u76F8\u540C\uFF0C\u4E14\u540E\u6587\u672A\u518D\u4F7F\u7528\u6B64\u9009\u62E9\u3002", "story.finding.caption_none": "\u6B64\u89C6\u9891\u4E2D\u6709\u4EBA\u8BF4\u8BDD\uFF0C\u4F46\u6CA1\u6709\u5B57\u5E55\u3002", "story.finding.caption_gap": "\u6B64\u5904\u7F3A\u5C11 {language} \u5B57\u5E55\uFF0C\u5176\u4ED6\u573A\u666F\u5DF2\u6709\u3002", "story.finding.picture_unused": "\u6B64\u56FE\u7247\u4E0D\u4F1A\u663E\u793A\uFF1A\u5B83\u4ECE\u7B2C {from} \u884C\u5F00\u59CB\uFF0C\u800C {language} \u7684\u6587\u5B57\u53EA\u6709 {lines} \u884C\u3002", "story.finding.sound_unused": "\u6B64\u97F3\u6548\u4E0D\u4F1A\u64AD\u653E\uFF1A\u5B83\u4ECE\u7B2C {from} \u884C\u5F00\u59CB\uFF0C\u800C {language} \u7684\u6587\u5B57\u53EA\u6709 {lines} \u884C\u3002", "story.finding.music_missing": "\u97F3\u4E50 \u201C{music}\u201D \u672A\u751F\u6210\uFF0C\u8BE5\u5904\u4E3A\u9759\u97F3\u3002", "story.finding.text_gap": "{count} \u5904\u6587\u5B57\u7F3A\u5C11 {language} \u7248\u672C\uFF0C\u6B64\u5904\u4E3A\u7B2C\u4E00\u5904\uFF1B\u4F7F\u7528\u8BE5\u8BED\u8A00\u7684\u89C2\u4F17\u5C06\u770B\u5230\u539F\u6587\u3002", "story.finding.speaker_unknown": "\u201C{name}\u201D\u53EF\u80FD\u662F\u8BF4\u8BDD\u7684\u4EBA\u7269\uFF0C\u4F46\u6B64\u884C\u672A\u5F52\u5C5E\u4EFB\u4F55\u4EBA\u3002\u5982\u4E3A\u4EBA\u7269\u53F0\u8BCD\uFF0C\u8BF7\u5C06\u540D\u5B57\u5199\u5165 `people`\uFF1B\u5426\u5219\u8BF7\u4E3A\u5192\u53F7\u540E\u7684\u6587\u5B57\u52A0\u5F15\u53F7\u3002", "story.finding.notes_closed": "`notes` \u5305\u542B\u6545\u4E8B\u771F\u76F8\uFF0C\u800C `credits.remix` \u672A\u5141\u8BB8\u4ED6\u4EBA\u7EED\u5199\u3002\u6253\u5305\u65F6\u4E0D\u4F1A\u5305\u542B\u5B83\u3002", "story.finding.not_fully_checked": "\u6545\u4E8B\u7684\u60C5\u51B5\u8D85\u8FC7 {limit} \u79CD\uFF0C\u68C0\u67E5\u5728\u6B64\u505C\u6B62\u3002", "story.finding.label_empty": "\u6B64\u9009\u9879\u672A\u586B\u5199\u6587\u5B57\u3002", "story.finding.name_doubtful": "\u201C{name}\u201D\u4EC5\u51FA\u73B0\u4E00\u6B21\uFF1A\u662F\u4EBA\u7269\u8FD8\u662F\u666E\u901A\u53E5\u5B50\uFF1F\u666E\u901A\u53E5\u5B50\u8BF7\u4EE5\u53E5\u53F7\u7ED3\u5C3E\uFF0C\u4E0D\u7528\u5192\u53F7\u3002", "story.finding.scene_no_clip": "\u6B64\u573A\u666F\u7F3A\u5C11\u89C6\u9891\u3002", "story.finding.scene_stale": "\u6B64\u573A\u666F\u5728\u5408\u6210\u89C6\u9891\u540E\u5DF2\u4FEE\u6539\uFF0C\u9700\u8981\u91CD\u65B0\u5408\u6210\u3002", "story.finding.clip_aspect": "\u89C6\u9891\u4E3A {width}\xD7{height}\uFF0C\u672C\u96C6\u4E3A {aspect}\u3002", "story.finding.picture_missing": "\u6B64\u573A\u666F\u7684\u7B2C {number} \u5F20\u56FE\u7247\u5DF2\u4E0D\u5728\u753B\u5E03\u4E0A\u3002", "story.finding.picture_long": "\u672C\u573A\u7B2C {number} \u5F20\u52A8\u6001\u56FE\u7247\u65F6\u957F {seconds} \u79D2\uFF0C\u4EC5\u663E\u793A {shown} \u79D2\uFF0C\u5927\u90E8\u5206\u5185\u5BB9\u4E0D\u4F1A\u663E\u793A\u3002", "story.finding.sound_missing": "\u6B64\u573A\u666F\u7684\u7B2C {number} \u4E2A\u97F3\u6548\u5DF2\u4E0D\u5728\u753B\u5E03\u4E0A\uFF0C\u5C06\u4E0D\u4F1A\u64AD\u653E\u3002", "story.finding.voice_missing": "\u201C{words}\u201D \u7684\u914D\u97F3\u5DF2\u4E0D\u5728\u753B\u5E03\u4E0A\uFF0C\u6B64\u884C\u5C06\u6CA1\u6709\u58F0\u97F3\u3002", "story.finding.voice_none": "\u201C{words}\u201D \u672A\u914D\u97F3\uFF1A\u6B64\u53E5\u4E3A\u65B0\u589E\u6216\u5DF2\u4FEE\u6539\uFF0C\u672C\u573A\u5176\u4ED6\u53F0\u8BCD\u5747\u5DF2\u914D\u97F3\u3002", "story.finding.route_untested": "\u8DEF\u7EBF {route} \u4FEE\u6539\u540E\u5C1A\u672A\u8BD5\u73A9\u81F3\u7ED3\u5C40\u3002" };
+var story2 = {
+  "story.finding.shape_format": '文件不是第 1 版互动故事格式：format 应为 "interactive-story"，formatVersion 应为 1。',
+  "story.finding.shape_type": "`{field}` 类型错误，应为：{expected}。",
+  "story.finding.shape_encoding": "此段文字包含无法保存的损坏字符。",
+  "story.finding.shape_size": "清单文件为 {bytes} 字节，上限 {limit}。",
+  "story.finding.shape_depth": "嵌套超过 {limit} 层。",
+  "story.finding.shape_required": "缺少 `{field}`。",
+  "story.finding.shape_unknown_field": "格式中此位置没有 `{field}`，播放器会忽略它。",
+  "story.finding.shape_value": "`{field}` 只能为：{allowed}。",
+  "story.finding.shape_limit": "`{field}` 有 {count} 项，最多 {limit} 项。",
+  "story.finding.shape_id": "“{id}” 不是有效标识：须以小写字母开头，仅含小写字母、数字和 _，最多 32 个字符。",
+  "story.finding.shape_story_id": "“{id}” 不是有效的故事标识：须为 4 到 64 个小写字母或数字。",
+  "story.finding.shape_own_parent": "此 `storyId` 属于原作（见 `parents`）。改编的故事须有自己的标识：删除此行，打包时将自动生成。",
+  "story.finding.shape_language": "“{language}” 不是语言代码（例如 en、zh-CN、pt-BR）。",
+  "story.finding.shape_url": "须为以 https:// 开头的网址（最多 {limit} 个字符）。",
+  "story.finding.shape_text_default": "此段文字缺少默认语言（{language}）版本。",
+  "story.finding.shape_text_length": "此段文字有 {length} 个字符，上限 {limit} 个。",
+  "story.finding.shape_range": "须满足 min ≤ initial ≤ max，且 min 与 max 最多相差 {limit}。",
+  "story.finding.shape_enum": "enum 变量须有 2 到 {limit} 个不同的值，initial 须为其中之一。",
+  "story.finding.shape_start": "故事的开头是结局。",
+  "story.finding.shape_kind": "没有 “{kind}” 类型的节点：可使用 scene、choice、branch、ending；扩展玩法的名称中含一个点。",
+  "story.finding.shape_link_missing": "未连接下一个节点（{field}）。",
+  "story.finding.shape_link_unknown": "此处指向 “{to}”，但该节点不存在。",
+  "story.finding.shape_options": "一个选择须有 1 到 {limit} 个选项，此处有 {count} 个。",
+  "story.finding.shape_option_place": "place 为按钮中心在画面上的位置：两个 0 到 1 的数，依次为距左侧和距顶部的比例。",
+  "story.finding.shape_reserved_id": "“{id}” 是格式的保留词，不能用作名称。",
+  "story.finding.shape_duplicate_id": "此选择中有两个选项的标识均为 “{id}”。",
+  "story.finding.shape_timer": "倒计时须为 {min} 到 {max} 的整数秒；如不限时，请省略。",
+  "story.finding.shape_timer_path": "有倒计时的选择须设置默认选项 default 或超时去向 timeout，且只能设置一个；没有倒计时则不能设置 timeout。",
+  "story.finding.shape_default": "“{default}” 不能作为默认选项：默认选项须为此选择中不带条件的选项。",
+  "story.finding.shape_condition": "条件无效：只能使用 all、any、not、visited、picked 之一，或 var 加 value 或 other；列表不能为空。",
+  "story.finding.shape_condition_size": "条件过大：最多 {levels} 层、{parts} 个部分。",
+  "story.finding.shape_operator": "“{operator}” 仅适用于 int 变量，“{variable}” 不是 int 变量。",
+  "story.finding.shape_compare": "“{variable}” 与 “{other}” 无法比较：类型和可选值须一致。",
+  "story.finding.shape_unknown_variable": "变量 “{variable}” 不存在。",
+  "story.finding.shape_unknown_pick": "“{pick}” 不是此故事中的选项、超时或结果。",
+  "story.finding.shape_variable_value": "该值不适用于变量 “{variable}”。",
+  "story.finding.shape_change": "一项变化须为 set 加 to，或 add 加 by。",
+  "story.finding.shape_outcomes": "扩展玩法须至少有一个结果。",
+  "story.finding.shape_unknown_outcome": "“{outcome}” 不是此节点的结果。",
+  "story.finding.shape_config": "不符合 {kind} 的规则。",
+  "story.finding.shape_message_place": "角色发来的消息须位于结局之后：使用结局的 after 连接到此处。",
+  "story.finding.shape_setback": "此处为死路，观众将返回上一个选择，因此不能包含 “{field}”。",
+  "story.finding.shape_next": "next 指定此结局之后的下一集，因此该结局须有 continues。",
+  "story.finding.shape_after_kind": "结局之后不能连接 {kind}，只能连接 branch 和扩展玩法。",
+  "story.finding.shape_after_entry": "“{to}” 仅在结局之后运行，其他位置不能连接到它。",
+  "story.finding.shape_place": "“{path}” 位置错误：此类文件须位于 {folder}，且以 {endings} 结尾。",
+  "story.finding.shape_path": "“{path}” 不是包内有效的文件名。",
+  "story.finding.shape_path_twice": "“{path}” 重复列出（不区分大小写）。",
+  "story.finding.shape_file_missing": "使用了 “{path}”，但未在 files 中列出。",
+  "story.finding.shape_file_size": "“{path}” 过大，上限 {limit} 字节。",
+  "story.finding.shape_hash": "sha256 须为 64 位小写十六进制数字。",
+  "story.finding.shape_seconds": "长度无效：须大于 0 秒，`stays` 最多 600，最短路线须写在最长路线之前。",
+  "story.finding.shape_picture_scene": "图片只能用于场景，或作为角色消息的头像；“{id}” 两者都不是。",
+  "story.finding.shape_picture_from": "第一张图片从第 1 行开始显示，后续图片须依次更晚：从更靠后的行（from）开始，或在同一行中更晚（at，此行朗读进度，0 到 1）。",
+  "story.finding.shape_sound_scene": "音效只能用于场景，“{id}” 不是场景。",
+  "story.finding.shape_sound_from": "音效从指定行开始（from，从 1 计数），也可在该行朗读到一定进度时（at，0 到 1）播放。",
+  "story.finding.shape_voice_scene": "配音只能用于场景的台词，“{id}” 不是场景。",
+  "story.finding.shape_voice_lines": "{language} 有 {voices} 条配音，但文字有 {lines} 行：每行对应一项，无人说话处填写 null。",
+  "story.finding.dead_end": "由此处无法到达任何结局。",
+  "story.finding.dead_end_fallback": "播放器不支持此扩展玩法时，由此处无法到达任何结局。",
+  "story.finding.never_ends": "观众不做选择时，故事会在此处无限循环。",
+  "story.finding.instant_loop": "故事会在此处循环，且没有任何画面。",
+  "story.finding.no_option": "观众到达此处时可能没有可选选项：请添加一个不带条件的选项。",
+  "story.finding.never_shown": "观众无法到达此处。",
+  "story.finding.never_available": "此选项永远不可选。",
+  "story.finding.never_taken": "此分支的第 {number} 种情况永远不会触发。",
+  "story.finding.ending_unreachable": "观众无法到达此结局。",
+  "story.finding.always_skipped": "此选择不会出现：始终只有一个可选选项，且有倒计时。",
+  "story.finding.after_only": "“{name}” 会带入下一集，但仅在结局之后的部分修改。未打开该部分的观众，带入的是原值。",
+  "story.finding.setback_by_default": "观众未选择时将进入此路线，但它在下一个选择之前就到达死路：只看不选的观众将停在此处。",
+  "story.finding.setback_only": "观众到达此处时，前方可能只有死路，返回上一个选择也无法继续。",
+  "story.finding.same_either_way": "各选项的后续内容相同，且后文未再使用此选择。",
+  "story.finding.caption_none": "此视频中有人说话，但没有字幕。",
+  "story.finding.caption_gap": "此处缺少 {language} 字幕，其他场景已有。",
+  "story.finding.picture_unused": "此图片不会显示：它从第 {from} 行开始，而 {language} 的文字只有 {lines} 行。",
+  "story.finding.sound_unused": "此音效不会播放：它从第 {from} 行开始，而 {language} 的文字只有 {lines} 行。",
+  "story.finding.music_missing": "音乐 “{music}” 未生成，该处为静音。",
+  "story.finding.text_gap": "{count} 处文字缺少 {language} 版本，此处为第一处；使用该语言的观众将看到原文。",
+  "story.finding.speaker_unknown": "“{name}”可能是说话的人物，但此行未归属任何人。如为人物台词，请将名字写入 `people`；否则请为冒号后的文字加引号。",
+  "story.finding.notes_closed": "`notes` 包含故事真相，而 `credits.remix` 未允许他人续写。打包时不会包含它。",
+  "story.finding.not_fully_checked": "故事的情况超过 {limit} 种，检查在此停止。",
+  "story.finding.label_empty": "此选项未填写文字。",
+  "story.finding.name_doubtful": "“{name}”仅出现一次：是人物还是普通句子？普通句子请以句号结尾，不用冒号。",
+  "story.finding.scene_no_clip": "此场景缺少视频。",
+  "story.finding.scene_stale": "此场景在合成视频后已修改，需要重新合成。",
+  "story.finding.clip_aspect": "视频为 {width}×{height}，本集为 {aspect}。",
+  "story.finding.picture_missing": "此场景的第 {number} 张图片已不在画布上。",
+  "story.finding.picture_long": "本场第 {number} 张动态图片时长 {seconds} 秒，仅显示 {shown} 秒，大部分内容不会显示。",
+  "story.finding.sound_missing": "此场景的第 {number} 个音效已不在画布上，将不会播放。",
+  "story.finding.voice_missing": "“{words}” 的配音已不在画布上，此行将没有声音。",
+  "story.finding.voice_none": "“{words}” 未配音：此句为新增或已修改，本场其他台词均已配音。",
+  "story.finding.route_untested": "路线 {route} 修改后尚未试玩至结局。"
+};
 
 // plugins/story/studio/features/story/core/playback.ts
 var PLAYBACK_EPSILON = 1e-6;
@@ -5166,7 +5352,7 @@ var VIEW = 2.5;
 var later = (line) => Math.max(1, Math.round(readingSeconds(line) / VIEW));
 var PLANNED = /^assets\/image\/[a-z][a-z0-9_]*-p[0-9a-z][0-9a-z_-]*?-[0-9a-f]{8}/;
 var OPEN = /^(?:（待编写）|（还没写）|（まだ書かれていません）|\((?:not written yet|아직 쓰지 않음|aún sin escribir)\) )/;
-var HALF_A_MINUTE = Array.from({ length: 8 }, () => ({ name: "", words: "\u4E00".repeat(19), whole: "\u4E00".repeat(12) }));
+var HALF_A_MINUTE = Array.from({ length: 8 }, () => ({ name: "", words: "一".repeat(19), whole: "一".repeat(12) }));
 var wordsWidth = (text2) => [...text2].reduce((sum, char) => sum + (/[\u2e80-\u9fff\uff00-\uffef\u3000-\u303f]/.test(char) ? 16.4 : 8.4), 0);
 function rowsOf(story3, id) {
   const { blocks, height, words: words2 } = linesRoom(story3, id);
@@ -5419,7 +5605,7 @@ function boardPlaces(story3) {
 
 // plugins/story/studio/features/story/player/vtt.ts
 var TIMING = /^((?:\d+:)?\d{2}:\d{2}\.\d{3})[ \t]+-->[ \t]+((?:\d+:)?\d{2}:\d{2}\.\d{3})(?:[ \t].*)?$/;
-var ENTITIES = { amp: "&", lt: "<", gt: ">", nbsp: "\xA0", lrm: "\u200E", rlm: "\u200F" };
+var ENTITIES = { amp: "&", lt: "<", gt: ">", nbsp: " ", lrm: "‎", rlm: "‏" };
 function seconds(stamp) {
   const parts = stamp.split(":");
   const [whole, millis] = parts.pop().split(".");
@@ -5499,8 +5685,8 @@ var toldIn = (story3, reads2) => nearest(reads2, [story3.languages.default, ...s
 var KIT = {
   en: {
     newer: "This story is written in version {version} of the format; this kit reads version 1. A newer kit reads it.",
-    shape_name_twice: "\u201C{name}\u201D stands here twice, first on line {first}. A program that reads the file sees only one of the two: give one another name, or take it out.",
-    near: " Did you mean \u201C{near}\u201D?",
+    shape_name_twice: "“{name}” stands here twice, first on line {first}. A program that reads the file sees only one of the two: give one another name, or take it out.",
+    near: " Did you mean “{near}”?",
     missing: "{path} is not there",
     kind: "{path} is not {what}",
     late: "{path} has its index at the end, so it starts late on the web. ffmpeg can move it: ffmpeg -i yours -c copy -movflags +faststart new.mp4",
@@ -5520,26 +5706,26 @@ var KIT = {
     partly: "So far as it was looked at, every path reaches an ending. It is too large for all of it"
   },
   zh: {
-    newer: "\u6B64\u6545\u4E8B\u4F7F\u7528\u683C\u5F0F\u7684\u7B2C {version} \u7248\uFF0C\u672C\u5DE5\u5177\u53EA\u80FD\u8BFB\u53D6\u7B2C 1 \u7248\u3002\u8BF7\u4F7F\u7528\u66F4\u65B0\u7684\u7248\u672C\u3002",
-    shape_name_twice: "\u201C{name}\u201D \u5728\u6B64\u51FA\u73B0\u4E24\u6B21\uFF0C\u7B2C\u4E00\u6B21\u5728\u7B2C {first} \u884C\u3002\u7A0B\u5E8F\u8BFB\u53D6\u65F6\u53EA\u4F1A\u770B\u5230\u5176\u4E2D\u4E00\u4E2A\uFF1A\u8BF7\u5C06\u5176\u4E2D\u4E00\u4E2A\u6539\u540D\u6216\u5220\u9664\u3002",
-    near: "\u662F\u5426\u5E94\u4E3A \u201C{near}\u201D\uFF1F",
-    missing: "\u627E\u4E0D\u5230 {path}",
-    kind: "{path} \u4E0D\u662F{what}",
-    late: "{path} \u7684\u7D22\u5F15\u4F4D\u4E8E\u6587\u4EF6\u672B\u5C3E\uFF0C\u5728\u7F51\u4E0A\u64AD\u653E\u65F6\u5F00\u59CB\u8F83\u6162\u3002\u53EF\u7528 ffmpeg \u79FB\u52A8\uFF1Affmpeg -i \u539F\u6587\u4EF6 -c copy -movflags +faststart new.mp4",
-    changed: "{path} \u5728\u5199\u5165 `files` \u4E4B\u540E\u6709\u6539\u52A8\uFF1A\u8BF7\u5220\u9664 `files`\uFF0C\u6216\u91CD\u65B0\u6253\u5305",
-    jpg: " JPEG \u56FE\u7247",
-    png: " PNG \u56FE\u7247",
-    webp: " WebP \u56FE\u7247",
-    mp4: " MP4 \u89C6\u9891\uFF0C\u53EF\u7528 ffmpeg \u8F6C\u6362\uFF1Affmpeg -i \u539F\u6587\u4EF6 -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart new.mp4",
-    m4a: " M4A \u58F0\u97F3\uFF0C\u53EF\u7528 ffmpeg \u8F6C\u6362\uFF1Affmpeg -i \u539F\u6587\u4EF6 -c:a aac new.m4a",
-    vtt: " WebVTT \u5B57\u5E55",
-    error: "\u9519\u8BEF",
-    warning: "\u63D0\u9192",
-    line: "\u7B2C {n} \u884C  ",
-    guessed: "\u6839\u636E\u5199\u6CD5\u5224\u65AD\u7684\u8BF4\u8BDD\u8005\uFF08\u53EF\u7528 `people` \u5199\u660E\uFF09\uFF1A{names}",
-    paste: "\u4EE5\u4E0B\u4E3A\u8BF4\u8BDD\u8005\uFF0C\u53EF\u76F4\u63A5\u7C98\u8D34\u5230\u6545\u4E8B\u4E2D\uFF1B\u8BF7\u53BB\u6389\u4E0D\u662F\u4EBA\u7269\u7684\u6761\u76EE\uFF1A",
-    good: "\u6BCF\u6761\u8DEF\u7EBF\u90FD\u80FD\u5230\u8FBE\u7ED3\u5C40",
-    partly: "\u5DF2\u68C0\u67E5\u7684\u90E8\u5206\u4E2D\uFF0C\u6BCF\u6761\u8DEF\u7EBF\u90FD\u80FD\u5230\u8FBE\u7ED3\u5C40\u3002\u6545\u4E8B\u8FC7\u5927\uFF0C\u672A\u80FD\u5168\u90E8\u68C0\u67E5"
+    newer: "此故事使用格式的第 {version} 版，本工具只能读取第 1 版。请使用更新的版本。",
+    shape_name_twice: "“{name}” 在此出现两次，第一次在第 {first} 行。程序读取时只会看到其中一个：请将其中一个改名或删除。",
+    near: "是否应为 “{near}”？",
+    missing: "找不到 {path}",
+    kind: "{path} 不是{what}",
+    late: "{path} 的索引位于文件末尾，在网上播放时开始较慢。可用 ffmpeg 移动：ffmpeg -i 原文件 -c copy -movflags +faststart new.mp4",
+    changed: "{path} 在写入 `files` 之后有改动：请删除 `files`，或重新打包",
+    jpg: " JPEG 图片",
+    png: " PNG 图片",
+    webp: " WebP 图片",
+    mp4: " MP4 视频，可用 ffmpeg 转换：ffmpeg -i 原文件 -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart new.mp4",
+    m4a: " M4A 声音，可用 ffmpeg 转换：ffmpeg -i 原文件 -c:a aac new.m4a",
+    vtt: " WebVTT 字幕",
+    error: "错误",
+    warning: "提醒",
+    line: "第 {n} 行  ",
+    guessed: "根据写法判断的说话者（可用 `people` 写明）：{names}",
+    paste: "以下为说话者，可直接粘贴到故事中；请去掉不是人物的条目：",
+    good: "每条路线都能到达结局",
+    partly: "已检查的部分中，每条路线都能到达结局。故事过大，未能全部检查"
   }
 };
 var tongue = (language) => /^zh(?![a-z])/i.test(language ?? "") ? "zh" : "en";

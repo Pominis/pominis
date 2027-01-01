@@ -68,7 +68,7 @@ export async function build(out = here) {
         });
         const { story } = await import(`data:text/javascript,${encodeURIComponent(code)}`);
         const mine = Object.entries(story).filter(([key]) => key.startsWith('story.finding.'));
-        return { contents: `export const story = ${JSON.stringify(Object.fromEntries(mine))}`, loader: 'js' };
+        return { contents: `export const story = ${JSON.stringify(Object.fromEntries(mine), null, 1)}`, loader: 'js' };
       });
     },
   };
@@ -89,6 +89,7 @@ export async function build(out = here) {
     entryPoints: [join(here, 'src/core.ts')],
     platform: 'node',
     outfile: join(out, 'core.mjs'),
+    charset: 'utf8', // people copy this one file: it can be read, and no check takes its Chinese sentences for something hidden
     plugins: [
       findings,
       {

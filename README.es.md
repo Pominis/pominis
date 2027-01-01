@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://pominis.com"><b>pominis.com</b></a> ·
   <a href="https://pominis.com/w/wi9ckwni7m"><b>Juega una historia</b></a> ·
-  <a href="https://pominis.github.io/pominis/">Escribe una en el navegador</a> ·
+  <a href="https://pominis.github.io/pominis/">Prueba el formato en el navegador</a> ·
   <a href="#documentación">Documentación</a> ·
   <a href="https://github.com/Pominis/pominis/discussions">Debates</a> ·
   <a href="https://discord.com/invite/9BpmqB2hEa">Discord</a> ·
@@ -38,14 +38,14 @@ Escribe una frase y haz una serie que se puede jugar: una IA la escribe, la dibu
 
 | | Para |
 |---|---|
-| [Aplicación de escritorio](https://pominis.com/download) | trabajar en tu ordenador, con los archivos donde están, también sin conexión. macOS y Windows |
+| [Aplicación de escritorio](https://pominis.com/download) | trabajar en tu ordenador, con los archivos donde están, también sin conexión. macOS (Apple silicon) y Windows |
 | [Studio en línea](https://studio.pominis.com) | empezar ya, sin instalar nada |
 | [pominis.com](https://pominis.com) | ver lo que han hecho otros y publicar lo tuyo, gratis o con tu precio |
 | [Kit de historias](story-kit) | una historia en tu propia página, o un reproductor o una herramienta tuyos: `npx pominis-story` |
 
 ### Instalación
 
-**Como aplicación** para macOS y Windows, lo más fácil: [pominis.com/download](https://pominis.com/download)
+**Como aplicación** para macOS (Apple silicon) y Windows, lo más fácil: [pominis.com/download](https://pominis.com/download)
 
 **El Studio en el navegador**, sin instalar nada: [studio.pominis.com](https://studio.pominis.com)
 

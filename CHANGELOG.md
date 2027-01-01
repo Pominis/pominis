@@ -47,6 +47,12 @@ The first public release.
 
 - `npx skills add` teaches your own coding agent to write stories the same way, on any system: from one sentence to a checked story in words that plays in the browser and is one file to send.
 
+## Story kit 0.3.2, January 2027
+
+- The package's page on npm is in English again, with a link to the Chinese one.
+- `core.mjs` can be read: its Chinese sentences stand in it as they are.
+- The first story `new` makes says more plainly what goes where.
+
 ## Story kit 0.3.1, January 2027
 
 - The kit has its home in the Studio's repository. Its licence stays Apache-2.0.

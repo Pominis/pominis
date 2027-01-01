@@ -22,3 +22,4 @@ pominis/dev/sandbox.sh run node pominis/dev/names.mjs # a name nobody made would
 pominis/dev/sandbox.sh run node plugins/story/build.mjs
 pominis/dev/sandbox.sh run node pominis/web/draw/build.mjs # what draws and encodes a film in the maker's tab
 pominis/dev/sandbox.sh run node story-kit/build.mjs # what others get, out of the same sources
+[ ! -d .dev/ours ] || node pominis/dev/ours.mjs # a Studio that runs gives the new plugin out at the next loading of its page

@@ -282,7 +282,7 @@ test('the text of the format: its stories pass, every code of the checker is in 
 test('the guides count the fixtures as they are, and the read-mes say which version this is', () => {
   const [version] = /^\d+\.\d+/.exec(JSON.parse(read('package.json')).version);
   assert.match(read('README.md'), new RegExp(`^Version ${version}\\. `, 'm'));
-  assert.match(read('README.zh-CN.md'), new RegExp(`^版本 ${version}。`, 'm'));
+  assert.match(read('README-zh-CN.md'), new RegExp(`^版本 ${version}。`, 'm'));
   const count = (name) => JSON.parse(read('fixtures', name)).cases.length;
   const stories = count('cases.json') + count('stories.json');
   const changes = JSON.parse(read('fixtures/shape.json')).cases.filter((one) => one.changes.length).length;

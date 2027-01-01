@@ -1,7 +1,7 @@
 {
   "name": "pominis-story",
   "title": "Pominis Story format",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "The Pominis Story format, free to use and to implement: stories people can play, as plain JSON, with a checker, a player and a packer.",
   "keywords": ["interactive-story", "interactive-fiction", "interactive-video", "visual-novel", "branching-narrative", "story-format", "player", "agent-skill"],
   "license": "Apache-2.0",
@@ -31,6 +31,7 @@
     "FORMAT.md",
     "FORMAT.zh-CN.md",
     "REFERENCE.md",
+    "README-zh-CN.md",
     "LICENSE.md",
     "examples/the-door",
     "template"

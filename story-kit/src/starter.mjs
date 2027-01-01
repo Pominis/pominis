@@ -5,12 +5,12 @@ export const WORDS = {
   en: {
     title: 'My story',
     who: 'MIA',
-    text: 'It is late, and the door is open.\nMIA: Whatever stands before a colon is who speaks.\nMIA (quietly): What stands in brackets, nobody reads.',
+    text: 'It is late, and the door is open.\nMIA: The name before the colon is the person speaking.\nMIA (quietly): Words in brackets are never read aloud.',
     prompt: 'Do you go in?',
     options: ['Go in', 'Close the door'],
     endings: [
-      ['Inside', 'Here stands how it ends when somebody went in.'],
-      ['Outside', 'Here stands how it ends when somebody stayed.'],
+      ['Inside', 'Write the ending for someone who went in.'],
+      ['Outside', 'Write the ending for someone who stayed outside.'],
     ],
     scene: 'The open door',
     done: 'one scene, one question, two endings',

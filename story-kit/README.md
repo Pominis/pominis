@@ -1,6 +1,6 @@
 # Pominis Story
 
-**English** · [简体中文](README.zh-CN.md)
+**English** · [简体中文](README-zh-CN.md)
 
 **The open format for stories people can play, with a checker, a player and a packer.**
 

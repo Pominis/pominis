@@ -43,6 +43,10 @@ On a Mac, everything runs in macOS's sandbox (`pominis/dev/sandbox.sh`), which s
 
 `story-kit/kit.mjs`, `core.mjs`, `server.mjs`, their types, `try.html`, `player/` and everything in `skills/pominis-story` are built from the same sources. Do not edit them: run `node story-kit/build.mjs` and commit the result with your change. A test compares them.
 
+## Where the work happens
+
+Each push to `main` is an export of the tree we work in, so one commit can hold many changes; [CHANGELOG.md](CHANGELOG.md) lists what users will notice. A pull request that is merged here is taken into that tree first, with its author's name, so that the next export keeps it.
+
 ## Before you open a pull request
 
 - **One change per pull request**, described by what a user will notice.

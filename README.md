@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://pominis.com"><b>pominis.com</b></a> ·
   <a href="https://pominis.com/w/wi9ckwni7m"><b>Play a story</b></a> ·
-  <a href="https://pominis.github.io/pominis/">Write one in your browser</a> ·
+  <a href="https://pominis.github.io/pominis/">Try the format in your browser</a> ·
   <a href="#documentation">Documentation</a> ·
   <a href="https://github.com/Pominis/pominis/discussions">Discussions</a> ·
   <a href="https://discord.com/invite/9BpmqB2hEa">Discord</a> ·
@@ -30,7 +30,7 @@ Write one sentence and make a series people can play. An AI writes, draws, voice
 
 - **You direct.** Start with an idea, a script, your own clips or a finished film. Tell the assistant what to change, rearrange scenes on the board, or cut shot by shot on a timeline.
 - **It stays consistent.** Characters look and sound the same from shot to shot, and the next episode remembers what the viewer chose in the last one.
-- **Nobody gets stuck.** A checker tries every state a viewer can be in and proves that each path reaches an ending.
+- **Nobody gets stuck.** A checker tries every state a viewer can be in, up to 200,000, and proves that each path reaches an ending.
 - **It belongs to you.** A finished story is one file in an [open format](story-kit/FORMAT.md). It plays offline, on any web page, or on [pominis.com](https://pominis.com), where you can charge for an episode.
 - **See how it was made.** An open work shows every scene, choice and cut, and for what an AI drew the prompt, the model and the reference images. [Look inside one](https://pominis.com/w/wodlimlr21/project). Many can be remixed.
 

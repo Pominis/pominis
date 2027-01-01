@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://pominis.com"><b>pominis.com</b></a> ·
   <a href="https://pominis.com/zh/w/wi9ckwni7m"><b>玩一个故事</b></a> ·
-  <a href="https://pominis.github.io/pominis/">在浏览器里写一个</a> ·
+  <a href="https://pominis.github.io/pominis/">在浏览器里试用故事格式</a> ·
   <a href="#文档">文档</a> ·
   <a href="https://github.com/Pominis/pominis/discussions">讨论区</a> ·
   <a href="https://discord.com/invite/9BpmqB2hEa">Discord</a> ·
@@ -30,7 +30,7 @@
 
 - **由你导演。** 从一个想法、一份剧本、自己的片段或已完成的影片开始。告诉助手需要修改的内容，在画布上调整场景，或在时间线上逐个镜头剪辑。
 - **前后一致。** 人物在每个镜头中的形象和声音保持一致；下一集会记住观众在上一集的选择。
-- **没有死路。** 检查器遍历观众可能处于的每一种状态，证明每条路线都能到达结局。
+- **没有死路。** 检查器遍历观众可能处于的每一种状态（最多 20 万种），证明每条路线都能到达结局。
 - **作品归你。** 完成的故事是一个文件，采用[开放格式](story-kit/FORMAT.zh-CN.md)。可以离线播放，可以放在任何网页上，也可以发布到 [pominis.com](https://pominis.com) 并为每一集定价。
 - **作品自带制作过程。** 开放的作品可以查看每个场景、选择和剪辑，以及 AI 画面的提示词、模型和参考图。[打开一部看看](https://pominis.com/zh/w/wodlimlr21/project)。其中许多可以改编。
 
@@ -88,7 +88,7 @@ Studio 不收集任何使用数据。首页会读取公开的社区作品；下�
 | | |
 |---|---|
 | [使用指南](https://pominis.com/zh/guide) | 在 Studio 中制作第一部互动剧集 |
-| [故事工具包](story-kit/README.zh-CN.md) | 手动编写、检查、打包，将故事放到自己的网页上 |
+| [故事工具包](story-kit/README-zh-CN.md) | 手动编写、检查、打包，将故事放到自己的网页上 |
 | [格式说明](story-kit/FORMAT.zh-CN.md) | 每个字段和规则，附 [JSON Schema](story-kit/story.schema.json) |
 | [参考](story-kit/REFERENCE.md) | 命令、播放器页面、带类型的函数、检查器的每条提示 |
 | [插件](pominis/PLUGINS.md) | 在 Studio 中通过自己的标签页读取和修改故事 |
