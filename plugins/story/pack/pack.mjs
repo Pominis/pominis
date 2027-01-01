@@ -18,6 +18,7 @@ import * as core from '../core.mjs'; // whole: a Studio that runs while its file
 import { checkShape, earlierVoices, isSeen, linesOf, reachable } from '../core.mjs';
 import { forPlayer, sourcesOf } from '../credits.mjs';
 import { NEARER, leaves } from '../again.mjs';
+import { madeIn, madeWith } from '../made.mjs';
 import { leaving, numbered, signed } from '../leave.mjs';
 import { pictureOf } from '../names.mjs';
 import { pieceOf } from '../voices.mjs';
@@ -364,6 +365,7 @@ async function wishes(root, story, nodes, came) {
   };
   const openly = story.credits?.remix !== false;
   const who = openly ? await leaves(root, story.languages.default) : null;
+  const records = openly ? await madeWith(root) : {};
   const shows = (one) => {
     const known = one.alt ? null : pictureOf(one.item);
     const what = known && who?.shows[known.key];
@@ -486,7 +488,16 @@ async function wishes(root, story, nodes, came) {
     }
     if (Object.keys(keys).length) fronts[name] = typeof file_ === 'string' ? keys[''] : keys;
   }
-  return { list, scenes, music, cover, fronts, left, notes: who && Object.values(faces).every(Boolean) ? { ...who.notes, faces } : null };
+  return {
+    list,
+    scenes,
+    music,
+    cover,
+    fronts,
+    left,
+    notes: who && Object.values(faces).every(Boolean) ? { ...who.notes, faces } : null,
+    records,
+  };
 }
 
 async function planned(root, story, keep) {
@@ -765,12 +776,17 @@ export async function pack({
   const cards = {};
   for (const [name, keys] of Object.entries(fronts)) cards[name] = typeof keys === 'string' ? (await used(keys)).path : await each_(keys);
   const { faces, ...told } = wish.notes ?? {};
-  const notes = faces && {
-    ...told,
-    cast: await Promise.all(
-      told.cast.map(async (one) => (faces[one.name] ? { ...one, picture: (await used(faces[one.name])).path } : one)),
-    ),
-  };
+  const cast =
+    faces &&
+    (await Promise.all(told.cast.map(async (one) => (faces[one.name] ? { ...one, picture: (await used(faces[one.name])).path } : one))));
+  /* how each of the files that go along was made; of a picture that goes along whole and in parts, the whole one is what another was made from */
+  const there = [];
+  for (const { name, instead, key } of [...list.values()].toSorted((a, b) => Boolean(b.area) - Boolean(a.area))) {
+    const one = name && key ? await result.get(key) : null;
+    if (one && files.has(one.path)) there.push([/^images\//.test(one.path) ? instead ?? name : name, one.path]); // what stands before a clip moves is a picture of its own
+  }
+  const how = madeIn(wish.records, there);
+  const notes = faces || how ? { ...told, ...(cast ? { cast } : {}), ...(how ? { x: { made: how } } : {}) } : null;
   const all = [
     ...(await Promise.all(
       [...files.values()].map(({ path: name, file, bytes, sha256 }) => withLength({ name, file: join(keep, file), bytes, sha256 })),

@@ -350,7 +350,7 @@ export const es: Words = {
     alone: "Dejar como está",
     project: "Proyecto",
     only: "Solo verla",
-    give: "Verlo y hacer su versión",
+    give: "Verlo con sus prompts y hacer su versión",
     renew: "Publicar la nueva versión",
     save: "Guardar",
     steps: {

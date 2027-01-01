@@ -7,6 +7,7 @@ import test from 'node:test';
 const own = mkdtempSync(join(tmpdir(), 'names-'));
 process.env.OPENFILM_HOME = join(own, 'home');
 process.env.OPENFILM_LIBRARY = join(own, 'projects');
+process.env.POMINIS_SAMPLE = new URL('../../../story-kit/examples/last-train', import.meta.url).pathname; // told in two languages, with pictures
 const { createProject, duplicateProject, listProjects, renameProject } = await import(
   '../../../packages/openfilm/studio/server/projects.mjs'
 );

@@ -62,7 +62,7 @@ try {
     quiet(name);
     if (name === 'Assets') await page.keyboard.press('Escape'); // a window over the page
   }
-  await page.getByText('One Light Goes Off', { exact: true }).first().click();
+  await page.getByText('CHARGE: Your Move', { exact: true }).first().click();
   await page.waitForURL(/view=story/);
   await pause(8000);
   quiet('the board of the example');

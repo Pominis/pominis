@@ -84,6 +84,7 @@ test('of a picture one is made where no project is open, and is among the subjec
 });
 
 test('the people of the example are told in the language of the page, as its story is, until somebody changes one of them', async () => {
+  process.env.POMINIS_SAMPLE = new URL('../../../story-kit/examples/last-train', import.meta.url).pathname; // one with people in it
   const { sample } = await import('../sample.mjs');
   const { project } = await sample('en', true);
   const names = async () =>

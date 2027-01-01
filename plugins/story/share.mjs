@@ -29,6 +29,7 @@ import { BRAND } from '../../pominis/brand.mjs';
 import { linesOf, namesIn, openStory, pickText, reachable, unvoiced, upgradeManifest, walkStory } from './core.mjs';
 import { CREDITS } from './credits.mjs'; // whose sounds, music and pictures are in it: it leaves with the story and comes back with it
 import { arrives } from './again.mjs';
+import { remade } from './remade.mjs';
 import { followers } from './episode.mjs';
 import { cameFrom, isOpen, keepMaker, keepNote, leaving, maker, noteOf, signed, textOf } from './leave.mjs';
 import { fromPackage } from './package.mjs';
@@ -59,7 +60,8 @@ const stateOf = (story) =>
 function languages(story) {
   const own = story.languages.default;
   const missing = new Map([...new Set([own, ...(story.languages.text ?? [])])].map((tag) => [tag, 0]));
-  const { nodes, variables: _v, credits: _c, languages: _l, ...head } = published(story);
+  /* what it was made from keeps its own name in every language */
+  const { nodes, variables: _v, credits: _c, languages: _l, parents: _p, ...head } = published(story);
   const TEXTS = new Set(['title', 'synopsis', 'text', 'label', 'prompt', 'notice', 'summary', 'lockedText', 'by', 'message', 'answer']);
   const look = (value, name) => {
     if (value === null || value === undefined || name === 'if' || name === 'do') return;
@@ -536,6 +538,7 @@ export async function bringBack(path, begin = createProject, which = 0, from = {
       await writeFile(join(project.path, 'story/story.json'), await textOf(project.path, story), { flag: 'wx' });
       if (!found.bare) await keepCame(project.path, MEDIA, found.text);
       await arrives(project.path, manifest, MEDIA);
+      await remade(project.path, manifest, MEDIA);
       if (found.credits) await writeFile(join(project.path, CREDITS), found.credits);
     } catch (error) {
       await rm(project.path, { recursive: true, force: true });

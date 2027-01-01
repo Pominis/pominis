@@ -369,6 +369,8 @@ Whoever made the first story can take the ending in: their program finds the sto
 | `look`, `picture` | what one sees of them, in words for whoever draws them; and a file in `images/` that shows them |
 | `voice`, `voices` | how they sound, in words; and by language, whose voice speaks their lines: `service`, the `id` it has there, and perhaps its `name` |
 
+Pominis Studio also keeps here how the files were made, as `notes.x.made`: by file, its `kind` (`image`, `video`, `music`, `sfx`), the `prompt`, the `model`, its `settings`, and the files it was made `from`.
+
 What each picture of the story shows is said by its `alt`. A player ignores `notes`. Whoever opens the file can read them, the truth included: so a packer leaves them out, and the pictures that only they use, unless `credits.remix` is `true`.
 
 ## 10. Left out on purpose

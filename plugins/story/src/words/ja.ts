@@ -339,7 +339,7 @@ export const ja: Words = {
     alone: "そのまま",
     project: "プロジェクト",
     only: "見るだけ",
-    give: "中身を見せて、改変も許可",
+    give: "中身とプロンプトを公開、改変も許可",
     renew: "新しい版を公開",
     save: "保存",
     steps: {

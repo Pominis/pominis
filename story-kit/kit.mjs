@@ -3,13 +3,13 @@
 // story-kit/src/cli.mjs
 import { mkdtemp as mkdtemp2, rm as rm5, stat as stat10 } from "node:fs/promises";
 import { tmpdir as tmpdir2 } from "node:os";
-import { dirname as dirname9, join as join17, resolve as resolve7 } from "node:path";
+import { dirname as dirname9, join as join18, resolve as resolve7 } from "node:path";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
 
 // story-kit/src/check.mjs
 import { existsSync as existsSync3 } from "node:fs";
 import { open as open4, stat as stat4 } from "node:fs/promises";
-import { join as join6 } from "node:path";
+import { join as join7 } from "node:path";
 import { isPackagePath } from "./core.mjs";
 
 // plugins/story/pack/media.mjs
@@ -546,9 +546,9 @@ async function clip(from, to2, { quiet: quiet2 = false, signal } = {}) {
 // plugins/story/pack/pack.mjs
 import { createHash as createHash2 } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { copyFile, constants, mkdir as mkdir4, open as open3, readFile as readFile4, readdir as readdir2, rename as rename2, rm, stat as stat3, writeFile as writeFile4 } from "node:fs/promises";
+import { copyFile, constants, mkdir as mkdir4, open as open3, readFile as readFile5, readdir as readdir2, rename as rename2, rm, stat as stat3, writeFile as writeFile4 } from "node:fs/promises";
 import { availableParallelism } from "node:os";
-import { join as join5, resolve, sep } from "node:path";
+import { join as join6, resolve, sep } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import * as core from "./core.mjs";
 import { checkShape as checkShape2, earlierVoices as earlierVoices2, isSeen as isSeen2, linesOf as linesOf3, reachable as reachable2 } from "./core.mjs";
@@ -688,17 +688,77 @@ async function leaves(root, language2) {
   };
 }
 
+// plugins/story/made.mjs
+import { readFile as readFile2 } from "node:fs/promises";
+import { join as join3 } from "node:path";
+var RECORDS = ".openfilm/media-made.json";
+var KINDS = ["image", "video", "music", "sfx"];
+var SETTINGS = ["ratio", "size", "resolution", "quality", "duration", "seconds"];
+var LONG = 8e3;
+var plain2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+var words = (value, most) => typeof value === "string" && value.trim() ? value.trim().slice(0, most) : void 0;
+var short = (value) => typeof value === "number" && Number.isFinite(value) ? value : words(value, 40);
+var filled = (thing2) => Object.fromEntries(Object.entries(thing2).filter(([, value]) => value !== void 0));
+function recordOf(one, files = () => null) {
+  if (!plain2(one) || !KINDS.includes(one.kind)) return null;
+  const prompt = words(one.prompt, LONG);
+  if (!prompt) return null;
+  const settings = filled(Object.fromEntries(SETTINGS.map((name) => [name, short(plain2(one.settings) ? one.settings[name] : void 0)])));
+  const from = [
+    ...new Set((Array.isArray(one.from) ? one.from : []).flatMap((file) => typeof file === "string" ? files(file) ?? [] : []))
+  ].slice(0, 20);
+  return {
+    kind: one.kind,
+    prompt,
+    ...filled({ model: words(one.model, 120), via: words(one.via, 40) }),
+    ...Object.keys(settings).length ? { settings } : {},
+    ...from.length ? { from } : {}
+  };
+}
+async function madeWith(root) {
+  const { made: made2 } = await readFile2(join3(root, RECORDS), "utf8").then(JSON.parse).catch(() => ({}));
+  const all = (plain2(made2) ? Object.values(made2) : []).filter((one) => plain2(one) && typeof one.path === "string" && plain2(one.args));
+  return Object.fromEntries(
+    all.toSorted((a, b) => (a.at ?? 0) - (b.at ?? 0)).map(({ path: path3, verb, model, via, args, refs }) => [
+      path3,
+      {
+        kind: verb,
+        prompt: args.prompt,
+        model,
+        via,
+        settings: args,
+        from: (Array.isArray(refs) ? refs : []).map((ref) => ref?.path)
+      }
+    ])
+  );
+}
+var PICTURE = /\.(?:png|jpe?g|webp)$/i;
+var stem = (path3) => path3.replace(PICTURE, "");
+function recordFor(records, path3, file) {
+  const exact = records[path3];
+  const one = exact ?? (PICTURE.test(path3) ? Object.entries(records).find(([name]) => PICTURE.test(name) && stem(name) === stem(path3))?.[1] : void 0);
+  return one && one.kind === "image" === PICTURE.test(file) ? one : void 0;
+}
+function madeIn(records, there3) {
+  const named = new Map(there3);
+  const all = there3.flatMap(([path3, file]) => {
+    const one = recordOf(recordFor(records, path3, file), (from) => named.get(from));
+    return one ? [[file, one]] : [];
+  });
+  return all.length ? Object.fromEntries(all) : void 0;
+}
+
 // plugins/story/leave.mjs
 import { createHash, randomInt } from "node:crypto";
 import { existsSync as existsSync2 } from "node:fs";
-import { mkdir as mkdir2, readFile as readFile2, rename, writeFile as writeFile2 } from "node:fs/promises";
+import { mkdir as mkdir2, readFile as readFile3, rename, writeFile as writeFile2 } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, join as join3 } from "node:path";
+import { dirname, join as join4 } from "node:path";
 import { clipSound, clipsIn, forFile, isFilm, pickText as pickText2, reachable } from "./core.mjs";
-var plain2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
-var words = (value, most = 80) => typeof value === "string" ? value.trim().slice(0, most) : "";
+var plain3 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+var words2 = (value, most = 80) => typeof value === "string" ? value.trim().slice(0, most) : "";
 var without = (thing2, ...names) => Object.fromEntries(Object.entries(thing2).filter(([name]) => !names.includes(name)));
-var filled = (thing2) => Object.fromEntries(Object.entries(thing2).filter(([, value]) => value !== void 0 && value !== ""));
+var filled2 = (thing2) => Object.fromEntries(Object.entries(thing2).filter(([, value]) => value !== void 0 && value !== ""));
 async function put(file, value) {
   await mkdir2(dirname(file), { recursive: true });
   const part2 = `${file}.${process.pid}`;
@@ -708,11 +768,11 @@ async function put(file, value) {
 }
 var MOST = 100;
 var TOOL = { name: "Pominis Studio", url: "https://pominis.com" };
-var FILE = () => join3(process.env.OPENFILM_HOME || join3(homedir(), ".pominis-studio"), "pominis", "maker.json");
+var FILE = () => join4(process.env.OPENFILM_HOME || join4(homedir(), ".pominis-studio"), "pominis", "maker.json");
 async function maker2() {
   try {
-    const { name, remix, tool } = JSON.parse(await readFile2(FILE(), "utf8"));
-    return { name: words(name), remix: remix !== false, tool: tool !== false };
+    const { name, remix, tool } = JSON.parse(await readFile3(FILE(), "utf8"));
+    return { name: words2(name), remix: remix !== false, tool: tool !== false };
   } catch {
     return { name: "", remix: true, tool: true };
   }
@@ -722,13 +782,13 @@ var newId = () => Array.from({ length: 10 }, () => LETTERS[randomInt(LETTERS.len
 var NOTE = ".openfilm/share.json";
 var noteOf = async (root) => {
   try {
-    return JSON.parse(await readFile2(join3(root, NOTE), "utf8"));
+    return JSON.parse(await readFile3(join4(root, NOTE), "utf8"));
   } catch {
     return {};
   }
 };
 async function keepNote(root, change) {
-  await put(join3(root, NOTE), { ...await noteOf(root), ...change });
+  await put(join4(root, NOTE), { ...await noteOf(root), ...change });
 }
 var placed = (story, { series, number: number2, next, begins }) => {
   const { episode, variables, language: language2 } = Object.keys(story.nodes ?? {}).length < 2 && begins || {};
@@ -764,8 +824,8 @@ function markOf(story) {
   ]);
   return createHash("sha256").update(JSON.stringify([story.episode.title, story.start, story.nodes, clips])).digest("hex").slice(0, 16);
 }
-var own = (story, text3) => words(text3 === void 0 ? "" : pickText2(text3, story.languages.default));
-var cameOf = (story) => plain2(story.x?.came) ? { ...story.x.came, author: story.x.came.author ?? story.x.came.by ?? "" } : null;
+var own = (story, text3) => words2(text3 === void 0 ? "" : pickText2(text3, story.languages.default));
+var cameOf = (story) => plain3(story.x?.came) ? { ...story.x.came, author: story.x.came.author ?? story.x.came.by ?? "" } : null;
 var ended = (story, came) => Boolean(story.parents?.length) && story.parents.at(-1).storyId === came.storyId;
 function behind(story, option) {
   const [choice, id] = String(option ?? "").split(".");
@@ -793,7 +853,7 @@ function childOf(given, option = void 0) {
   }
   const line = [
     ...story.parents ?? [],
-    filled({ storyId: came.storyId, title: came.title, author: came.author, url: came.url, options: option && [option] })
+    filled2({ storyId: came.storyId, title: came.title, author: came.author, url: came.url, options: option && [option] })
   ];
   return {
     ...without(story, "storyId", ...story.url === came.url ? ["url"] : []),
@@ -866,7 +926,7 @@ function aiIn(root, story) {
   const brought = items.filter(isBrought);
   const theirs = /* @__PURE__ */ new Set([...brought, ...brought.flatMap((item) => Object.values(clipSound(item)))]);
   const made2 = items.some((item) => !OWN.test(item) && !theirs.has(item));
-  return existsSync2(join3(root, "story/outline.json")) ? "generated" : made2 ? "assisted" : null;
+  return existsSync2(join4(root, "story/outline.json")) ? "generated" : made2 ? "assisted" : null;
 }
 async function leaving(root, given, me = null) {
   const { story } = signed(given, me);
@@ -888,7 +948,7 @@ var tongueOf = (tag) => {
   const first = String(tag ?? "").toLowerCase().split(/[-_]/)[0];
   return TONGUES.find((one) => one === first) ?? "en";
 };
-var by = (tag, words4) => words4[tongueOf(tag)] ?? words4.en;
+var by = (tag, words5) => words5[tongueOf(tag)] ?? words5.en;
 
 // plugins/story/names.mjs
 var OURS = /^assets\/image\/([a-z][a-z0-9_]*)-p([0-9a-z][0-9a-z_-]*?)-([0-9a-f]{8})(?:-[0-9a-z-]+)?\.\w+$/;
@@ -906,8 +966,8 @@ var pieceOf = (path3) => {
 };
 
 // plugins/story/pack/came.mjs
-import { mkdir as mkdir3, readFile as readFile3, stat as stat2, writeFile as writeFile3 } from "node:fs/promises";
-import { join as join4 } from "node:path";
+import { mkdir as mkdir3, readFile as readFile4, stat as stat2, writeFile as writeFile3 } from "node:fs/promises";
+import { join as join5 } from "node:path";
 import { isDeepStrictEqual as alike } from "node:util";
 import { checkShape } from "./core.mjs";
 
@@ -970,7 +1030,7 @@ async function cameIn(root, hash) {
   let text3;
   let manifest;
   try {
-    ({ base, manifest: text3 } = JSON.parse(await readFile3(join4(root, CAME), "utf8")));
+    ({ base, manifest: text3 } = JSON.parse(await readFile4(join5(root, CAME), "utf8")));
     manifest = JSON.parse(text3);
   } catch {
     return null;
@@ -992,7 +1052,7 @@ async function cameIn(root, hash) {
     if (!known.has(name))
       known.set(
         name,
-        stat2(join4(root, name)).then(
+        stat2(join5(root, name)).then(
           async ({ size: size2 }) => size2 === one.bytes && await hash(name) === one.sha256,
           () => false
         )
@@ -1026,18 +1086,18 @@ async function cameIn(root, hash) {
       const { [id]: clip2 } = manifest.clips ?? {};
       const name = clip2?.captions?.[tag];
       if (!name || !await same(base + name)) return null;
-      const data = await readFile3(join4(root, base + name));
-      const words4 = saidOf({ captions: { [tag]: name } }, /* @__PURE__ */ new Map([[name, data.toString("utf8")]]), own3).said[tag];
+      const data = await readFile4(join5(root, base + name));
+      const words5 = saidOf({ captions: { [tag]: name } }, /* @__PURE__ */ new Map([[name, data.toString("utf8")]]), own3).said[tag];
       const bare2 = (all) => all.map(({ start, end, text: said2 }) => [start, end, said2]);
-      return alike(bare2(words4), bare2(cues)) ? { name, data } : null;
+      return alike(bare2(words5), bare2(cues)) ? { name, data } : null;
     },
     /** The text it came with, when this one says the same; else null. How long a way through it is may have been counted another way. */
     unchanged(now) {
-      const plain4 = ({ seconds: _long, files: all, ...rest2 }) => ({
+      const plain5 = ({ seconds: _long, files: all, ...rest2 }) => ({
         ...rest2,
         files: Object.fromEntries(all.map(({ path: path3, sha256 }) => [path3, sha256]))
       });
-      return alike(plain4(now), plain4(manifest)) ? text3 : null;
+      return alike(plain5(now), plain5(manifest)) ? text3 : null;
     }
   };
 }
@@ -1177,7 +1237,7 @@ async function asItIs(file, kind, sha256, bytes) {
     return false;
   if (found[2] === "jpg") {
     if (bytes > 3 * LOOK) return false;
-    const data = await readFile4(file);
+    const data = await readFile5(file);
     if (data.readUInt16BE(0) !== 65496) return false;
     for (let at = 2; at + 4 < data.length; at += 2 + data.readUInt16BE(at + 2)) {
       if (data[at] !== 255) return false;
@@ -1207,7 +1267,7 @@ async function asItIs(file, kind, sha256, bytes) {
 var Shelf = class {
   constructor(folder) {
     this.folder = folder;
-    this.file = join5(folder, "made.json");
+    this.file = join6(folder, "made.json");
     this.made = {};
     this.seen = {};
     this.speed = null;
@@ -1215,7 +1275,7 @@ var Shelf = class {
   }
   async read() {
     try {
-      const kept = JSON.parse(await readFile4(this.file, "utf8"));
+      const kept = JSON.parse(await readFile5(this.file, "utf8"));
       if (kept.recipe === RECIPE) {
         this.made = kept.made ?? {};
         this.seen = kept.seen ?? {};
@@ -1227,7 +1287,7 @@ var Shelf = class {
   }
   /** What stands in a file, known again by its size and date. */
   async hash(root, name) {
-    const at = join5(root, name);
+    const at = join6(root, name);
     const { size: size2, mtimeMs } = await stat3(at);
     const known = this.seen[name];
     if (known?.[0] === size2 && known[1] === mtimeMs) return known[2];
@@ -1238,7 +1298,7 @@ var Shelf = class {
   async has(key) {
     const one = own2(this.made, key);
     if (!one) return null;
-    const there3 = await stat3(join5(this.folder, one.file)).catch(() => null);
+    const there3 = await stat3(join6(this.folder, one.file)).catch(() => null);
     if (there3?.size !== one.bytes || Math.abs(there3.mtimeMs - one.at) > 2) return null;
     this.used.add(key);
     return one;
@@ -1254,7 +1314,7 @@ var Shelf = class {
     this.made = Object.fromEntries(Object.entries(this.made).filter(([key]) => this.used.has(key)));
     const kept = new Set(Object.values(this.made).map((one) => one.file));
     for (const name of await readdir2(this.folder).catch(() => []))
-      if (!kept.has(name) && name !== "made.json") await rm(join5(this.folder, name), { force: true });
+      if (!kept.has(name) && name !== "made.json") await rm(join6(this.folder, name), { force: true });
   }
 };
 var EFFORT = { picture: 1, face: 1, moving: 4, voice: 2, sound: 2, music: 8, clip: 30, frame: 2 };
@@ -1310,7 +1370,7 @@ async function wishes(root, story, nodes, came) {
       }
     }
     if (!face && core.isFilm(one.item) && entry.moves[language2]) {
-      const { video, seconds } = await probe(join5(root, one.item)).catch(() => ({}));
+      const { video, seconds } = await probe(join6(root, one.item)).catch(() => ({}));
       const long = video?.seconds ?? seconds;
       if (long) entry.stays = Math.round(long * 1e3) / 1e3;
     }
@@ -1318,6 +1378,7 @@ async function wishes(root, story, nodes, came) {
   };
   const openly = story.credits?.remix !== false;
   const who = openly ? await leaves(root, story.languages.default) : null;
+  const records = openly ? await madeWith(root) : {};
   const shows = (one) => {
     const known = one.alt ? null : pictureOf(one.item);
     const what2 = known && who?.shows[known.key];
@@ -1431,7 +1492,16 @@ async function wishes(root, story, nodes, came) {
     }
     if (Object.keys(keys).length) fronts[name] = typeof file_ === "string" ? keys[""] : keys;
   }
-  return { list: list2, scenes, music, cover, fronts, left, notes: who && Object.values(faces).every(Boolean) ? { ...who.notes, faces } : null };
+  return {
+    list: list2,
+    scenes,
+    music,
+    cover,
+    fronts,
+    left,
+    notes: who && Object.values(faces).every(Boolean) ? { ...who.notes, faces } : null,
+    records
+  };
 }
 async function planned(root, story, keep) {
   const shelf = await new Shelf(keep).read();
@@ -1455,7 +1525,7 @@ async function planned(root, story, keep) {
     if (met.has(one.key)) continue;
     met.add(one.key);
     one.had = await shelf.has(one.key);
-    const { size: size2 } = await stat3(join5(root, one.name));
+    const { size: size2 } = await stat3(join6(root, one.name));
     bytes += one.had?.bytes ?? (stays(one) ? size2 : Math.min(SIZE[one.kind.split(" ").at(-1)] ?? 115e3, size2));
     if (!one.had) {
       todo.push(key);
@@ -1516,16 +1586,16 @@ async function pack({
   const make = async (one) => {
     const kind = one.kind.split(" ").at(-1);
     const quiet2 = one.kind.startsWith("quiet ");
-    const from = join5(root, one.name);
-    const out2 = join5(keep, `.part-${process.pid}-${count3 += 1}`);
+    const from = join6(root, one.name);
+    const out2 = join6(keep, `.part-${process.pid}-${count3 += 1}`);
     let more = {};
     try {
       const { size: size2 } = await stat3(from);
       const sha256 = await shelf.hash(root, one.name);
       const first = one.of ? list2.get(one.of) : null;
-      const still2 = first && again && one.instead && /^images\//.test(one.instead.split("/").slice(-2).join("/")) ? join5(root, one.instead) : null;
+      const still2 = first && again && one.instead && /^images\//.test(one.instead.split("/").slice(-2).join("/")) ? join6(root, one.instead) : null;
       if (one.came) {
-        await copyFile(join5(root, came.at(one.came.path)), out2, constants.COPYFILE_FICLONE);
+        await copyFile(join6(root, came.at(one.came.path)), out2, constants.COPYFILE_FICLONE);
         if (["music", "voice", "clip"].includes(kind))
           more = { seconds: one.came.seconds ?? Number((await probe(from, signal)).seconds.toFixed(3)) };
       } else if (still2 && await asItIs(from, "moving", sha256, size2) && await stat3(still2).catch(() => null) && await asItIs(still2, "picture", await shelf.hash(root, one.instead), (await stat3(still2)).size))
@@ -1534,7 +1604,7 @@ async function pack({
         await copyFile(from, out2, constants.COPYFILE_FICLONE);
         if (kind === "music" || kind === "voice") more = { seconds: Number((await probe(from, signal)).audio.seconds.toFixed(6)) };
       } else if (first)
-        await firstFrame(join5(keep, (await result.get(first.key)).file), out2, { side: kind === "face" ? FACE_SIDE : void 0, signal });
+        await firstFrame(join6(keep, (await result.get(first.key)).file), out2, { side: kind === "face" ? FACE_SIDE : void 0, signal });
       else if (kind === "picture" || kind === "face")
         await picture(from, out2, { side: kind === "face" ? FACE_SIDE : void 0, area: one.area, signal });
       else if (kind === "moving") await moving(from, out2, { area: one.area, signal });
@@ -1547,8 +1617,8 @@ async function pack({
       const [folder, ending2] = kind === "picture" || kind === "face" || kind === "frame" ? ["images", "jpg"] : kind === "moving" || kind === "clip" ? ["clips", "mp4"] : ["audio", "m4a"];
       const name = one.came?.path ?? `${folder}/${kind === "frame" ? "cover" : `${one.prefix ?? ""}${hash.slice(0, 12)}`}.${ending2}`;
       const file = name.replace(/\//g, "-");
-      await rename2(out2, join5(keep, file));
-      const made3 = { path: name, file, bytes, sha256: hash, at: (await stat3(join5(keep, file))).mtimeMs, ...more };
+      await rename2(out2, join6(keep, file));
+      const made3 = { path: name, file, bytes, sha256: hash, at: (await stat3(join6(keep, file))).mtimeMs, ...more };
       shelf.made[one.key] = made3;
       shelf.used.add(one.key);
       done += weight(one);
@@ -1688,15 +1758,17 @@ async function pack({
   const cards = {};
   for (const [name, keys] of Object.entries(fronts)) cards[name] = typeof keys === "string" ? (await used(keys)).path : await each_(keys);
   const { faces, ...told3 } = wish.notes ?? {};
-  const notes = faces && {
-    ...told3,
-    cast: await Promise.all(
-      told3.cast.map(async (one) => faces[one.name] ? { ...one, picture: (await used(faces[one.name])).path } : one)
-    )
-  };
+  const cast = faces && await Promise.all(told3.cast.map(async (one) => faces[one.name] ? { ...one, picture: (await used(faces[one.name])).path } : one));
+  const there3 = [];
+  for (const { name, instead, key } of [...list2.values()].toSorted((a, b) => Boolean(b.area) - Boolean(a.area))) {
+    const one = name && key ? await result.get(key) : null;
+    if (one && files.has(one.path)) there3.push([/^images\//.test(one.path) ? instead ?? name : name, one.path]);
+  }
+  const how = madeIn(wish.records, there3);
+  const notes = faces || how ? { ...told3, ...cast ? { cast } : {}, ...how ? { x: { made: how } } : {} } : null;
   const all = [
     ...await Promise.all(
-      [...files.values()].map(({ path: name, file, bytes, sha256 }) => withLength({ name, file: join5(keep, file), bytes, sha256 }))
+      [...files.values()].map(({ path: name, file, bytes, sha256 }) => withLength({ name, file: join6(keep, file), bytes, sha256 }))
     ),
     ...texts.map(({ name, data }) => ({ name, data, bytes: data.length, sha256: createHash2("sha256").update(data).digest("hex") }))
   ].sort((a, b) => a.name < b.name ? -1 : 1);
@@ -2034,7 +2106,7 @@ async function judge({ story, text: text3, draft = true, lines = true }, languag
 
 // story-kit/src/check.mjs
 var MOVIE = (head) => head.toString("latin1", 4, 8) === "ftyp";
-var KINDS = {
+var KINDS2 = {
   jpg: (head) => head.readUInt16BE(0) === 65496,
   png: (head) => head.readUInt32BE(0) === 2303741511,
   webp: (head) => head.toString("latin1", 0, 4) === "RIFF" && head.toString("latin1", 8, 12) === "WEBP",
@@ -2050,7 +2122,7 @@ async function wrongKind(path3, ending2) {
   } finally {
     await file.close();
   }
-  if (!KINDS[ending2]?.(head)) return { wrong: "kind", what: ending2 };
+  if (!KINDS2[ending2]?.(head)) return { wrong: "kind", what: ending2 };
   if (ending2 !== "mp4") return null;
   const names = (await boxes(path3)).map(([name]) => name);
   return names.indexOf("moov") > names.indexOf("mdat") ? { wrong: "late" } : null;
@@ -2061,7 +2133,7 @@ async function filesOf({ story, folder }) {
   const say4 = (level, path3, params) => found.push({ code: "file", level, place: "/files", params: { path: path3, ...params } });
   for (const path3 of /* @__PURE__ */ new Set([...usedFiles(story), ...listed4.keys()])) {
     if (!isPackagePath(path3)) continue;
-    const at = join6(folder, path3);
+    const at = join7(folder, path3);
     const facts = await stat4(at).catch(() => null);
     if (!facts?.isFile()) {
       say4("error", path3, { wrong: "missing" });
@@ -2077,20 +2149,20 @@ async function filesOf({ story, folder }) {
 async function check(source, language2 = "en") {
   const { story, text: text3, draft, file, folder } = source;
   const found = await judge({ story, text: text3, draft, lines: Boolean(file) && !/\.html?$/i.test(file) }, language2, () => filesOf(source));
-  if (file && existsSync3(join6(folder, "draft/outline.json")) && story.credits?.remix === void 0)
+  if (file && existsSync3(join7(folder, "draft/outline.json")) && story.credits?.remix === void 0)
     found.findings = found.findings.filter((one) => one.code !== "notes_closed");
   return found;
 }
 
 // story-kit/src/ending.mjs
-import { copyFile as copyFile2, mkdir as mkdir6, readFile as readFile7, readdir as readdir3, writeFile as writeFile5 } from "node:fs/promises";
-import { dirname as dirname5, join as join10, resolve as resolve3 } from "node:path";
+import { copyFile as copyFile2, mkdir as mkdir6, readFile as readFile8, readdir as readdir3, writeFile as writeFile5 } from "node:fs/promises";
+import { dirname as dirname5, join as join11, resolve as resolve3 } from "node:path";
 import { isDeepStrictEqual as isDeepStrictEqual2 } from "node:util";
 import { isSeen as isSeen3, linesOf as linesOf5, pickText as pickText5 } from "./core.mjs";
 
 // story-kit/src/next.mjs
 import { existsSync as existsSync4 } from "node:fs";
-import { dirname as dirname2, join as join7, relative, sep as sep2 } from "node:path";
+import { dirname as dirname2, join as join8, relative, sep as sep2 } from "node:path";
 import { fileURLToPath } from "node:url";
 var kit = fileURLToPath(import.meta.url);
 var typed = (path3) => {
@@ -2099,29 +2171,29 @@ var typed = (path3) => {
 };
 var quoted = (word) => /^[\w./:@%+=,-]+$/.test(word) ? word : `"${word}"`;
 var called = () => process.env.POMINIS_CALLED ? [process.env.POMINIS_CALLED] : /[\\/]node_modules[\\/]/.test(kit) ? ["npx", "pominis-story"] : ["node", typed(kit)];
-var command = (what2, ...words4) => [...called(), what2, ...words4].map(quoted).join(" ");
+var command = (what2, ...words5) => [...called(), what2, ...words5].map(quoted).join(" ");
 var asCalled = (text3) => called()[0] === "node" ? text3 : text3.replaceAll("node kit.mjs", called().join(" "));
 var playerWords = (language2) => {
-  const at = (tag2) => join7(dirname2(kit), "player/words", `${tag2}.json`);
+  const at = (tag2) => join8(dirname2(kit), "player/words", `${tag2}.json`);
   const tag = language2.toLowerCase().split("-")[0];
   return { there: existsSync4(at(tag)), from: typed(at("en")), to: typed(at(tag)) };
 };
 var page = (name) => {
-  const path3 = join7(dirname2(kit), "../references", `${name}.md`);
+  const path3 = join8(dirname2(kit), "../references", `${name}.md`);
   return existsSync4(path3) ? typed(path3) : null;
 };
 
 // story-kit/src/read.mjs
-import { mkdtemp, readFile as readFile6, rm as rm2, stat as stat6 } from "node:fs/promises";
+import { mkdtemp, readFile as readFile7, rm as rm2, stat as stat6 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, dirname as dirname4, join as join9, resolve as resolve2 } from "node:path";
+import { basename, dirname as dirname4, join as join10, resolve as resolve2 } from "node:path";
 import { forFile as forFile2, isNewer as isNewer3, upgradeManifest as upgradeManifest3 } from "./core.mjs";
 
 // plugins/story/pack/open.mjs
 import { createHash as createHash3 } from "node:crypto";
 import { createReadStream as createReadStream2, createWriteStream, existsSync as existsSync5 } from "node:fs";
-import { mkdir as mkdir5, open as open5, readFile as readFile5, stat as stat5 } from "node:fs/promises";
-import { dirname as dirname3, join as join8 } from "node:path";
+import { mkdir as mkdir5, open as open5, readFile as readFile6, stat as stat5 } from "node:fs/promises";
+import { dirname as dirname3, join as join9 } from "node:path";
 import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createInflateRaw, inflateRawSync } from "node:zlib";
@@ -2166,7 +2238,7 @@ async function directory(file) {
   const entries = [];
   for (let at = 0, n = 0; n < count3; n += 1) {
     if (at + 46 > bytes || list2.readUInt32LE(at) !== 33639248) throw wrong("its list of files");
-    const [name, extra, words4] = [list2.readUInt16LE(at + 28), list2.readUInt16LE(at + 30), list2.readUInt16LE(at + 32)];
+    const [name, extra, words5] = [list2.readUInt16LE(at + 28), list2.readUInt16LE(at + 30), list2.readUInt16LE(at + 32)];
     entries.push({
       name: list2.toString("utf8", at + 46, at + 46 + name),
       locked: Boolean(list2.readUInt16LE(at + 8) & 1),
@@ -2176,7 +2248,7 @@ async function directory(file) {
       link: (list2.readUInt32LE(at + 38) >>> 16 & 61440) === 40960,
       at: list2.readUInt32LE(at + 42)
     });
-    at += 46 + name + extra + words4;
+    at += 46 + name + extra + words5;
   }
   return { size: size2, entries };
 }
@@ -2184,7 +2256,7 @@ async function openText(path3) {
   if ((await stat5(path3)).size > TEXT) return null;
   let raw;
   try {
-    raw = JSON.parse(await readFile5(path3, "utf8"));
+    raw = JSON.parse(await readFile6(path3, "utf8"));
   } catch {
     return null;
   }
@@ -2234,9 +2306,9 @@ async function openPackage(path3, which = 0) {
     const small = async (one, most) => {
       if (one.size > most || one.packed > most) throw wrong(one.name);
       const data2 = await file.read(await where(one), one.packed);
-      const plain4 = one.method ? inflateRawSync(data2, { maxOutputLength: most }) : data2;
-      if (plain4.length !== one.size) throw wrong(one.name);
-      return plain4;
+      const plain5 = one.method ? inflateRawSync(data2, { maxOutputLength: most }) : data2;
+      if (plain5.length !== one.size) throw wrong(one.name);
+      return plain5;
     };
     const data = await small(inside2.get(MANIFEST2), TEXT);
     let manifest;
@@ -2261,15 +2333,15 @@ async function openPackage(path3, which = 0) {
         const text3 = name.endsWith(".vtt");
         if (one.method && !text3 && one.size > SWELLS * one.packed) throw wrong(name);
         const hash = createHash3("sha256");
-        const to2 = folder && !(only && existsSync5(join8(folder, name))) && join8(folder, name);
+        const to2 = folder && !(only && existsSync5(join9(folder, name))) && join9(folder, name);
         if (to2) await mkdir5(dirname3(to2), { recursive: true });
         if (text3) {
-          const plain4 = await small(one, LOOK2);
-          hash.update(plain4);
+          const plain5 = await small(one, LOOK2);
+          hash.update(plain5);
           if (to2) {
             const out2 = await open5(to2, "wx");
             try {
-              await out2.writeFile(plain4);
+              await out2.writeFile(plain5);
             } finally {
               await out2.close();
             }
@@ -2324,7 +2396,7 @@ var KitError = class extends Error {
 var there = (path3) => stat6(path3).catch(() => null);
 var owed = async (folder) => {
   for (const one of [folder, ...basename(folder) === "episode" ? [dirname4(folder)] : []])
-    if (await there(join9(one, "CREDITS.md"))) return readFile6(join9(one, "CREDITS.md"));
+    if (await there(join10(one, "CREDITS.md"))) return readFile7(join10(one, "CREDITS.md"));
   return null;
 };
 var NAMES = ["manifest.json", "story.json", "episode/manifest.json"];
@@ -2333,9 +2405,9 @@ async function readStory(path3) {
   const found = await there(at);
   if (!found) throw new KitError(`${path3}: there is no such file or folder`);
   if (found.isDirectory()) {
-    if (await there(join9(at, "story/story.json"))) return { project: at, path: path3, credits: await owed(at) };
-    for (const name of NAMES) if (await there(join9(at, name))) return readStory(join9(path3, name));
-    if (await there(join9(at, "outline.json")))
+    if (await there(join10(at, "story/story.json"))) return { project: at, path: path3, credits: await owed(at) };
+    for (const name of NAMES) if (await there(join10(at, name))) return readStory(join10(path3, name));
+    if (await there(join10(at, "outline.json")))
       throw new KitError(`${path3}: this story is not written yet. \`check\` says what comes next.`);
     throw new KitError(`${path3}: no story in this folder (looked for ${NAMES.join(", ")})`);
   }
@@ -2364,7 +2436,7 @@ async function readStory(path3) {
   };
 }
 async function textOf(at, path3) {
-  const data = await readFile6(at);
+  const data = await readFile7(at);
   if (data[0] + data[1] === 255 + 254 && data[0] !== data[1])
     throw new KitError(`${path3}: this file is written in UTF-16. Save it as UTF-8.`);
   return data.toString("utf8").replace(/^\ufeff/, "");
@@ -2384,7 +2456,7 @@ var WHY = {
   damaged: "a file in this ZIP is missing, damaged or not allowed"
 };
 async function fromZip(at, path3) {
-  const folder = await mkdtemp(join9(tmpdir(), "story-"));
+  const folder = await mkdtemp(join10(tmpdir(), "story-"));
   const close = () => rm2(folder, { recursive: true, force: true });
   try {
     const opened = await openPackage(at);
@@ -2436,14 +2508,14 @@ async function ending(source, path3) {
     throw new KitError(`${title}: its author has not said that others may write on in it (\`remix\`). Ask them first.`);
   const folder = resolve3(path3);
   if ((await readdir3(folder).catch(() => [])).length) throw new KitError(`${typed(folder)} is not empty: name a new folder.`);
-  await mkdir6(join10(folder, dirname5(ORIGINAL)), { recursive: true });
+  await mkdir6(join11(folder, dirname5(ORIGINAL)), { recursive: true });
   for (const name of usedFiles(story)) {
-    await mkdir6(dirname5(join10(folder, name)), { recursive: true });
-    await copyFile2(join10(from, name), join10(folder, name));
+    await mkdir6(dirname5(join11(folder, name)), { recursive: true });
+    await copyFile2(join11(from, name), join11(folder, name));
   }
   const mine = childOf2(story);
-  await writeFile5(join10(folder, ORIGINAL), text2(story));
-  await writeFile5(join10(folder, "story.json"), text2(mine));
+  await writeFile5(join11(folder, ORIGINAL), text2(story));
+  await writeFile5(join11(folder, "story.json"), text2(mine));
   const cast = story.notes?.cast ?? [];
   const languages = [.../* @__PURE__ */ new Set([own3, ...story.languages.text ?? []])];
   const pictures = Object.entries(story.pictures ?? {}).flatMap(([id, list2]) => list2.map((one) => [id, one]));
@@ -2465,7 +2537,7 @@ async function ending(source, path3) {
     "THE STORY, each part once",
     ...told(story),
     "",
-    `WRITE, by small edits in ${typed(join10(folder, "story.json"))}. What stands there stays, word for word.`,
+    `WRITE, by small edits in ${typed(join11(folder, "story.json"))}. What stands there stays, word for word.`,
     '1. What the person wants to happen begins at one of the choices: the one they name, else the one their sentence is about. Put one more option at its end, short as the others: { "id": "d", "label": "\u2026", "to": "n1" }. At most six.',
     '2. Behind it, among the nodes, one to three scenes and an ending: "n1": { "kind": "scene", "title": "\u2026", "text": "\u2026\\n\u2026", "next": "n2" }, "n2": { "kind": "ending", "title": "\u2026", "summary": "\u2026" }. It really happens, at once, and it has its price: these people still want what they want. It leads where none of the paths here leads. Nobody in it knows or holds what one of the paths to that choice never gave them, and they talk as they do above.',
     `3. A line of a text is \`NAME: words\`, by somebody who is named above${brackets ? "; `(what one sees)`, in brackets, which stands over a picture without words" : ""}; or what is told, short.`,
@@ -2480,7 +2552,7 @@ async function ending(source, path3) {
   ];
 }
 async function held({ story, folder, file }, path3) {
-  const was = folder && await readFile7(join10(folder, ORIGINAL), "utf8").catch(() => null);
+  const was = folder && await readFile8(join11(folder, ORIGINAL), "utf8").catch(() => null);
   if (!was || !file) return null;
   const { nodes } = JSON.parse(was);
   const options = [];
@@ -2497,7 +2569,7 @@ async function held({ story, folder, file }, path3) {
         `Not as the author has written it: ${touched.join(
           ", "
         )}. Only a new option at the end of a choice, and what lies behind it, is yours. Put the rest back as it stands in ${typed(
-          join10(folder, ORIGINAL)
+          join11(folder, ORIGINAL)
         )}.`
       ]
     };
@@ -2520,8 +2592,8 @@ async function held({ story, folder, file }, path3) {
 }
 
 // story-kit/src/import.mjs
-import { copyFile as copyFile3, mkdir as mkdir7, readFile as readFile8, readdir as readdir4, rename as rename3, rm as rm3, stat as stat7, writeFile as writeFile6 } from "node:fs/promises";
-import { basename as basename2, dirname as dirname6, extname, join as join11, relative as relative2, resolve as resolve4, sep as sep3 } from "node:path";
+import { copyFile as copyFile3, mkdir as mkdir7, readFile as readFile9, readdir as readdir4, rename as rename3, rm as rm3, stat as stat7, writeFile as writeFile6 } from "node:fs/promises";
+import { basename as basename2, dirname as dirname6, extname, join as join12, relative as relative2, resolve as resolve4, sep as sep3 } from "node:path";
 import { isPackagePath as isPackagePath3, storyStats as storyStats2, walkStory as walkStory2 } from "./core.mjs";
 
 // story-kit/src/film.mjs
@@ -2618,11 +2690,11 @@ function linesOfCaptions(text3) {
     const at = rows.findIndex((row) => TIME.test(row));
     if (at < 0) return [];
     const found = TIME.exec(rows[at]).slice(1);
-    const words4 = rows.slice(at + 1).map(
+    const words5 = rows.slice(at + 1).map(
       (row) => row.replace(/\{\\[^}]*\}|<\/?[a-z][^>]*>/gi, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim()
     ).filter(Boolean).join("\n");
     const [start, end] = [secondsOf(found.slice(0, 4)), secondsOf(found.slice(4))];
-    return words4 && end > start ? [{ start, end, text: words4 }] : [];
+    return words5 && end > start ? [{ start, end, text: words5 }] : [];
   });
   return cues.sort((a, b) => a.start - b.start);
 }
@@ -3010,10 +3082,10 @@ function scenesOf({ at, rows, strange: strange2 }, find) {
     const line = (n) => cell(n).replace(/\s*\n\s*/g, " ");
     const ask = line(at.ask);
     const numbers = [.../* @__PURE__ */ new Set([...Object.keys(at.label), ...Object.keys(at.to)])].sort((a, b) => a - b);
-    const filled2 = numbers.map((n) => ({ n, label: line(at.label[n]), to: cell(at.to[n]) })).filter(({ label, to: to2 }) => label || to2);
-    const on = !ask && filled2.length === 1 && !filled2[0].label;
+    const filled3 = numbers.map((n) => ({ n, label: line(at.label[n]), to: cell(at.to[n]) })).filter(({ label, to: to2 }) => label || to2);
+    const on = !ask && filled3.length === 1 && !filled3[0].label;
     one.options = [];
-    for (const { n, label, to: to2 } of on ? [] : filled2) {
+    for (const { n, label, to: to2 } of on ? [] : filled3) {
       if (Number(n) > MOST3.options) say4("options_many", { most: MOST3.options });
       else if (!label) say4("no_label", { n, clip: to2 });
       else if (!to2) say4("no_target", { label });
@@ -3022,16 +3094,16 @@ function scenesOf({ at, rows, strange: strange2 }, find) {
         one.options.push({ label, cell: to2, to: go(to2, { key: "by_option", label }) });
       }
     }
-    if (on) one.next = go(filled2[0].to, { key: "by_itself" });
+    if (on) one.next = go(filled3[0].to, { key: "by_itself" });
     if (ask.length > MOST3.ask) say4("ask_long", { most: MOST3.ask });
-    if (ask && !filled2.length) say4("no_options", { ask });
+    if (ask && !filled3.length) say4("no_options", { ask });
     const [title, ...summary] = cell(at.ending).split("\n");
     if (title) one.ending = { title, ...summary.length && { summary: summary.join(" ").trim() } };
-    if (title && filled2.length) say4("both", { title });
-    if (!title && !filled2.length && !ask) say4("no_end", { clip: one.name });
+    if (title && filled3.length) say4("both", { title });
+    if (!title && !filled3.length && !ask) say4("no_end", { clip: one.name });
     const [timer, other] = [cell(at.timer), cell(at.other)];
     if (ask) one.ask = ask;
-    if (!filled2.length || on) {
+    if (!filled3.length || on) {
       if (timer || other) say4("timer_unused");
       continue;
     }
@@ -3068,17 +3140,17 @@ var OURS2 = /^(manifest\.json|images\/cover\.jpg|(clips|subs)\/[a-z0-9_]+-[0-9a-
 async function filesIn(folder, deep = 0) {
   const all = await readdir4(folder, { withFileTypes: true });
   if (deep && all.some(({ name }) => name === "manifest.json")) return [];
-  const found = all.filter((one) => one.isFile() && !/^(\.|~\$)/.test(one.name)).map((one) => join11(folder, one.name));
+  const found = all.filter((one) => one.isFile() && !/^(\.|~\$)/.test(one.name)).map((one) => join12(folder, one.name));
   for (const one of all)
-    if (one.isDirectory() && !one.name.startsWith(".") && deep < DEEP) found.push(...await filesIn(join11(folder, one.name), deep + 1));
+    if (one.isDirectory() && !one.name.startsWith(".") && deep < DEEP) found.push(...await filesIn(join12(folder, one.name), deep + 1));
   return found.sort();
 }
-var stem = (file) => basename2(file, extname(file));
+var stem2 = (file) => basename2(file, extname(file));
 var finder = (clips) => (cell) => {
   const name = nameOf(cell.split(/[\\/]/).at(-1));
   if (!name) return void 0;
   const same = clips.filter((one) => nameOf(basename2(one)) === name);
-  const near = same.length ? same : clips.filter((one) => nameOf(stem(one)) === name);
+  const near = same.length ? same : clips.filter((one) => nameOf(stem2(one)) === name);
   return near[0];
 };
 var LINKS = /* @__PURE__ */ new Set(["to_missing", "to_no_row", "which", "no_target", "no_label", "twice", "no_clip"]);
@@ -3097,22 +3169,22 @@ async function tableIn(files, folder) {
     const other = files.find((one) => SHEET.test(one));
     return { wrong: other ? { key: "not_csv", file: basename2(other) } : { key: "no_table", path: typed(folder) } };
   }
-  const read3 = await Promise.all(sheets.map(async (file) => ({ file, table: readTable(wordsOf(await readFile8(file))) })));
+  const read3 = await Promise.all(sheets.map(async (file) => ({ file, table: readTable(wordsOf(await readFile9(file))) })));
   const good = read3.filter(({ table }) => table);
   if (!good.length) return { wrong: { key: "no_head", file: basename2(sheets[0]) } };
   return good.length > 1 ? { wrong: { key: "tables_many", files: good.map(({ file }) => basename2(file)) } } : good[0];
 }
 var HAN2 = /\p{Script=Han}/u;
-var languageOf = (words4) => /[\u3040-\u30ff]/.test(words4) ? "ja" : /[\uac00-\ud7af]/.test(words4) ? "ko" : HAN2.test(words4) ? "zh" : "en";
-var titleOf = (file) => stem(file).replace(/^\d+[a-z]?[\s._、）)-]+|^\d+(?=\p{Script=Han})/iu, "").replaceAll("_", " ").trim() || stem(file);
+var languageOf = (words5) => /[\u3040-\u30ff]/.test(words5) ? "ja" : /[\uac00-\ud7af]/.test(words5) ? "ko" : HAN2.test(words5) ? "zh" : "en";
+var titleOf = (file) => stem2(file).replace(/^\d+[a-z]?[\s._、）)-]+|^\d+(?=\p{Script=Han})/iu, "").replaceAll("_", " ").trim() || stem2(file);
 var plainName = (name) => name.normalize("NFKC").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 20);
 function nodesOf(scenes) {
   const idOf = /* @__PURE__ */ new Map();
   const taken = /* @__PURE__ */ new Set();
   for (const { id, row, file, name } of scenes) {
     const [, mark = ""] = /[#＃]\s*(.*)$/.exec(file ? name : "") ?? [];
-    const plain4 = plainName(`${file ? stem(file) : ""} ${mark}`);
-    const own3 = !plain4 ? `s${row}` : /^\d/.test(plain4) ? `s${plain4}` : plain4;
+    const plain5 = plainName(`${file ? stem2(file) : ""} ${mark}`);
+    const own3 = !plain5 ? `s${row}` : /^\d/.test(plain5) ? `s${plain5}` : plain5;
     const is = taken.has(own3) ? `${own3}_${row}` : own3;
     idOf.set(id, is);
     for (const one of [is, `${is}_q`, `${is}_end`]) taken.add(one);
@@ -3161,11 +3233,11 @@ function captionsOf(files, clips, own3) {
   const found = /* @__PURE__ */ new Map();
   const alone = [];
   for (const file of files.filter((one) => CAPTION.test(one))) {
-    const [name, words4] = [nameOf(stem(file)), stem(file).normalize("NFKC")];
-    const same = clips.find((clip3) => nameOf(stem(clip3)) === name);
-    const [, last] = /[\s._(-]([^\s._()-]+(?:-[A-Za-z]{2,4})?)\)?$/u.exec(words4) ?? [];
+    const [name, words5] = [nameOf(stem2(file)), stem2(file).normalize("NFKC")];
+    const same = clips.find((clip3) => nameOf(stem2(clip3)) === name);
+    const [, last] = /[\s._(-]([^\s._()-]+(?:-[A-Za-z]{2,4})?)\)?$/u.exec(words5) ?? [];
     const tag = same ? own3 : last && tongueOf2(last);
-    const clip2 = same ?? (tag && clips.find((one) => nameOf(stem(one)) === nameOf(words4.slice(0, words4.lastIndexOf(last)).replace(/[\s._(-]+$/, ""))));
+    const clip2 = same ?? (tag && clips.find((one) => nameOf(stem2(one)) === nameOf(words5.slice(0, words5.lastIndexOf(last)).replace(/[\s._(-]+$/, ""))));
     if (clip2) found.set(clip2, { ...found.get(clip2), [tag]: file });
     else alone.push(basename2(file));
   }
@@ -3181,8 +3253,8 @@ async function looked(folder, files, table) {
   const wrong2 = [...above, ...inTable];
   if (!scenes.length) return { wrong: [...wrong2, { key: "no_rows" }] };
   const { start, nodes, rowOf } = nodesOf(scenes);
-  const words4 = [facts.title, ...scenes.flatMap(({ ask, options, ending: ending2 }) => [ask, ending2?.title, ...options.map(({ label }) => label)])];
-  const language2 = facts.language ?? languageOf(words4.join(" "));
+  const words5 = [facts.title, ...scenes.flatMap(({ ask, options, ending: ending2 }) => [ask, ending2?.title, ...options.map(({ label }) => label)])];
+  const language2 = facts.language ?? languageOf(words5.join(" "));
   const story = {
     format: "interactive-story",
     formatVersion: 1,
@@ -3223,14 +3295,14 @@ async function looked(folder, files, table) {
   const said_ = /* @__PURE__ */ new Map();
   for (const [clip2, tongues] of captions.found)
     for (const [tag, file] of Object.entries(seen.has(clip2) ? tongues : {})) {
-      const cues = linesOfCaptions(wordsOf(await readFile8(file)));
+      const cues = linesOfCaptions(wordsOf(await readFile9(file)));
       const { seconds } = seen.get(clip2);
       if (!cues.length) wrong2.push({ key: "caption_empty", file: basename2(file) });
       else if (cues[0].start >= seconds)
         wrong2.push({ key: "caption_late", file: basename2(file), at: Math.round(cues[0].start), seconds: Math.round(seconds) });
       else said_.set(clip2, { ...said_.get(clip2), [tag]: cues });
     }
-  const covers = files.filter((one) => COVER.test(basename2(one))).sort((a, b) => stem(a).length - stem(b).length);
+  const covers = files.filter((one) => COVER.test(basename2(one))).sort((a, b) => stem2(a).length - stem2(b).length);
   if (covers.length > 1) wrong2.push({ key: "cover_many", file: basename2(covers[0]) });
   if (!covers.length) wrong2.push({ key: "cover_none" });
   else if (!(await probe(covers[0]).catch(() => null))?.video?.width) wrong2.push({ key: "cover_unreadable", file: basename2(covers[0]) });
@@ -3241,8 +3313,8 @@ async function looked(folder, files, table) {
   return { wrong: wrong2, story, rowOf, seen, captions: said_, cover: covers[0] };
 }
 async function made(out2, { story, rowOf, seen, captions, cover }, tell) {
-  const before = await readFile8(join11(out2, "manifest.json"), "utf8").then(JSON.parse, () => null);
-  for (const name of ["clips", "images", ...captions.size ? ["subs"] : []]) await mkdir7(join11(out2, name), { recursive: true });
+  const before = await readFile9(join12(out2, "manifest.json"), "utf8").then(JSON.parse, () => null);
+  for (const name of ["clips", "images", ...captions.size ? ["subs"] : []]) await mkdir7(join12(out2, name), { recursive: true });
   const shown = Object.keys(story.nodes).filter((id) => story.nodes[id].kind === "scene");
   const wanted = [...new Set(shown.map((id) => rowOf[id].file))];
   const sound2 = gainOf(wanted.map((file) => seen.get(file)));
@@ -3251,8 +3323,8 @@ async function made(out2, { story, rowOf, seen, captions, cover }, tell) {
   await each2(wanted, async (file, n) => {
     const { sha256 } = await hashOf(file);
     const asIs = seen.get(file).ready && !gain;
-    const name = `clips/${plainName(stem(file)) || `clip${n + 1}`}-${sha256.slice(0, 12)}-${asIs ? 0 : `${RECIPE2}${gain ? `.${Math.round(gain * 10)}` : ""}`}.mp4`;
-    const to2 = join11(out2, name);
+    const name = `clips/${plainName(stem2(file)) || `clip${n + 1}`}-${sha256.slice(0, 12)}-${asIs ? 0 : `${RECIPE2}${gain ? `.${Math.round(gain * 10)}` : ""}`}.mp4`;
+    const to2 = join12(out2, name);
     if (!(await stat7(to2).catch(() => null))?.size) {
       tell(basename2(file), n + 1, wanted.length);
       const part2 = `${to2}.part`;
@@ -3263,17 +3335,17 @@ async function made(out2, { story, rowOf, seen, captions, cover }, tell) {
     const subs = {};
     for (const [tag, cues] of Object.entries(captions.get(file) ?? {})) {
       subs[tag] = name.replace(/^clips\/(.*)\.mp4$/, `subs/$1.${tag}.vtt`);
-      await writeFile6(join11(out2, subs[tag]), vtt(cues));
+      await writeFile6(join12(out2, subs[tag]), vtt(cues));
     }
     clips.set(file, { file: name, seconds, ...Object.keys(subs).length ? { captions: subs } : {} });
   });
   const front = "images/cover.jpg";
-  if (cover) await picture(cover, join11(out2, front));
-  else await frameAt(rowOf[story.start].file, join11(out2, front), seen.get(rowOf[story.start].file).seconds / 3);
+  if (cover) await picture(cover, join12(out2, front));
+  else await frameAt(rowOf[story.start].file, join12(out2, front), seen.get(rowOf[story.start].file).seconds / 3);
   const whole = { ...story, cover: front, clips: Object.fromEntries(shown.map((id) => [id, clips.get(rowOf[id].file)])) };
   const names = [front, ...[...clips.values()].flatMap(({ file, captions: subs = {} }) => [file, ...Object.values(subs)])];
   const files = await Promise.all(
-    [...new Set(names)].sort().map(async (name) => withLength({ name, file: join11(out2, name), ...await hashOf(join11(out2, name)) }))
+    [...new Set(names)].sort().map(async (name) => withLength({ name, file: join12(out2, name), ...await hashOf(join12(out2, name)) }))
   );
   const { format, formatVersion, ...rest2 } = whole;
   const manifest = {
@@ -3285,10 +3357,10 @@ async function made(out2, { story, rowOf, seen, captions, cover }, tell) {
     ...lengthOf(whole, whole.clips, {}),
     files: files.map(listed)
   };
-  await writeFile6(join11(out2, "manifest.json"), `${JSON.stringify(manifest, null, 1)}
+  await writeFile6(join12(out2, "manifest.json"), `${JSON.stringify(manifest, null, 1)}
 `);
   for (const { path: path3 } of before?.files ?? [])
-    if (isPackagePath3(path3) && !files.some(({ name }) => name === path3)) await rm3(join11(out2, path3), { force: true });
+    if (isPackagePath3(path3) && !files.some(({ name }) => name === path3)) await rm3(join12(out2, path3), { force: true });
   return { manifest, sound: sound2 };
 }
 async function importFilm(path3, given, tell = () => {
@@ -3300,8 +3372,8 @@ async function importFilm(path3, given, tell = () => {
   const { table, wrong: none } = await tableIn(files, folder);
   if (none) return both(none);
   const { language: language2 } = table;
-  const out2 = resolve4(given ?? join11(dirname6(folder), `${basename2(folder)}-story`));
-  const there3 = (await readdir4(out2, { recursive: true, withFileTypes: true }).catch(() => [])).filter((one) => !one.isDirectory()).map((one) => relative2(out2, join11(one.parentPath, one.name)).split(sep3).join("/"));
+  const out2 = resolve4(given ?? join12(dirname6(folder), `${basename2(folder)}-story`));
+  const there3 = (await readdir4(out2, { recursive: true, withFileTypes: true }).catch(() => [])).filter((one) => !one.isDirectory()).map((one) => relative2(out2, join12(one.parentPath, one.name)).split(sep3).join("/"));
   const found = await looked(folder, files, table);
   if (out2 === folder || there3.some((name) => !OURS2.test(name))) found.wrong.push({ key: "out_taken", path: typed(out2) });
   if (found.wrong.some(isError)) return { lines: listed2(found.wrong, language2), wrong: true };
@@ -3468,7 +3540,7 @@ function onlySome(story, { id, ways, then }) {
   const out2 = [];
   const all = Object.keys(story.nodes).filter((one) => ["scene", "choice", "ending"].includes(story.nodes[one].kind)).map((one) => wordsAt(story, one).join("\n"));
   const places = all.map((text3) => new Set(runs(text3).flat()));
-  const telling = (words4) => HAN3.test(words4) ? all.filter((text3) => text3.includes(words4)).length <= 3 : words4.split(" ").some((word) => /\d|.{4}/u.test(word) && places.filter((one) => one.has(word)).length <= 3);
+  const telling = (words5) => HAN3.test(words5) ? all.filter((text3) => text3.includes(words5)).length <= 3 : words5.split(" ").some((word) => /\d|.{4}/u.test(word) && places.filter((one) => one.has(word)).length <= 3);
   const names = [...(core3.namesIn && namesIn4(story)) ?? []].flatMap(
     (name) => runs(name).map((run2) => run2.join(HAN3.test(name) ? "" : " "))
   );
@@ -3477,13 +3549,13 @@ function onlySome(story, { id, ways, then }) {
   );
   for (const line of new Set(here))
     for (const [, text3] of everywhere)
-      for (const words4 of [...shared(line, text3), ...named(line)]) {
-        const has = (text_) => runs(text_).some((run2) => ` ${run2.join(HAN3.test(words4) ? "" : " ")} `.includes(HAN3.test(words4) ? words4 : ` ${words4} `));
+      for (const words5 of [...shared(line, text3), ...named(line)]) {
+        const has = (text_) => runs(text_).some((run2) => ` ${run2.join(HAN3.test(words5) ? "" : " ")} `.includes(HAN3.test(words5) ? words5 : ` ${words5} `));
         const not = before.flatMap((way, n) => way.some(([, one]) => has(one)) ? [] : [n + 1]);
-        if (!not.length || not.length === ways.length || !(telling(words4) || names.includes(words4)) || out2.some((one) => one.words.includes(words4)))
+        if (!not.length || not.length === ways.length || !(telling(words5) || names.includes(words5)) || out2.some((one) => one.words.includes(words5)))
           continue;
-        for (let n = out2.length - 1; n >= 0; n -= 1) if (words4.includes(out2[n].words)) out2.splice(n, 1);
-        out2.push({ words: words4, from: [...everywhere].filter(([, one]) => has(one)).map(([one]) => one), not });
+        for (let n = out2.length - 1; n >= 0; n -= 1) if (words5.includes(out2[n].words)) out2.splice(n, 1);
+        out2.push({ words: words5, from: [...everywhere].filter(([, one]) => has(one)).map(([one]) => one), not });
       }
   return out2;
 }
@@ -3606,7 +3678,7 @@ import { pickText as pickText8 } from "./core.mjs";
 
 // story-kit/src/new.mjs
 import { mkdir as mkdir8, readdir as readdir5, writeFile as writeFile7 } from "node:fs/promises";
-import { join as join12, resolve as resolve5 } from "node:path";
+import { join as join13, resolve as resolve5 } from "node:path";
 
 // story-kit/src/starter.mjs
 var SCHEMA = "https://raw.githubusercontent.com/Pominis/pominis/main/story-kit/story.schema.json";
@@ -3672,7 +3744,7 @@ async function begin(path3, language2) {
   if ((await readdir5(folder).catch((error) => error.code === "ENOTDIR" ? ["a file"] : [])).length)
     throw new KitError(`${typed(folder)} is not empty: name a new folder.`);
   await mkdir8(folder, { recursive: true });
-  const file = join12(folder, "story.json");
+  const file = join13(folder, "story.json");
   await writeFile7(file, `${JSON.stringify(starter(language2), null, 2)}
 `, { flag: "wx" });
   const t = WORDS[language2];
@@ -3680,18 +3752,18 @@ async function begin(path3, language2) {
 }
 
 // story-kit/src/pack.mjs
-import { mkdir as mkdir9, readFile as readFile11, writeFile as writeFile8, copyFile as copyFile4, readdir as readdir7 } from "node:fs/promises";
-import { dirname as dirname8, join as join14 } from "node:path";
+import { mkdir as mkdir9, readFile as readFile12, writeFile as writeFile8, copyFile as copyFile4, readdir as readdir7 } from "node:fs/promises";
+import { dirname as dirname8, join as join15 } from "node:path";
 import { checkShape as checkShape5, openStory as openStory2, pickText as pickText7, voicesIn } from "./core.mjs";
 
 // plugins/story/pack/offline.mjs
 import { existsSync as existsSync6 } from "node:fs";
-import { open as open7, readFile as readFile10, readdir as readdir6, rename as rename4, rm as rm4 } from "node:fs/promises";
-import { basename as basename3, dirname as dirname7, join as join13 } from "node:path";
+import { open as open7, readFile as readFile11, readdir as readdir6, rename as rename4, rm as rm4 } from "node:fs/promises";
+import { basename as basename3, dirname as dirname7, join as join14 } from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 
 // story-kit/src/zip.mjs
-import { open as open6, readFile as readFile9 } from "node:fs/promises";
+import { open as open6, readFile as readFile10 } from "node:fs/promises";
 import { crc32, deflateRawSync } from "node:zlib";
 var WORDS2 = /\.(html|js|json|txt|md|vtt)$/;
 var MOST4 = 4294967295;
@@ -3712,13 +3784,13 @@ async function zipFiles(path3, entries, signal) {
   try {
     for (const one of entries) {
       signal?.throwIfAborted();
-      const plain4 = one.data ?? await readFile9(one.file);
-      const packed = WORDS2.test(one.name) ? deflateRawSync(plain4) : plain4;
-      const data = packed.length < plain4.length ? packed : plain4;
+      const plain5 = one.data ?? await readFile10(one.file);
+      const packed = WORDS2.test(one.name) ? deflateRawSync(plain5) : plain5;
+      const data = packed.length < plain5.length ? packed : plain5;
       const name = Buffer.from(one.name);
       const facts = Buffer.alloc(26);
-      [20, 2048, data === plain4 ? 0 : 8, time, day].forEach((value, n) => facts.writeUInt16LE(value, n * 2));
-      [crc32(plain4), data.length, plain4.length].forEach((value, n) => facts.writeUInt32LE(value, 10 + n * 4));
+      [20, 2048, data === plain5 ? 0 : 8, time, day].forEach((value, n) => facts.writeUInt16LE(value, n * 2));
+      [crc32(plain5), data.length, plain5.length].forEach((value, n) => facts.writeUInt32LE(value, 10 + n * 4));
       facts.writeUInt16LE(name.length, 22);
       const where = Buffer.alloc(14);
       where.writeUInt32LE(at, 10);
@@ -3871,8 +3943,8 @@ Las fuentes son las de tu ordenador; no se incluye ninguna.
 };
 
 // plugins/story/pack/offline.mjs
-var PLAYER = join13(dirname7(fileURLToPath2(import.meta.url)), "../player/dist");
-var WORDS3 = join13(PLAYER, "../words");
+var PLAYER = join14(dirname7(fileURLToPath2(import.meta.url)), "../player/dist");
+var WORDS3 = join14(PLAYER, "../words");
 var TEXTS = {
   zh: {
     episode: "\u7B2C{number}\u96C6",
@@ -3965,13 +4037,13 @@ async function translated(folder, { default: own3, text: text3 = [] }) {
   for (const tag of tags.sort())
     if (tag !== "en" && tag !== "zh" && told3.has(first(tag)))
       try {
-        found[tag] = JSON.parse(await readFile10(join13(folder, `${tag}.json`), "utf8"));
+        found[tag] = JSON.parse(await readFile11(join14(folder, `${tag}.json`), "utf8"));
       } catch (error) {
         throw new PackError("words_wrong", `words/${tag}.json: ${error.message}`);
       }
   return found;
 }
-var words2 = (language2) => by(language2, { ...TEXTS, ...MORE });
+var words3 = (language2) => by(language2, { ...TEXTS, ...MORE });
 var html = (text3) => text3.replace(/[&<>"']/g, (sign) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" })[sign]);
 var script = (name, value) => Buffer.from(
   `window.${name}=${JSON.stringify(value).replace(
@@ -3986,10 +4058,10 @@ function titles(manifest) {
   const title = pickText6(manifest.episode.title, own3).trim();
   const series = pickText6(manifest.series?.title, own3).trim() || title;
   const { number: number2 } = manifest.episode;
-  return [series, number2 === void 0 ? "" : words2(own3).episode.replace("{number}", number2), title === series ? "" : title];
+  return [series, number2 === void 0 ? "" : words3(own3).episode.replace("{number}", number2), title === series ? "" : title];
 }
 function whose({ credits = {}, parents: [first] = [], url, languages: { default: own3 } }) {
-  const t = words2(own3);
+  const t = words3(own3);
   const say4 = (text3) => text3 === void 0 ? "" : pickText6(text3, own3).trim();
   const put2 = (text3, value) => value.name || value.title || value.url ? text3.replace(/\{\w+\}/, () => Object.values(value)[0]) : "";
   const rows = [
@@ -4014,7 +4086,7 @@ function page2(built, title, language2) {
     ['<script defer src="./assets/', '<script defer src="./player/episode.js"></script>\n    <script defer src="./player/assets/'],
     ["<!-- data-packages: where episode packages live, relative to this page or absolute (another origin needs CORS). -->\n    ", ""],
     // gone as soon as the player runs; what is left of this page when somebody opens it inside the ZIP
-    ['<div id="root" data-packages="../p/"></div>', `<div id="root" data-offline><p id="unpack">${html(words2(language2).unpack)}</p></div>`]
+    ['<div id="root" data-packages="../p/"></div>', `<div id="root" data-offline><p id="unpack">${html(words3(language2).unpack)}</p></div>`]
   ];
   for (const [from, to2] of changes) {
     if (built.split(from).length !== 2) throw new PackError("player_missing", `the player's page has changed: ${from.trim()}`);
@@ -4023,9 +4095,9 @@ function page2(built, title, language2) {
   return built;
 }
 async function player(folder) {
-  if (!existsSync6(join13(folder, "index.html"))) throw new PackError("player_missing", "the player is not built (pominis/build.sh story)");
+  if (!existsSync6(join14(folder, "index.html"))) throw new PackError("player_missing", "the player is not built (pominis/build.sh story)");
   return (await readdir6(folder, { recursive: true, withFileTypes: true })).filter((one) => one.isFile()).map(
-    (one) => join13(one.parentPath, one.name).slice(folder.length + 1).split("\\").join("/")
+    (one) => join14(one.parentPath, one.name).slice(folder.length + 1).split("\\").join("/")
   ).sort();
 }
 function called2(manifest) {
@@ -4045,7 +4117,7 @@ async function offline({ manifest, text: text3, files, credits = null, beside = 
   const says = await translated(spoken, manifest.languages);
   const read3 = async (name) => {
     const one = files.find((file) => file.name === name);
-    return one.data ?? readFile10(one.file);
+    return one.data ?? readFile11(one.file);
   };
   const ahead = [
     ...new Set([...Object.values(manifest.music ?? {}), ...Object.values(manifest.sounds ?? {}).flat()].map((one) => one.file))
@@ -4059,12 +4131,12 @@ async function offline({ manifest, text: text3, files, credits = null, beside = 
     entries: [
       {
         name: "index.html",
-        data: Buffer.from(page2(await readFile10(join13(from, "index.html"), "utf8"), [title || part2, series].filter(Boolean).join(" \xB7 "), own3))
+        data: Buffer.from(page2(await readFile11(join14(from, "index.html"), "utf8"), [title || part2, series].filter(Boolean).join(" \xB7 "), own3))
       },
       {
         name: "README.txt",
         data: Buffer.from(
-          `\uFEFF${words2(own3).readme.replace("{series}", () => series).replace("{rest}", () => [part2, title].filter(Boolean).join(" ")).replace("{by}", () => by2).replace("{change}", () => change)}`.replace(/\n/g, "\r\n")
+          `\uFEFF${words3(own3).readme.replace("{series}", () => series).replace("{rest}", () => [part2, title].filter(Boolean).join(" ")).replace("{by}", () => by2).replace("{change}", () => change)}`.replace(/\n/g, "\r\n")
         )
       },
       // so that the oldest editors show it right
@@ -4081,7 +4153,7 @@ async function offline({ manifest, text: text3, files, credits = null, beside = 
         })
       },
       ...ahead.length ? [{ name: "player/sounds.js", data: script("pominisSounds", sounds) }] : [],
-      ...built.filter((name) => name !== "index.html").map((name) => ({ name: `player/${name}`, file: join13(from, name) })),
+      ...built.filter((name) => name !== "index.html").map((name) => ({ name: `player/${name}`, file: join14(from, name) })),
       ...files.map(({ name, file, data }) => ({ name: `episode/${name}`, ...data ? { data } : { file } })),
       { name: `episode/${MANIFEST}`, data: Buffer.from(text3) }
     ]
@@ -4104,7 +4176,7 @@ async function together(list2, from = PLAYER, spoken = WORDS3) {
   };
 }
 async function writeZip(path3, { folder, entries }, signal) {
-  const part2 = join13(dirname7(path3), `.${basename3(path3)}.${process.pid}.part`);
+  const part2 = join14(dirname7(path3), `.${basename3(path3)}.${process.pid}.part`);
   try {
     await zipFiles(
       part2,
@@ -4151,27 +4223,27 @@ async function withId({ story, text: text3, file, path: path3 }) {
 async function ready({ story: given, folder }) {
   const story = leaving2(given);
   const files = await Promise.all(
-    usedFiles(story).sort().map(async (name) => withLength({ name, file: join14(folder, name), ...await hashOf(join14(folder, name)) }))
+    usedFiles(story).sort().map(async (name) => withLength({ name, file: join15(folder, name), ...await hashOf(join15(folder, name)) }))
   );
-  const { seconds: _before, ...plain4 } = { ...completed(story), files: files.map(listed) };
-  const manifest = { ...plain4, ...lengthOf(plain4, plain4.clips, voicesIn(plain4)) };
+  const { seconds: _before, ...plain5 } = { ...completed(story), files: files.map(listed) };
+  const manifest = { ...plain5, ...lengthOf(plain5, plain5.clips, voicesIn(plain5)) };
   return { manifest, text: `${JSON.stringify(manifest, null, 1)}
 `, files };
 }
 async function fromProject(root) {
-  const opened = openStory2(JSON.parse(await readFile11(join14(root, "story/story.json"), "utf8")));
+  const opened = openStory2(JSON.parse(await readFile12(join15(root, "story/story.json"), "utf8")));
   if (!opened.ok) throw new KitError(`story/story.json: ${opened.findings[0].code}`);
   return pack({
     root,
     story: opened.story,
     me: await maker2(),
-    keep: join14(root, ".openfilm/cache/pominis-share")
+    keep: join15(root, ".openfilm/cache/pominis-share")
   });
 }
 async function onePage(entries) {
   const read3 = async (name) => {
     const { data, file } = entries.find((one) => typeof name === "string" ? one.name === name : name.test(one.name));
-    return (data ?? await readFile11(file)).toString("utf8");
+    return (data ?? await readFile12(file)).toString("utf8");
   };
   const [page3, story, player3, licences] = await Promise.all(
     ["index.html", "player/episode.js", /^player\/assets\/.*\.js$/, "player/LICENSES.txt"].map(read3)
@@ -4186,16 +4258,16 @@ ${inPage(licences)}</script>
   return all;
 }
 var playerIn = async (folder, player3) => [
-  ...(await readdir7(join14(player3, "assets"))).map((name) => ({
+  ...(await readdir7(join15(player3, "assets"))).map((name) => ({
     name: `${folder}player/assets/${name}`,
-    file: join14(player3, "assets", name)
+    file: join15(player3, "assets", name)
   })),
-  { name: `${folder}player/LICENSES.txt`, file: join14(player3, "LICENSES.txt") }
+  { name: `${folder}player/LICENSES.txt`, file: join15(player3, "LICENSES.txt") }
 ];
 async function lay(out2, whole, entries) {
   if (/\.zip$/i.test(out2)) return writeZip(out2, { ...whole, entries });
   for (const { name, data, file } of entries) {
-    const to2 = join14(out2, name);
+    const to2 = join15(out2, name);
     await mkdir9(dirname8(to2), { recursive: true });
     await (data ? writeFile8(to2, data) : copyFile4(file, to2));
   }
@@ -4249,7 +4321,7 @@ async function packSeries(sources, given, player3) {
     const [bad] = checkShape5(one.manifest, { published: true }).filter((found) => found.level === "error");
     if (bad) throw new KitError(`${name(one)}: ${bad.code} ${bad.place}`);
   }
-  const whole = await together(made2, join14(player3, "offline"), join14(player3, "words"));
+  const whole = await together(made2, join15(player3, "offline"), join15(player3, "words"));
   const entries = [...whole.entries, ...(await Promise.all(whole.folders.map((folder) => playerIn(folder, player3)))).flat()];
   const out2 = given ?? `${whole.folder}.zip`;
   if (/\.html?$/i.test(out2)) throw new KitError("Several episodes are a folder or a .zip, no single page.");
@@ -4259,7 +4331,7 @@ async function packSeries(sources, given, player3) {
 }
 async function packStory(source, given, player3) {
   const made2 = source.project ? await fromProject(source.project) : await ready({ ...source, story: await withId(source) });
-  const whole = await offline({ ...made2, credits: source.credits }, join14(player3, "offline"), join14(player3, "words"));
+  const whole = await offline({ ...made2, credits: source.credits }, join15(player3, "offline"), join15(player3, "words"));
   const entries = [...whole.entries, ...await playerIn("", player3)];
   const alone = !made2.manifest.files.length;
   const out2 = given ?? `${whole.folder}.${alone && !made2.manifest.parents?.length ? "html" : "zip"}`;
@@ -4274,9 +4346,9 @@ async function packStory(source, given, player3) {
 // story-kit/src/play.mjs
 import { spawn as spawn2 } from "node:child_process";
 import { createReadStream as createReadStream3, watch } from "node:fs";
-import { readFile as readFile12, stat as stat8 } from "node:fs/promises";
+import { readFile as readFile13, stat as stat8 } from "node:fs/promises";
 import { createServer } from "node:http";
-import { extname as extname2, join as join15, sep as sep4 } from "node:path";
+import { extname as extname2, join as join16, sep as sep4 } from "node:path";
 var TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -4294,8 +4366,8 @@ var html2 = (text3) => text3.replace(/[&<>]/g, (sign) => ({ "&": "&amp;", "<": "
 function show(address) {
   const { platform, env } = process;
   if (env.CI || env.BROWSER === "none" || env.SSH_CONNECTION || platform === "linux" && !env.DISPLAY && !env.WAYLAND_DISPLAY) return;
-  const [program, ...words4] = platform === "darwin" ? ["open", address] : platform === "win32" ? ["cmd", "/c", "start", "", address] : ["xdg-open", address];
-  spawn2(program, words4, { stdio: "ignore", detached: true, windowsHide: true }).on("error", () => {
+  const [program, ...words5] = platform === "darwin" ? ["open", address] : platform === "win32" ? ["cmd", "/c", "start", "", address] : ["xdg-open", address];
+  spawn2(program, words5, { stdio: "ignore", detached: true, windowsHide: true }).on("error", () => {
   }).unref();
 }
 var LEFT = 60;
@@ -4358,9 +4430,9 @@ async function play(path3, { player: player3, port: port2 = 4321, language: lang
       res.writeHead(400);
       return res.end();
     }
-    const text3 = (type, words4) => {
+    const text3 = (type, words5) => {
       res.writeHead(200, { "content-type": TYPES[type], "cache-control": "no-store" });
-      res.end(words4);
+      res.end(words5);
     };
     if (at === "/follow.js") return text3(".js", "new EventSource('/changed').onmessage = () => location.reload();");
     if (at === "/changed") {
@@ -4383,11 +4455,11 @@ Save the story, and this page checks it again.${FOLLOW}`
         res.writeHead(302, { location: "/?story=/story/story.json" });
         return res.end();
       }
-      return text3(".html", (await readFile12(join15(player3, "index.html"), "utf8")).replace("</head>", `${FOLLOW}</head>`));
+      return text3(".html", (await readFile13(join16(player3, "index.html"), "utf8")).replace("</head>", `${FOLLOW}</head>`));
     }
     if (at === "/story/story.json") return text3(".json", JSON.stringify(now.story ? completed(now.story, now.file ?? now.path) : {}));
     const base = at.startsWith("/story/") ? now.folder : player3;
-    const file = join15(base, at.replace(/^\/story\//, "/"));
+    const file = join16(base, at.replace(/^\/story\//, "/"));
     if (!file.startsWith(base + sep4)) {
       res.writeHead(404);
       return res.end();
@@ -4431,8 +4503,8 @@ Save the story, and this page checks it again.${FOLLOW}`
 }
 
 // story-kit/src/write.mjs
-import { mkdir as mkdir10, readFile as readFile13, rename as rename5, stat as stat9, writeFile as writeFile9 } from "node:fs/promises";
-import { join as join16, resolve as resolve6 } from "node:path";
+import { mkdir as mkdir10, readFile as readFile14, rename as rename5, stat as stat9, writeFile as writeFile9 } from "node:fs/promises";
+import { join as join17, resolve as resolve6 } from "node:path";
 import { forFile as forFile3, openStory as openStory4, unquoted, withNames as withNames2 } from "./core.mjs";
 
 // plugins/story/outline.mjs
@@ -4442,7 +4514,7 @@ import * as core4 from "./core.mjs";
 import { readingSeconds as readingSeconds3 } from "./core.mjs";
 var MESSAGE = "std.message";
 var QUICK = 3;
-var plain3 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+var plain4 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 var say2 = (value, language2) => typeof value === "string" ? value : value?.[language2] ?? Object.values(value ?? {})[0] ?? "";
 function translated2(id, node2, open9) {
   const { what: what2, script: _script, ...rest2 } = node2;
@@ -4452,14 +4524,14 @@ function translated2(id, node2, open9) {
       const { then: _then, on, ...one } = option ?? {};
       return typeof on === "string" && on.trim() ? { ...one, x: { ...one.x, on: on.trim() } } : one;
     });
-    if (!plain3(node2.timeout)) return [[id, { ...rest2, options }]];
+    if (!plain4(node2.timeout)) return [[id, { ...rest2, options }]];
     const { then: _late, ...timeout } = node2.timeout;
     return [[id, { ...rest2, options, timeout }]];
   }
   if (node2.kind !== "ending") return [[id, rest2]];
   const { message, ...ending2 } = rest2;
   const card = { ...ending2, ...what2 ? { summary: what2 } : {} };
-  return plain3(message) && !node2.after ? [
+  return plain4(message) && !node2.after ? [
     [id, { ...card, after: `${id}_m` }],
     [`${id}_m`, writes(message)]
   ] : [[id, card]];
@@ -4483,7 +4555,7 @@ function malformed(outline) {
     if (node2?.kind !== "ending" || node2.message === void 0) continue;
     const { message } = node2;
     if (node2.setback) add(id, "A path that breaks off has no `message`: the viewer goes back to the choice.");
-    else if (!plain3(message) || !String(message.by ?? "").trim() || !String(message.text ?? "").trim() || !Array.isArray(message.replies) || !message.replies.length || message.replies.length > 3 || message.replies.some((one) => !String(one?.label ?? "").trim()))
+    else if (!plain4(message) || !String(message.by ?? "").trim() || !String(message.text ?? "").trim() || !Array.isArray(message.replies) || !message.replies.length || message.replies.length > 3 || message.replies.some((one) => !String(one?.label ?? "").trim()))
       add(
         id,
         '`message` is { "by": NAME, "text": what they write, "replies": one to three of { "label": what one can answer, "answer": what comes back } }.'
@@ -4505,8 +4577,8 @@ function kindFindings(story, { names = null } = {}) {
           "craft_late",
           `In ${node2.timer} seconds one acts or does not. Not to have acted is a path of its own: \`"timeout": { "to": \u2026 }\` in place of \`default\`.`
         );
-      const words4 = [say2(node2.prompt, own3), ...node2.options.map(label)].join("");
-      const reads = readingSeconds3(words4);
+      const words5 = [say2(node2.prompt, own3), ...node2.options.map(label)].join("");
+      const reads = readingSeconds3(words5);
       if (reads > node2.timer + 0.5)
         add(
           id,
@@ -4605,7 +4677,7 @@ var LENGTHS = {
 };
 var lengthOf2 = (outline) => Object.hasOwn(LENGTHS, outline?.length) ? outline.length : "normal";
 var ECHO = 10;
-var PICTURE = 6;
+var PICTURE2 = 6;
 var LINE = 4.2;
 var CHOOSING = 6;
 var FACES = 9;
@@ -4636,7 +4708,7 @@ function sizeOf(story, length = "normal", read3 = false) {
   const most = Math.max(1, ...routes.map((route) => whole(route.nodes).length));
   const full = Math.max(1, whole(Object.keys(story.nodes)).length);
   const plan = LENGTHS[length];
-  const each3 = Math.round(within(Math.min(plan.seconds / most, read3 ? 55 : plan.pictures * (plan.stands ?? PICTURE) / full), 20, 55));
+  const each3 = Math.round(within(Math.min(plan.seconds / most, read3 ? 55 : plan.pictures * (plan.stands ?? PICTURE2) / full), 20, 55));
   const planned2 = (id) => Object.hasOwn(small, id) ? ECHO : each3;
   const seconds = Object.fromEntries(kinds("scene").map((id) => [id, isOpen(story, id) ? planned2(id) : secondsOf2(story, id, read3)]));
   const all = Object.values(seconds).reduce((sum2, one) => sum2 + one, 0);
@@ -4655,7 +4727,7 @@ function sizeOf(story, length = "normal", read3 = false) {
   const sum = (of) => Math.round(kinds("scene").reduce((all2, id) => all2 + of(id), 0));
   const said2 = film ? sum(saidIn) : 0;
   const shots = film ? Math.max(full, sum(shotsIn)) : 0;
-  const pictures = film ? shots + FACES : Math.max(full, Math.round((all - Object.keys(small).reduce((sum2, id) => sum2 + Math.min(ECHO, seconds[id]), 0)) / PICTURE));
+  const pictures = film ? shots + FACES : Math.max(full, Math.round((all - Object.keys(small).reduce((sum2, id) => sum2 + Math.min(ECHO, seconds[id]), 0)) / PICTURE2));
   const voices = film ? said2 : Math.round(lines);
   const minutes = [0, 1].map((n) => Math.max(5, Math.round(Math.max(pictures * MAKING.picture[n], voices * MAKING.voice[n]) / 300) * 5));
   return {
@@ -4937,7 +5009,7 @@ var there2 = (path3) => stat9(path3).then(
   (one) => one.isFile(),
   () => false
 );
-var read2 = async (path3) => await there2(path3) ? (await readFile13(path3, "utf8")).replace(/^\ufeff/, "") : null;
+var read2 = async (path3) => await there2(path3) ? (await readFile14(path3, "utf8")).replace(/^\ufeff/, "") : null;
 var outlineIn = async (path3) => {
   try {
     return readJson(await read2(path3));
@@ -5001,7 +5073,7 @@ var faded = (story) => forgotten(story).map(
 );
 async function writing(path3) {
   const folder = resolve6(path3);
-  const [text3, scenes, story] = await Promise.all([OUTLINE2, SCENES, STORY].map((name) => read2(join16(folder, name))));
+  const [text3, scenes, story] = await Promise.all([OUTLINE2, SCENES, STORY].map((name) => read2(join17(folder, name))));
   if (text3 === null) return null;
   if (story !== null)
     throw new KitError(
@@ -5009,13 +5081,13 @@ async function writing(path3) {
         folder
       )} has a ${STORY} already, and ${OUTLINE2} is not read any more: change ${STORY}, or write another story in a folder of its own.`
     );
-  const outline = await outlineIn(join16(folder, OUTLINE2));
+  const outline = await outlineIn(join17(folder, OUTLINE2));
   const again = `Then: ${command("check", path3)}`;
   const draft = storyOf(outline);
   const length = lengthOf2(outline);
   const found = findings(draft, { outline, length, read: true });
   if (found.some((one) => one.level === "error"))
-    return { wrong: true, lines: [`Repair ${typed(join16(folder, OUTLINE2))}:`, ...listed3(found), again] };
+    return { wrong: true, lines: [`Repair ${typed(join17(folder, OUTLINE2))}:`, ...listed3(found), again] };
   const { story: whole } = openStory4(draft);
   const size2 = sizeOf(whole, length, true);
   const todo = Object.keys(whole.nodes).filter((id) => whole.nodes[id].kind === "scene");
@@ -5028,7 +5100,7 @@ async function writing(path3) {
         `The outline holds: ${count2(size2.full, "scene")}${size2.echoes.length ? ` and ${count2(size2.echoes.length, "short one")}` : ""}, ${size2.onOneWay} on the longest path, ${count2(size2.choices, "choice")}, ${count2(size2.endings, "ending")}, ${count2(size2.routes, "path")}.`,
         ...found.length ? ["Better changed, where you agree:", ...listed3(found)] : [],
         ...thoughts.length ? ["Worth a thought, no order:", ...thoughts] : [],
-        `NOW ${how ? `read ${how} and ` : ""}write ${typed(join16(folder, SCENES))} in one go: every scene in this order, about ${amount(
+        `NOW ${how ? `read ${how} and ` : ""}write ${typed(join17(folder, SCENES))} in one go: every scene in this order, about ${amount(
           size2.each,
           whole.languages.default,
           true
@@ -5050,24 +5122,24 @@ async function writing(path3) {
     return {
       wrong: true,
       lines: [
-        ...open9.length ? [`${typed(join16(folder, SCENES))} lacks ${open9.map((id) => `## ${id} ${nameOf2(whole, id)}`).join(", ")}.`] : [],
+        ...open9.length ? [`${typed(join17(folder, SCENES))} lacks ${open9.map((id) => `## ${id} ${nameOf2(whole, id)}`).join(", ")}.`] : [],
         ...written3.strange.map(
           (one) => `"${one}" is no scene or ending of the outline: a heading is ## and its id, such as ## ${todo[0]}.`
         ),
         again
       ]
     };
-  await mkdir10(join16(folder, DRAFT), { recursive: true });
-  await writeFile9(join16(folder, STORY), `${JSON.stringify(told2(outline, written3), null, 1)}
+  await mkdir10(join17(folder, DRAFT), { recursive: true });
+  await writeFile9(join17(folder, STORY), `${JSON.stringify(told2(outline, written3), null, 1)}
 `, { flag: "wx" });
-  for (const name of [OUTLINE2, SCENES]) await rename5(join16(folder, name), join16(folder, DRAFT, name));
+  for (const name of [OUTLINE2, SCENES]) await rename5(join17(folder, name), join17(folder, DRAFT, name));
   return {
     made: `${typed(
-      join16(folder, STORY)
+      join17(folder, STORY)
     )} is made of both, and the only one that counts now: what you change, you change there. The two lie in ${DRAFT}/.`
   };
 }
-var begunHere = async ({ file, folder }) => file && await there2(join16(folder, DRAFT, OUTLINE2)) ? outlineIn(join16(folder, DRAFT, OUTLINE2)) : null;
+var begunHere = async ({ file, folder }) => file && await there2(join17(folder, DRAFT, OUTLINE2)) ? outlineIn(join17(folder, DRAFT, OUTLINE2)) : null;
 function judged(path3, { story }, outline) {
   const better = findings(story, { length: lengthOf2(outline), people: peopleOf(outline), read: true }).filter(
     (one) => one.code.startsWith("craft_")
@@ -5102,21 +5174,21 @@ node kit.mjs import <folder> [--out <new folder>]   turn finished clips and a ta
 
 <story>: a story.json, a folder with a story.json or the outline.json of a new story, or a packed story (.html, .zip). ${page("format") ?? "FORMAT.md"} describes the format.
 Exit codes: 0 success, 1 a problem with the story, 2 wrong usage.`;
-var player2 = join17(dirname9(fileURLToPath3(import.meta.url)), "player");
-var words3 = process.argv.slice(2);
-var port = words3.includes("--port") ? Number(words3.splice(words3.indexOf("--port"), 2)[1]) : void 0;
-var to = words3.includes("--out") ? words3.splice(words3.indexOf("--out"), 2)[1] : void 0;
-var asked3 = words3.includes("--lang") ? words3.splice(words3.indexOf("--lang"), 2)[1] : void 0;
+var player2 = join18(dirname9(fileURLToPath3(import.meta.url)), "player");
+var words4 = process.argv.slice(2);
+var port = words4.includes("--port") ? Number(words4.splice(words4.indexOf("--port"), 2)[1]) : void 0;
+var to = words4.includes("--out") ? words4.splice(words4.indexOf("--out"), 2)[1] : void 0;
+var asked3 = words4.includes("--lang") ? words4.splice(words4.indexOf("--lang"), 2)[1] : void 0;
 var language = tongue(asked3 || process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG);
-var [json, quiet, strict] = ["--json", "--quiet", "--strict"].map((one) => words3.includes(one));
-var strange = words3.filter((one) => one.startsWith("-") && !/^(--(json|quiet|strict|help|version)|-h|-v)$/.test(one));
-var [what, path2, ...rest] = words3.filter((one) => !one.startsWith("-") || one === "-");
+var [json, quiet, strict] = ["--json", "--quiet", "--strict"].map((one) => words4.includes(one));
+var strange = words4.filter((one) => one.startsWith("-") && !/^(--(json|quiet|strict|help|version)|-h|-v)$/.test(one));
+var [what, path2, ...rest] = words4.filter((one) => !one.startsWith("-") || one === "-");
 var [out] = rest;
 var print = (lines) => console.log(lines.join("\n"));
 async function open8() {
   const source = await readStory(path2);
   if (!source.project) return source;
-  const folder = await mkdtemp2(join17(tmpdir2(), "story-"));
+  const folder = await mkdtemp2(join18(tmpdir2(), "story-"));
   console.error("A project of the Studio: preparing its pictures and voices (ffmpeg).");
   await packStory(source, folder, player2);
   return { ...await readStory(folder), path: folder, close: () => rm5(folder, { recursive: true, force: true }) };
@@ -5248,14 +5320,14 @@ It follows the file: what is saved in the story is there at once. A file to send
 var needs = { ending: 2 };
 var VERSION = "pominis-story 0.3.1, format version 1";
 try {
-  if (words3.some((one) => one === "--version" || one === "-v")) console.log(VERSION);
+  if (words4.some((one) => one === "--version" || one === "-v")) console.log(VERSION);
   else if (strange.length) {
     console.error(asCalled(`There is no ${strange.join(", ")}. \`node kit.mjs --help\` says what there is.`));
     process.exitCode = 2;
   } else if (Object.hasOwn(COMMANDS, what ?? "") && [path2, ...rest].filter(Boolean).length >= (needs[what] ?? 1)) await COMMANDS[what]();
   else {
     console.log(asCalled(HELP));
-    process.exitCode = what && what !== "help" || !what && !words3.length ? 2 : 0;
+    process.exitCode = what && what !== "help" || !what && !words4.length ? 2 : 0;
   }
 } catch (error) {
   if (error instanceof KitError) console.error(error.message);

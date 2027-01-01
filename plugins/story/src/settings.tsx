@@ -110,7 +110,7 @@ function countsOf(story: Story): Count {
     once: oddsOf(story, all)?.shown.map(hundredth) as [number, number] | undefined,
   };
 }
-const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, "0")}`;
+const clock = (seconds: number) => `${Math.floor(Math.round(seconds) / 60)}:${String(Math.round(seconds) % 60).padStart(2, "0")}`;
 /** The board's own way of changing the story (StoryPage.tsx): ⌘Z takes it back like everything else. */
 const change = (ops: Op[], options?: { merge?: string }): boolean =>
   (window as { pominisBoard?: { edit?: ((ops: Op[], options?: { merge?: string }) => boolean) | null } }).pominisBoard?.edit?.(

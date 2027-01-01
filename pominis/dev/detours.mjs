@@ -152,7 +152,7 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
       if (!say(await seen(start, 20000), 'first: one press and it opens to be played', page.url().replace(origin, ''))) return;
       await until(() => start.isEnabled());
       await start.click();
-      say(await until(() => page.locator('.psp-stage .psp-picture').count(), 12000), 'first: and plays with its pictures');
+      say(await until(() => page.locator('.psp-stage :is(.psp-picture, video)').count(), 12000), 'first: and plays');
       await shot('example-plays');
       await tab('story');
       say(await seen(page.locator('.react-flow__node'), 20000), 'first: its board is the tab beside it');
@@ -403,7 +403,10 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
       const lines = JSON.stringify((await story()).nodes[second]);
       await card(second).click();
       await pause(700);
-      say(/S\d/.test(await words(id('chosen'))), 'speak: the scene one has pressed is named in the message box', await words(id('chosen')));
+      const now_ = await story();
+      const title = now_.nodes[second].title;
+      const called = typeof title === 'string' ? title : title[now_.languages.default];
+      say((await words(id('chosen'))).includes(called), 'speak: the scene one has pressed is named in the message box', called);
       await speak(zh ? '再紧张一点，她没有时间了。' : 'Make it more nervous. She has no time.');
       await until(async () => !(await quiet()), 8000);
       await until(quiet, 40000);
@@ -421,13 +424,12 @@ export function detours({ page, context, id, words, say, shot, pause, until, get
       // what was changed stands in one place, under the answer: a press leads there from every tab, Undo takes back that and nothing else
       const [first] = await scenes();
       const changed = id('changed-show').last();
-      const named = async () => (await words(id('chosen'))).split(' ')[0].toLowerCase();
       const led = [];
       for (const from of [() => card(first).click({ position: { x: 6, y: 6 } }), () => tab('play')]) {
         await from();
         await pause(700);
         await changed.click();
-        led.push(await until(async () => (await named()) === second && second, 8000));
+        led.push(await until(async () => (await words(id('chosen'))).includes(called) && second, 8000));
       }
       say(
         led.every((one) => one === second),

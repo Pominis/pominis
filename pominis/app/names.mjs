@@ -116,6 +116,8 @@ const LIB = 'packages/openfilm/';
 const js = JSON.stringify;
 const KEEPERS = "['openfilm', 'riverisbuilding']";
 export const RULES = [
+  /* Assets shows the words a picture was made with, to be read and copied: whole, and not their first 400 letters */
+  { file: 'plugins/canvas/made.mjs', from: 'const PROMPT_MAX = 400;', to: 'const PROMPT_MAX = 8000;' },
   { file: `${SRC}openfilm-command.mjs`, from: 'sq(`${bin}/openfilm`)', to: `sq(\`\${bin}/${COMMAND}\`)` },
   {
     file: `${SRC}openfilm-command.mjs`,

@@ -204,7 +204,7 @@ if (story) {
 }
 {
   await page
-    .getByText(/^(One Light Goes Off|关一盏灯|CHARGE: Your Move|CHARGE · 你来选)$/)
+    .getByText(/^(CHARGE: Your Move|CHARGE · 你来选)$/)
     .first()
     .click();
   const sample = await until(async () => pages().find((one) => /\/projects\//.test(one.url()) && one.url() !== story?.url()), 40000);

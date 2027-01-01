@@ -335,7 +335,7 @@ export const ko: Words = {
     alone: "그대로 두기",
     project: "프로젝트",
     only: "보기만",
-    give: "제작 과정 공개, 변경 허용",
+    give: "제작 과정과 프롬프트 공개, 변경 허용",
     renew: "새 버전 공개",
     save: "저장",
     steps: {

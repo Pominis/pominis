@@ -71,6 +71,8 @@ import {
   viewsOf,
   wordsOf,
 } from '../../plugins/story/pictures.mjs';
+import { madeWith, recordOf } from '../../plugins/story/made.mjs';
+import { stillKnown } from '../../plugins/story/remade.mjs';
 import { faceOps, scenesAfter, tapOps } from '../../plugins/story/kinds.mjs';
 import { see } from '../../plugins/story/eyes/known.mjs';
 import { faceIn } from '../../plugins/story/subjects.mjs';
@@ -546,14 +548,23 @@ function told(story, about, one, most, ahead) {
     ],
   };
 }
+/** A picture that came with somebody's story, asked for once more as they have asked for it (plugins/story/made.mjs), by what of theirs is there. */
+async function asTheyDid(root, item, wish, most) {
+  const made = item && recordOf((await madeWith(root))[item], (path) => (existsSync(join(root, path)) ? path : null));
+  if (made?.kind !== 'image') return null;
+  const ratio = /^\d{1,2}:\d{1,2}$/.test(made.settings?.ratio ?? '') ? made.settings.ratio : undefined;
+  return { prompt: wish ? `${made.prompt}\n${wish}` : made.prompt, refs: (made.from ?? []).slice(0, most), ...(ratio ? { ratio } : {}) };
+}
 /** A picture of a scene (from 1) as its plan has it, for whoever wants another one and not this one changed. Null: nobody has planned it here, or what it goes by is not there. */
 export async function anewFrom(at, { scene, picture: number, how = '', pick = null }) {
   const { about, held } = await progress(at.root);
   const item = held?.studio?.clips?.[scene]?.pictures?.[number - 1]?.item;
   const one = item && [...(about?.pictures.values() ?? [])].find((one) => one.now === item && !one.came);
-  if (!one?.prompt || one.open?.length) return null;
-  const { prompt, refs, ratio } = told(held, about, one, forScenes(await serviceFor('image', pick))?.model.spec?.refs ?? 1, new Map());
+  const most = forScenes(await serviceFor('image', pick))?.model.spec?.refs ?? 1;
   const wish = String(how).trim().slice(0, 600);
+  if (!one) return asTheyDid(at.root, item, wish, most);
+  if (!one.prompt || one.open?.length) return null;
+  const { prompt, refs, ratio } = told(held, about, one, most, new Map());
   return refs.every((path) => path && existsSync(join(at.root, path)))
     ? { prompt: wish ? `${prompt}\n${wish}` : prompt, refs, ratio }
     : null;
@@ -1674,6 +1685,7 @@ async function finished(at, id) {
       } finally {
         await rm(part, { force: true });
       }
+      await stillKnown(at.root, file, to);
       await rm(join(at.root, file), { force: true });
       file = to;
     } // under the name the story knows

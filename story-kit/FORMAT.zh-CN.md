@@ -369,6 +369,8 @@
 | `look`、`picture` | 看上去是什么样，用文字写给要画的人；以及 `images/` 里有这个人或东西的一张图 |
 | `voice`、`voices` | 声音怎样，用文字写；按语言写明台词用的是谁的声音：`service`、它在那里的 `id`，也许还有它的 `name` |
 
+Pominis Studio 还在这里记下每个文件是怎么做出来的，写在 `notes.x.made`：按文件写明它的 `kind`（`image`、`video`、`music`、`sfx`）、提示词 `prompt`、模型 `model`、参数 `settings`，以及用了哪些文件 `from`。
+
 故事里每张图画了什么，写在它的 `alt` 里。播放器不理会 `notes`。谁打开文件都能读到它，真相也在内：所以 `credits.remix` 不是 `true` 时，打包工具不带上它，也不带上只有它用到的图片。
 
 ## 10. 有意不做的

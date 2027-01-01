@@ -75,6 +75,7 @@ path = [
   "plugins/story/studio/features/story/core/**",
   "plugins/story/studio/features/story/player/**",
   "plugins/story/again.mjs",
+  "plugins/story/made.mjs",
   "plugins/story/core.mjs",
   "plugins/story/credits.mjs",
   "plugins/story/eyes/frame.mjs",
@@ -108,6 +109,11 @@ SPDX-License-Identifier = "Apache-2.0"
 [[annotations]] # the texts of the format and the stories
 path = ["story-kit/FORMAT*.md", "story-kit/examples/**"]
 SPDX-FileCopyrightText = "2026 Pominis LLC and the Pominis Studio contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]] # the example in the Studio: "CHARGE: Your Move", cut out of Blender Studio's film (plugins/story/sample/manifest.json says what was changed)
+path = "plugins/story/sample/**"
+SPDX-FileCopyrightText = "2022 Blender Foundation | studio.blender.org, adapted by Pominis"
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]] # our name and mark: the drawings may be used as the code is, the marks not (TRADEMARK.md)

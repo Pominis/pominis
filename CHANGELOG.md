@@ -32,6 +32,7 @@ The first release.
 **Sharing**
 
 - Export a story as one file, try it on a phone in the same Wi-Fi, and import it again to continue.
+- A story that others may continue brings along how each picture and clip was made: the prompt, the model, its settings and the reference images. Whoever opens it in the Studio can read them and draw a picture again from the same words.
 - Share asks for your name, whether others may write their own ending (yes by default) and where the story can be played. With an address, viewers see "Send to a friend" at the end and a link back to you.
 - When someone sends back your story with an ending of their own, the Studio shows what is new and by whom, and adds it with one click, under their name. In a story with two languages, the ending is added in both.
 - Export the first fifteen seconds, up to the first choice, as a video with title and address at its end.

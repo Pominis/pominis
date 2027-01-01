@@ -159,6 +159,12 @@ const project = () => {
 };
 /* in Cut the address names the scene's own time line */ const story = async () =>
   (await get(`/api/plugins/story/projects/${project()}/story`)).story;
+/** What a card is called where one points at it: by its name, in the story's own language. */
+const calledIn = ({ nodes, languages }, node) => {
+  const { title, prompt } = nodes[node];
+  const name = title || prompt;
+  return typeof name === 'string' ? name : name?.[languages.default] ?? '';
+};
 const until = async (test, ms = 30000) => {
   for (const end = Date.now() + ms; Date.now() < end; await pause(250)) {
     const now = await test().catch(() => null);
@@ -389,6 +395,11 @@ const WALKS = {
   },
   async places() {
     await tab('story');
+    // words that wait in the box keep the scene they were said to
+    await page.locator('[data-prompt-editor]').last().click();
+    await page.keyboard.press('Meta+a');
+    await page.keyboard.press('Backspace');
+    await pause(900);
     const name = (await story()).episode.title;
     const search = async (what) => {
       await page.keyboard.press('Meta+k');
@@ -446,7 +457,7 @@ const WALKS = {
       await press(memory.locator('.ps-place').first());
       await pause(900);
       say(
-        uses.length && (await memory.count()) === 1 && /[A-Z]\d/.test(await words(id('chosen'))),
+        uses.length && (await memory.count()) === 1 && !/^(整个故事|The whole story)?$/.test(await words(id('chosen'))),
         'places: from the wheel to a card that uses a thing, and what is remembered stays open beside it',
         `${uses.join(', ')} > ${await words(id('chosen'))}`,
       );
@@ -479,13 +490,17 @@ const WALKS = {
     await page.keyboard.type(text.split('\n').at(-1).slice(-9));
     await pause(500);
     say(
-      (await rows.count()) && (await rows.first().innerText()).startsWith(told.toUpperCase()),
+      (await rows.count()) && (await rows.first().innerText()).startsWith(calledIn(await story(), told)),
       'places: words of a line find its scene there',
       await words(rows),
     );
     await rows.first().click();
     await pause(1500);
-    say((await words(id('chosen'))).startsWith(told.toUpperCase()), 'places: and a press goes into it', await words(id('chosen')));
+    say(
+      (await words(id('chosen'))).startsWith(calledIn(await story(), told)),
+      'places: and a press goes into it',
+      await words(id('chosen')),
+    );
     await page.locator('.pb-list input').focus();
     await shot('list');
     await gone('.pb-list');
@@ -493,9 +508,10 @@ const WALKS = {
     const library = page.locator('[data-page-front] [data-workspace-library]').first();
     const shelf_ = page.locator('.openfilm-composer-tool[aria-pressed]').last();
     await shelf_.click();
-    const used = library.locator('[data-media-path]', { hasText: /S\d+ · / });
+    const used = library.locator('[data-media-path*="/s"][data-media-path*="-p"]');
     const there = await until(() => used.count(), 8000);
-    const order = (await used.allInnerTexts()).map((one) => Number(/S(\d+) · /.exec(one)[1]));
+    const sceneOf = (path) => /\/(s\d+)-p/.exec(path)?.[1];
+    const order = await used.evaluateAll((all) => all.map((one) => /\/(s\d+)-p/.exec(one.dataset.mediaPath)?.[1]).filter(Boolean));
     say(
       there && order.filter((n, at) => n !== order[at - 1]).length === new Set(order).size,
       "places: in OpenFilm's library a file is called by its scene and place, and those of a scene stand together",
@@ -506,7 +522,7 @@ const WALKS = {
       // one that is in view: the list draws more rows as it is moved
       const path = await used.nth(Math.min(2, there - 1)).getAttribute('data-media-path');
       const one = library.locator(`[data-media-path="${path}"]`);
-      const of = /S\d+/.exec(await one.innerText())?.[0];
+      const of = sceneOf(path) && calledIn(await story(), sceneOf(path));
       await one.click();
       await pause(1800);
       say(of && (await words(id('chosen'))).startsWith(of), 'places: a press on it leads there', `${of} > ${await words(id('chosen'))}`);
@@ -552,7 +568,7 @@ const WALKS = {
       await page.keyboard.press('Escape');
       await pause(500);
       say(
-        !(await box.count()) && (await words(id('chosen'))).startsWith(asks.toUpperCase()),
+        !(await box.count()) && (await words(id('chosen'))).startsWith(calledIn(await story(), asks)),
         'places: Escape closes them, the choice stays chosen',
       );
       await page.locator('.react-flow__pane').click({ position: { x: 8, y: 8 } });
@@ -675,7 +691,7 @@ const WALKS = {
     say(was > 5, 'cut: pictures, words and sounds lie on it', was);
     const third = page.locator('[data-block-title^="第 "][data-block-title*="张图"], [data-block-title^="Picture "]').nth(2);
     const box = await third.boundingBox();
-    const ruler = await page.getByText('00:05', { exact: true }).first().boundingBox();
+    const ruler = await page.getByText('00:10', { exact: true }).first().boundingBox();
     await page.mouse.click(box.x + box.width / 2, ruler.y + ruler.height / 2);
     await pause(600);
     await page.keyboard.press('Meta+b');

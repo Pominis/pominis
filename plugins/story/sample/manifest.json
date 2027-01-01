@@ -1,0 +1,513 @@
+{
+ "format": "interactive-story",
+ "formatVersion": 1,
+ "storyId": "csoq4526zy",
+ "episode": {
+  "title": {
+   "en": "CHARGE: Your Move",
+   "zh": "CHARGE · 你来选"
+  },
+  "aspect": "16:9",
+  "genre": {
+   "en": "Interactive film",
+   "zh": "互动电影"
+  },
+  "synopsis": {
+   "en": "One cell, one guard, one machine in the dark.",
+   "zh": "只要一节电池：一个看门的人，一台不睡的机器。"
+  }
+ },
+ "languages": {
+  "default": "en",
+  "text": [
+   "en",
+   "zh"
+  ]
+ },
+ "people": [],
+ "credits": {
+  "author": "Pominis",
+  "remix": true,
+  "license": "CC-BY-4.0",
+  "ai": "assisted",
+  "sources": [
+   {
+    "name": {
+     "en": "CHARGE (2022), film, sound and music",
+     "zh": "CHARGE（2022），影片、声音和音乐"
+    },
+    "by": "© Blender Foundation | studio.blender.org/charge",
+    "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
+    "url": "https://studio.blender.org/films/charge/"
+   },
+   {
+    "name": {
+     "en": "Changed: cut into choices, seven shots added with AI, two pictures retouched. Not made or endorsed by Blender",
+     "zh": "改动：剪成可以选择的故事，用 AI 加了七个镜头，修了两处画面。不是 Blender 的作品，也没有经过它认可"
+    },
+    "by": "Pominis"
+   }
+  ]
+ },
+ "parents": [
+  {
+   "title": "CHARGE",
+   "author": "Blender Studio",
+   "url": "https://studio.blender.org/films/charge/"
+  }
+ ],
+ "cover": "images/cover.jpg",
+ "start": "open",
+ "nodes": {
+  "open": {
+   "kind": "scene",
+   "title": {
+    "en": "Two per cent",
+    "zh": "还剩 2%"
+   },
+   "choiceAt": "end",
+   "next": "c1"
+  },
+  "c1": {
+   "kind": "choice",
+   "prompt": {
+    "en": "He hasn’t seen you.",
+    "zh": "他还没看见你。"
+   },
+   "timer": 8,
+   "default": "dart",
+   "options": [
+    {
+     "id": "dart",
+     "label": {
+      "en": "Blow the dart",
+      "zh": "吹针，让他睡过去"
+     },
+     "to": "dart"
+    },
+    {
+     "id": "slip",
+     "label": {
+      "en": "Leave him be. Slip past",
+      "zh": "别碰他，溜过去"
+     },
+     "to": "slip"
+    }
+   ]
+  },
+  "dart": {
+   "kind": "scene",
+   "title": {
+    "en": "The guard is asleep",
+    "zh": "看门的睡着了"
+   },
+   "next": "c2"
+  },
+  "slip": {
+   "kind": "scene",
+   "title": {
+    "en": "The guard turns a page",
+    "zh": "看门的翻了一页"
+   },
+   "next": "c2"
+  },
+  "c2": {
+   "kind": "choice",
+   "prompt": {
+    "en": "It stands by the door. The cell is in your hand.",
+    "zh": "它守在门口。电池在你手里。"
+   },
+   "timer": 5,
+   "default": "bag",
+   "options": [
+    {
+     "id": "bag",
+     "label": {
+      "en": "Dig in the bag",
+      "zh": "翻包，找东西扔"
+     },
+     "to": "bag"
+    },
+    {
+     "id": "run",
+     "label": {
+      "en": "Run for the door",
+      "zh": "冲向门口"
+     },
+     "to": "b1"
+    }
+   ]
+  },
+  "b1": {
+   "kind": "branch",
+   "cases": [
+    {
+     "if": {
+      "picked": "c1.slip"
+     },
+     "to": "dark"
+    }
+   ],
+   "else": "shot"
+  },
+  "bag": {
+   "kind": "scene",
+   "title": {
+    "en": "Pink",
+    "zh": "粉红色"
+   },
+   "next": "c3"
+  },
+  "c3": {
+   "kind": "choice",
+   "prompt": {
+    "en": "Its arm is caught. The fire is coming.",
+    "zh": "它的手被卡住了。火烧过来了。"
+   },
+   "timer": 5,
+   "default": "strike",
+   "options": [
+    {
+     "id": "strike",
+     "label": {
+      "en": "Hit it with the wrench",
+      "zh": "抡起扳手打"
+     },
+     "to": "strike"
+    },
+    {
+     "id": "free",
+     "label": {
+      "en": "Pry its arm free",
+      "zh": "把它的手撬出来"
+     },
+     "to": "free"
+    }
+   ]
+  },
+  "strike": {
+   "kind": "scene",
+   "title": {
+    "en": "On your knees",
+    "zh": "跪在地上"
+   },
+   "next": "c4"
+  },
+  "c4": {
+   "kind": "choice",
+   "prompt": {
+    "en": "It has your wrench now.",
+    "zh": "你的扳手在它手里了。"
+   },
+   "timer": 6,
+   "default": "arm",
+   "options": [
+    {
+     "id": "arm",
+     "label": {
+      "en": "Use the broken arm",
+      "zh": "用那只断手"
+     },
+     "to": "arm"
+    },
+    {
+     "id": "give",
+     "label": {
+      "en": "Hold out the cell",
+      "zh": "把电池举给它"
+     },
+     "to": "give"
+    }
+   ]
+  },
+  "arm": {
+   "kind": "scene",
+   "title": {
+    "en": "What he wanted it for",
+    "zh": "电池是给谁的"
+   },
+   "next": "full"
+  },
+  "give": {
+   "kind": "scene",
+   "title": {
+    "en": "Empty-handed",
+    "zh": "空着手回家"
+   },
+   "next": "two"
+  },
+  "free": {
+   "kind": "scene",
+   "title": {
+    "en": "It lets go",
+    "zh": "它松开了手"
+   },
+   "next": "three"
+  },
+  "dark": {
+   "kind": "scene",
+   "title": {
+    "en": "Somebody saw you",
+    "zh": "有人看见你了"
+   },
+   "next": "night"
+  },
+  "shot": {
+   "kind": "scene",
+   "title": {
+    "en": "In its sights",
+    "zh": "在它的枪口上"
+   },
+   "next": "caught"
+  },
+  "full": {
+   "kind": "ending",
+   "title": {
+    "en": "Full",
+    "zh": "满电"
+   },
+   "summary": {
+    "en": "He woke, and laid his hand on yours. Across the valley it burned all night.",
+    "zh": "他醒了，把手放在你的手上。山谷那头烧了一整夜。"
+   }
+  },
+  "two": {
+   "kind": "ending",
+   "title": {
+    "en": "Two per cent",
+    "zh": "百分之二"
+   },
+   "summary": {
+    "en": "You came home with nothing. He spent the last two per cent on your hand.",
+    "zh": "你空着手回来。最后那 2%，他用来握了握你的手。"
+   }
+  },
+  "three": {
+   "kind": "ending",
+   "title": {
+    "en": "Three by the fire",
+    "zh": "炉边三个"
+   },
+   "summary": {
+    "en": "It had guarded power all its life and never once been warm.",
+    "zh": "它守了一辈子的电，一次也没有暖和过。"
+   }
+  },
+  "night": {
+   "kind": "ending",
+   "title": {
+    "en": "Two minutes without power",
+    "zh": "停电两分钟"
+   },
+   "summary": {
+    "en": "The night log says: power cut, two minutes, cause unknown. Nothing missing.",
+    "zh": "值班记录：停电两分钟，原因不明。没有丢东西。"
+   }
+  },
+  "caught": {
+   "kind": "ending",
+   "title": {
+    "en": "Nobody put out the lights",
+    "zh": "没有人关灯"
+   },
+   "setback": true,
+   "summary": {
+    "en": "One man could have switched off the lights for you. You had put him to sleep.",
+    "zh": "能替你关掉灯的只有一个人。你让他睡着了。"
+   }
+  }
+ },
+ "clips": {
+  "open": {
+   "file": "clips/open.mp4",
+   "seconds": 30.75,
+   "captions": {
+    "en": "subs/open.en.vtt",
+    "zh": "subs/open.zh.vtt"
+   }
+  },
+  "c1": {
+   "file": "clips/guard.mp4",
+   "seconds": 9
+  },
+  "dart": {
+   "file": "clips/dart.mp4",
+   "seconds": 35.333,
+   "captions": {
+    "en": "subs/dart.en.vtt",
+    "zh": "subs/dart.zh.vtt"
+   }
+  },
+  "slip": {
+   "file": "clips/slip.mp4",
+   "seconds": 36.458,
+   "captions": {
+    "en": "subs/slip.en.vtt",
+    "zh": "subs/slip.zh.vtt"
+   }
+  },
+  "bag": {
+   "file": "clips/bag.mp4",
+   "seconds": 29.5
+  },
+  "strike": {
+   "file": "clips/strike.mp4",
+   "seconds": 16.167
+  },
+  "arm": {
+   "file": "clips/arm.mp4",
+   "seconds": 69.417
+  },
+  "give": {
+   "file": "clips/give.mp4",
+   "seconds": 40.5,
+   "captions": {
+    "en": "subs/give.en.vtt",
+    "zh": "subs/give.zh.vtt"
+   }
+  },
+  "free": {
+   "file": "clips/free.mp4",
+   "seconds": 57.917,
+   "captions": {
+    "en": "subs/free.en.vtt",
+    "zh": "subs/free.zh.vtt"
+   }
+  },
+  "dark": {
+   "file": "clips/dark.mp4",
+   "seconds": 53.583
+  },
+  "shot": {
+   "file": "clips/shot.mp4",
+   "seconds": 3.333
+  }
+ },
+ "files": [
+  {
+   "path": "clips/arm.mp4",
+   "bytes": 2458182,
+   "sha256": "323cbfa66f9d58214c4de59a52e8946044f44ef4b9742f5b88d18e1f57dd399e",
+   "seconds": 69.419
+  },
+  {
+   "path": "clips/bag.mp4",
+   "bytes": 2169304,
+   "sha256": "a7f2c44180ea845a7bde2df20d2eb77ae379b9a07db17c648c1da76c696cd991",
+   "seconds": 29.504
+  },
+  {
+   "path": "clips/dark.mp4",
+   "bytes": 1809943,
+   "sha256": "462cae94822c4b25bcc89e9e28192f1c07f6a2841a00b3a1c31c1cfd2ebcc5c1",
+   "seconds": 53.59
+  },
+  {
+   "path": "clips/dart.mp4",
+   "bytes": 1617438,
+   "sha256": "e21fc3d65ff403adeb004217ce6808f63b697c4387a3e90bfc5fbc1d20666392",
+   "seconds": 35.35
+  },
+  {
+   "path": "clips/free.mp4",
+   "bytes": 2104841,
+   "sha256": "fa1fc41e52c74ab5a21fdd88ca65925fdac41fce744540233168b3f3c87a8810",
+   "seconds": 57.92
+  },
+  {
+   "path": "clips/give.mp4",
+   "bytes": 1198257,
+   "sha256": "42463ec00f3c4c1d139ac68f1419e82589c0581977febd52270aba246a25a69c",
+   "seconds": 40.512
+  },
+  {
+   "path": "clips/guard.mp4",
+   "bytes": 185193,
+   "sha256": "5541e560871cb5f3ab5dff14d06b602c50facaaeef2d81989f44eb4ec3d9ede2",
+   "seconds": 9.003
+  },
+  {
+   "path": "clips/open.mp4",
+   "bytes": 1066554,
+   "sha256": "e6baec20176166fb3a579c2e2715a9324deaa94c8ffd774fc5af08c18245380b",
+   "seconds": 30.763
+  },
+  {
+   "path": "clips/shot.mp4",
+   "bytes": 141311,
+   "sha256": "532fa5db019e0905d0248da35bc7397096236d9eaf0a7d4477adcbfd5aba8c81",
+   "seconds": 3.35
+  },
+  {
+   "path": "clips/slip.mp4",
+   "bytes": 1597232,
+   "sha256": "6e2d5e492d601538cbed1da12ddcee07e8ee0744af5f54613d779e8abe8dd15f",
+   "seconds": 36.459
+  },
+  {
+   "path": "clips/strike.mp4",
+   "bytes": 843588,
+   "sha256": "c6939a2fcfe6053d9dd8e8505fe7f305b662235220ebd1b0accddae09f0a849f",
+   "seconds": 16.171
+  },
+  {
+   "path": "images/cover.jpg",
+   "bytes": 211756,
+   "sha256": "9e078d32bb081f218068d82a88f1aa6bcdfe960bea0acc837854fa7c7bba655c"
+  },
+  {
+   "path": "subs/dart.en.vtt",
+   "bytes": 59,
+   "sha256": "c9feab5142a8af74307676fc3d8362bcda934c983fc3ee0fcb7c6a37c7704089"
+  },
+  {
+   "path": "subs/dart.zh.vtt",
+   "bytes": 60,
+   "sha256": "59923dfb1c2fb8ad97382dc9db1b3dc811b018b5574a52f29b54e693c64b67ba"
+  },
+  {
+   "path": "subs/free.en.vtt",
+   "bytes": 65,
+   "sha256": "83f5c13ee6063365f1d200f5ad40d5bcfd689d7c4bdaf34df887de190c84705e"
+  },
+  {
+   "path": "subs/free.zh.vtt",
+   "bytes": 63,
+   "sha256": "ca31b85ab1a53a0f67f3113cb3674b6d25299233c1f44a7c4b60b2ded7a5b9cd"
+  },
+  {
+   "path": "subs/give.en.vtt",
+   "bytes": 58,
+   "sha256": "a59a15af19386828ce583145663c8875135711573eeb7ae78ac8a20ce7c0ae98"
+  },
+  {
+   "path": "subs/give.zh.vtt",
+   "bytes": 54,
+   "sha256": "e7ce727d02f895b73668ccfc8ba2679cd99a2cc63f1bb844c3bd2c4006441f1f"
+  },
+  {
+   "path": "subs/open.en.vtt",
+   "bytes": 135,
+   "sha256": "750e5a287a13388373ab7fa5a2158cc9666b1ae9a49b845199432e6d57240912"
+  },
+  {
+   "path": "subs/open.zh.vtt",
+   "bytes": 122,
+   "sha256": "393653d4ef61ab338d9da334793a185d3bc4ff3c9ab94ec4beb4a7e227ff8c5e"
+  },
+  {
+   "path": "subs/slip.en.vtt",
+   "bytes": 59,
+   "sha256": "dd0dd34613fce6d3aa22777223d473c616783627250cd2b0625b1cccaee0f160"
+  },
+  {
+   "path": "subs/slip.zh.vtt",
+   "bytes": 60,
+   "sha256": "b83ef8feff4b72e2703050cae16b37ab9bd451a67ea9c0e023a40d7776c7e32a"
+  }
+ ],
+ "seconds": [
+  74,
+  186
+ ]
+}

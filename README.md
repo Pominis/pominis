@@ -32,7 +32,7 @@ Write one sentence and make a series people can play. An AI writes, draws, voice
 - **It stays consistent.** Characters look and sound the same from shot to shot, and the next episode remembers what the viewer chose in the last one.
 - **Nobody gets stuck.** A checker tries every state a viewer can be in and proves that each path reaches an ending.
 - **It belongs to you.** A finished story is one file in an [open format](story-kit/FORMAT.md). It plays offline, on any web page, or on [pominis.com](https://pominis.com), where you can charge for an episode.
-- **See how it was made.** An open work brings its whole project: [open this one](https://pominis.com/w/w65ixz1mxo/project), with every scene, choice and cut, and remix it.
+- **See how it was made.** An open work brings its whole project, with every scene, choice and cut, and for what an AI drew the prompt, the model and the reference images. [Open one](https://pominis.com/w/w65ixz1mxo/project) and remix it.
 
 ### Products
 

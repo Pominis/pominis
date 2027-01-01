@@ -32,7 +32,7 @@ Escribe una frase y haz una serie que se puede jugar: una IA la escribe, la dibu
 - **Todo encaja.** Los personajes tienen la misma cara y la misma voz en cada plano, y el episodio siguiente sabe qué eligió el espectador en el anterior.
 - **Nadie se queda atascado.** Un verificador recorre todos los estados en los que puede estar un espectador y demuestra que cada camino llega a un final.
 - **Es tuya.** Una historia terminada es un solo archivo en un [formato abierto](story-kit/FORMAT.md). Se reproduce sin conexión, en cualquier página web o en [pominis.com](https://pominis.com), donde puedes poner precio a cada episodio.
-- **Mira cómo se hizo.** Una obra abierta trae su proyecto completo: [abre esta](https://pominis.com/w/w65ixz1mxo/project), con cada escena, decisión y corte, y haz tu propia versión.
+- **Mira cómo se hizo.** Una obra abierta trae su proyecto completo, con cada escena, decisión y corte, y el prompt, el modelo y las imágenes de referencia de lo que dibujó la IA. [Abre una](https://pominis.com/w/w65ixz1mxo/project) y haz tu propia versión.
 
 ### Productos
 

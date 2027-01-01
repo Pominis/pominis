@@ -276,7 +276,7 @@ function Moves({ film, frames }: { film: string | null; frames: readonly string[
   if (url) return <video src={url} muted autoPlay loop playsInline />;
   return at ? <Thumb asset={`${frames[at]}#w=640`} now /> : null;
 }
-const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, "0")}`;
+const clock = (seconds: number) => `${Math.floor(Math.round(seconds) / 60)}:${String(Math.round(seconds) % 60).padStart(2, "0")}`;
 
 /** One scene, two faces on one frame: from afar its cover and its name, as large as every other; near what it shows, and what comes after it. */
 export const SceneNodeView = memo(function SceneNodeView({ data, selected }: NodeProps<SceneFlowNode>) {

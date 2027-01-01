@@ -1,6 +1,6 @@
 /** What the first trial with real pictures has found about their making, each as it happened there.   pominis/dev/sandbox.sh run node --test pominis/money/test/trial.test.mjs */
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { copyFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
 import { check } from '../../../plugins/story/plan.mjs';
@@ -344,6 +344,40 @@ test(
     one = await again({ how: '她没戴帽子', anew: true });
     assert.deepEqual([one.from, one.references], [false, people]);
     assert.match(one.prompt, /她没戴帽子$/);
+  },
+);
+test(
+  'a picture that came with somebody’s story is asked for as they have asked for it, by what of theirs is there',
+  { timeout: 120000 },
+  async () => {
+    const p = await h.project();
+    await p.begun();
+    const story = p.read('story/story.json');
+    const [first] = story.studio.clips.s1.pictures;
+    for (const name of ['came.png', 'mara.png']) copyFileSync(join(p.folder, first.item), join(p.folder, 'assets', name));
+    first.item = 'assets/came.png';
+    p.put('story/story.json', story);
+    const made = p.read('.openfilm/media-made.json');
+    made.made['f1-00000000000000000000000000000000'] = {
+      path: 'assets/came.png',
+      verb: 'image',
+      at: Date.now(),
+      via: 'openfilm',
+      by: '',
+      model: 'm',
+      ask: 'x',
+      args: { prompt: 'Mara at the door, lamplight', ratio: '9:16' },
+      refs: [
+        { as: 'ref', path: 'assets/mara.png' },
+        { as: 'ref', path: 'assets/gone.png' },
+      ],
+    };
+    p.put('.openfilm/media-made.json', made);
+    bills().length = 0;
+    assert.equal((await p.at('redraw', { scene: 's1', picture: 1, how: 'darker', anew: true })).status, 200);
+    const one = await until(() => bills().find(({ kind }) => kind === 'image'));
+    assert.equal(one.prompt, 'Mara at the door, lamplight\ndarker');
+    assert.equal(one.references, 1);
   },
 );
 test("a picture drawn again is as fine as the first; Google's newest model can be chosen", { timeout: 120000 }, async () => {

@@ -100,7 +100,7 @@ export function OtherFilm({ onUpload, onMake }: { onUpload(): void; onMake(): vo
   );
 }
 
-const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, "0")}`;
+const clock = (seconds: number) => `${Math.floor(Math.round(seconds) / 60)}:${String(Math.round(seconds) % 60).padStart(2, "0")}`;
 /** The clips of a scene in their order; a press plays from there. */
 export function Clips({
   story,

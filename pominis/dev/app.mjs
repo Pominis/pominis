@@ -150,11 +150,11 @@ edit(
     outfile: join(copy, 'plugins/story/word.cjs'),
   });
 }
-// the story to look at first (plugins/story/sample.mjs): the one in the folder POMINIS_SAMPLE names, else the one that is in the sources
-if (process.env.POMINIS_SAMPLE) cpSync(process.env.POMINIS_SAMPLE, join(copy, 'plugins/story/sample'), { recursive: true });
-else
-  for (const file of files)
-    if (file.startsWith('story-kit/examples/last-train/')) put(join(root, file), join(copy, 'plugins/story/sample', file.slice(30)));
+// the story to look at first (plugins/story/sample.mjs): the one that is in the sources, or the one in the folder POMINIS_SAMPLE names
+if (process.env.POMINIS_SAMPLE) {
+  rmSync(join(copy, 'plugins/story/sample'), { recursive: true, force: true });
+  cpSync(process.env.POMINIS_SAMPLE, join(copy, 'plugins/story/sample'), { recursive: true });
+}
 
 /* 3. their release script */
 say(`release ${platform} ${arch} (${mb(room('release'))} free)`);

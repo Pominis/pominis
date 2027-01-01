@@ -74,7 +74,7 @@ const ZH = {
   alone: "保持不变",
   project: "项目",
   only: "仅可播放",
-  give: "允许查看并改编",
+  give: "允许查看并改编，含提示词",
   renew: "发布新版本",
   save: "保存",
   steps: {
@@ -138,7 +138,7 @@ const EN: typeof ZH = {
   alone: "Leave as it is",
   project: "Project",
   only: "Play only",
-  give: "View and remix",
+  give: "View and remix, with prompts",
   renew: "Publish the new version",
   save: "Save",
   steps: {
