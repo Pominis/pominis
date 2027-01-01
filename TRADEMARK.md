@@ -28,26 +28,6 @@ The code in this repository is free: ours under the licences in [LICENSING.md](L
 
 Not sure? Write to colin@pominis.com. Most uses are fine.
 
-## OpenFilm
+## Names of others
 
-This Studio is a changed version of [OpenFilm](https://github.com/openfilm/openfilm) under its own name. "OpenFilm" and its logo belong to that project, and what one may do with them is said by it. Its rules, as they stood when we took it over on 23 December 2026 ([today's](https://github.com/openfilm/openfilm/blob/main/TRADEMARK.md) count):
-
-> ### You can
->
-> - Say what your work does with OpenFilm: "made with OpenFilm", "an OpenFilm film", "works with OpenFilm", "for the
->   OpenFilm format".
-> - Refer to OpenFilm in articles, talks, tutorials, courses and videos.
-> - Fork this repository and keep the name while you work on changes you mean to send back.
-> - Redistribute unmodified releases under their own name.
->
-> ### You can't, without written permission
->
-> - Name a modified version, a product, a hosted service or a company "OpenFilm", or anything easily confused with it.
->   A fork you publish as your own needs its own name.
-> - Use the OpenFilm logo for your own product or service, or a logo that looks like it.
-> - Suggest that the OpenFilm project made, endorses or supports your work when it does not.
-> - Use "openfilm" in a domain name, package name or account name in a way that looks official.
->
-> ### Questions
->
-> Write to support@openfilm.dev. If you are not sure whether a use is fine, ask: most are.
+"OpenFilm" and its logo belong to [that project](https://github.com/openfilm/openfilm), whose [rules](https://github.com/openfilm/openfilm/blob/main/TRADEMARK.md) apply to them. Other names in this repository belong to their owners.

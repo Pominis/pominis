@@ -74,6 +74,15 @@ Claude Code、Codex 等你自己的助手在处理项目时请求许可，Studio
 
 Studio 不收集任何使用数据。首页会读取公开的社区作品；下载的桌面版还会检查是否有新版本。
 
+### 社区
+
+[pominis.com](https://pominis.com) 是观看、学习和发布互动剧集的地方。
+
+- **向完整作品学习。** 打开整个项目，查看每个场景、选项、剪辑和镜头提示词：[ZEPHYR](https://pominis.com/w/wxvjeg7rd2/project)、[《花》](https://pominis.com/w/wdm0nmgu5e/project)、[KOK BORU](https://pominis.com/w/wodlimlr21/project)。点击“在 Studio 中改编”，即可制作自己的版本。
+- **发布你的作品**，可以免费，也可以自己定价。每笔销售和打赏扣除支付手续费后，80% 归你。
+- **扩展 Studio。** [插件](pominis/PLUGINS.md)可以增加编辑器或服务，技能可以教会助手新的做法。
+- **参与交流：** [Discussions](https://github.com/Pominis/pominis/discussions) 和 [Discord](https://discord.com/invite/9BpmqB2hEa)。
+
 ### 文档
 
 | | |
@@ -95,7 +104,7 @@ Studio 不收集任何使用数据。首页会读取公开的社区作品；下�
 
 ### 许可
 
-Studio 使用 [GNU AGPL 第 3 版](LICENSE)：可以使用、修改和销售；如果对外提供修改版，或让他人通过网络使用修改版，须以同一许可公开其源代码。故事工具包、播放器和助手技能使用 [Apache License 2.0](story-kit/LICENSE)，可放入任何产品。详见 [LICENSING.md](LICENSING.md)（英文）。我们所依赖的项目保留各自的许可，格式说明和示例故事采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。使用 Studio 制作的作品归你所有，可用于商业用途；使用免费 Pominis 账号的积分生成的内容，仅限非商业用途。“Pominis” 名称和标志[不在许可范围内](TRADEMARK.md)。
+Studio 使用 [GNU AGPL 第 3 版](LICENSE)：可以使用、修改和销售；如果对外提供修改版，或让他人通过网络使用修改版，须以同一许可公开其源代码。故事工具包、播放器和助手技能使用 [Apache License 2.0](story-kit/LICENSE)，可放入任何产品。详见 [LICENSING.md](LICENSING.md)（英文）。其他项目的部分保留各自的许可，格式说明和示例故事采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。使用 Studio 制作的作品归你所有，可用于商业用途；使用免费 Pominis 账号的积分生成的内容，仅限非商业用途。“Pominis” 名称和标志[不在许可范围内](TRADEMARK.md)。
 
 使用了 [OpenFilm](https://github.com/openfilm/openfilm)、[OpenFMV](https://github.com/Sheldon23357/OpenFMV)、[OpenDirector](https://github.com/ThinkFlowLab/OpenDirector)、[React](https://react.dev)、[Mediabunny](https://mediabunny.dev)、[FFmpeg](https://ffmpeg.org) 等项目，全部名单和许可见 [NOTICE.md](pominis/NOTICE.md)。
 

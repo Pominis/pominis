@@ -24,7 +24,7 @@ Each of these is useful on its own, and none requires knowing the whole codebase
 | the board, the choices, the first page | `plugins/story/studio`, `plugins/story/src`, `pominis/page` | `pominis demo` |
 | how an assistant writes and draws a story | `plugins/story/skills`, `plugins/story/*.mjs`; the standalone skill takes its text from there, the rest is in `story-kit/skill` | `pominis test rules kit` |
 | prices, orders, voices, music | `pominis/money` | `pominis test orders pictures sound` |
-| the timeline, the canvas, exports, services | [OpenFilm](https://github.com/openfilm/openfilm), not this repository. Fix it there, and it reaches us with the next release. | |
+| the timeline, the canvas, exports, services | Upstream: [OpenFilm](https://github.com/openfilm/openfilm). Fix it there, and it reaches us with the next release. | |
 
 More about each folder: [pominis/README.md](pominis/README.md).
 
@@ -37,7 +37,7 @@ pominis build story            # after a change in plugins/story: a few seconds,
 pominis test rules kit         # the quick tests, a minute or two; without arguments, all of them, about 15 minutes
 ```
 
-Without `npm link`, use `node pominis/cli.mjs` in place of `pominis`. `pnpm dev` and `pnpm test` in the root are OpenFilm's own: they start its editor without our parts. If you work with a coding agent, point it to [AGENTS.md](AGENTS.md).
+Without `npm link`, use `node pominis/cli.mjs` in place of `pominis`. `pnpm dev` and `pnpm test` in the root are upstream's: they start its editor without our parts. If you work with a coding agent, point it to [AGENTS.md](AGENTS.md).
 
 On a Mac, everything runs in macOS's sandbox (`pominis/dev/sandbox.sh`), which sees this folder and none of your other files. No test needs a key or costs money.
 
@@ -47,9 +47,9 @@ On a Mac, everything runs in macOS's sandbox (`pominis/dev/sandbox.sh`), which s
 
 - **One change per pull request**, described by what a user will notice.
 - **Add a test** if you fix a bug or touch a rule or anything to do with money.
-- **Run the formatter:** `pominis/dev/format.sh`. It formats our code and never touches OpenFilm's.
-- **Leave OpenFilm's files as they are.** Put different behaviour in a file of ours. If there is no other way, mark the line with `pominis:` and add it to [CHANGES.md](pominis/CHANGES.md). Every such line makes the next OpenFilm release harder to merge.
-- **Reuse before you write:** if OpenFilm already does it, use theirs.
+- **Run the formatter:** `pominis/dev/format.sh`. It formats our code only.
+- **Leave upstream files as they are** (`packages/`, `apps/`, most of `plugins/`). Put different behaviour in a file of ours. If there is no other way, mark the line with `pominis:` and add it to [CHANGES.md](pominis/CHANGES.md). Every such line makes the next release from there harder to merge.
+- **Reuse before you write:** if it is already in `packages/`, use it.
 - **Write interface text in English and Chinese**, for people who have never programmed, without technical terms. Code comments are in English.
 - **Declare third-party work.** A picture, sound, font or piece of code that is not yours needs its licence: a rule in [REUSE.toml](REUSE.toml) and a line in [NOTICE.md](pominis/NOTICE.md). No non-commercial licences, no pictures of real people, no company logos. `node pominis/dev/rights.mjs` checks this.
 - **AI-assisted work is welcome**, provided you have read it, tried it and take responsibility for it.

@@ -1,6 +1,6 @@
 # Pominis Studio
 
-> The open source studio for interactive series: films and stories people can play. The user writes one sentence, an AI writes, draws and voices the story with them, and viewers decide what happens next. Stories are plain JSON in the Pominis Story format. A checker proves that every path reaches an ending, and a player runs them on any web page, including offline.
+> The open source AI studio for interactive series: films and stories people can play. The user writes one sentence, an AI writes, draws and voices the story with them, and viewers decide what happens next. Stories are plain JSON in the Pominis Story format. A checker proves that every path reaches an ending, and a player runs them on any web page, including offline.
 
 To write a story for a user, use the skill: `npx skills add Pominis/pominis`. To change this repository, read AGENTS.md first.
 

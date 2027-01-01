@@ -1,6 +1,6 @@
 <p align="center"><a href="https://pominis.com"><img src="pominis/page/mark.svg" width="76" alt="Pominis" /></a></p>
 <h1 align="center">Pominis</h1>
-<p align="center"><strong>The open source studio for interactive series.</strong></p>
+<p align="center"><strong>The open source AI studio for interactive series.</strong></p>
 
 <p align="center">
   <a href="https://github.com/Pominis/pominis/actions/workflows/check.yml"><img src="https://github.com/Pominis/pominis/actions/workflows/check.yml/badge.svg" alt="Checks" /></a>
@@ -74,6 +74,15 @@ When Claude Code, Codex or another agent of yours asks for permission while it w
 
 The Studio has no telemetry. It reads the public community for its first page; the downloaded app also looks for newer versions.
 
+### Community
+
+[pominis.com](https://pominis.com) is where series are played, taken apart and published.
+
+- **Learn from finished works.** Open a whole project, with every scene, choice and cut, and the prompts behind its shots: [ZEPHYR](https://pominis.com/w/wxvjeg7rd2/project), [Flowers](https://pominis.com/w/wdm0nmgu5e/project), [KOK BORU](https://pominis.com/w/wodlimlr21/project). **Remix in Studio** makes it a project of your own.
+- **Publish yours**, free or at your price. You receive 80% of each sale and tip, after the payment fee.
+- **Extend the Studio.** A [plugin](pominis/PLUGINS.md) adds an editor or a service; a skill teaches the assistant a new way to work.
+- **Talk to us** in [Discussions](https://github.com/Pominis/pominis/discussions) or on [Discord](https://discord.com/invite/9BpmqB2hEa).
+
 ### Documentation
 
 | | |
@@ -95,7 +104,7 @@ Issues and pull requests are welcome, in English or Chinese. [CONTRIBUTING.md](C
 
 ### Licence
 
-The Studio is under the [GNU AGPL, version 3](LICENSE): use, change and sell it, and share the source of any changed version that you give out or let others use over a network. The story kit, the player and the agent skill are under the [Apache License 2.0](story-kit/LICENSE): put them into anything. [LICENSING.md](LICENSING.md) has the details. The projects we build on keep their own licences; the format specification and the example stories are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). What you make with the Studio is yours, including for commercial use; what you generate with the credits of a free Pominis account is for non-commercial use. The Pominis name and logo [are not covered by the licence](TRADEMARK.md).
+The Studio is under the [GNU AGPL, version 3](LICENSE): use, change and sell it, and share the source of any changed version that you give out or let others use over a network. The story kit, the player and the agent skill are under the [Apache License 2.0](story-kit/LICENSE): put them into anything. [LICENSING.md](LICENSING.md) has the details. Parts by others keep their own licences; the format specification and the example stories are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). What you make with the Studio is yours, including for commercial use; what you generate with the credits of a free Pominis account is for non-commercial use. The Pominis name and logo [are not covered by the licence](TRADEMARK.md).
 
 Built with [OpenFilm](https://github.com/openfilm/openfilm), [OpenFMV](https://github.com/Sheldon23357/OpenFMV), [OpenDirector](https://github.com/ThinkFlowLab/OpenDirector), [React](https://react.dev), [Mediabunny](https://mediabunny.dev), [FFmpeg](https://ffmpeg.org) and many more: [NOTICE.md](pominis/NOTICE.md) names all of them, with their licences.
 

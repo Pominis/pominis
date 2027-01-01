@@ -5,7 +5,7 @@
 | **The Studio**: everything not named below | [AGPL-3.0-only](LICENSE) | Use it, change it, sell it. If you give others a changed version, or let them use one over a network, give them its source under the same licence. |
 | **The format's checker, engine and player**, the [story kit](story-kit), the npm package `pominis-story`, the [agent skill](skills/pominis-story), the [example plugin](pominis/examples/story-numbers) | [Apache-2.0](story-kit/LICENSE) | Put them into anything, closed products included. |
 | **The text of the format and the example stories** | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) | Use them, and say "Pominis". |
-| **OpenFilm** and the other projects this is built on | [their own](pominis/NOTICE.md), mostly MIT | As before: nothing here takes away what their licences give you. |
+| **Parts by other projects** | [their own](pominis/NOTICE.md), mostly MIT | As before: nothing here takes away what their licences give you. |
 
 [`REUSE.toml`](REUSE.toml) says it for every file. The name and the logo are not covered: [TRADEMARK.md](TRADEMARK.md).
 

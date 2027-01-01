@@ -1,6 +1,6 @@
 # Notices and licences
 
-This repository contains three kinds of work: **our own**; **OpenFilm**, which it is built on and which makes up most of its files; and **smaller works by others** in our folders. Everything here may be used commercially. No licence here requires a story made with the Studio to be open source or to credit us. What asks for more is our own Studio: whoever gives out a changed version, or lets others use one over a network, gives its source along ([`LICENSING.md`](../LICENSING.md)).
+This repository contains three kinds of work: **our own**; **OpenFilm** (`packages/`, `apps/` and most of `plugins/`); and **smaller works by others** in our folders. Everything here may be used commercially. No licence here requires a story made with the Studio to be open source or to credit us. What asks for more is our own Studio: whoever gives out a changed version, or lets others use one over a network, gives its source along ([`LICENSING.md`](../LICENSING.md)).
 
 [`REUSE.toml`](../REUSE.toml) says the same for each file in machine-readable form, and [`LICENSES/`](../LICENSES) has the full licence texts. `node pominis/dev/rights.mjs --table` prints a table, and fails if a file is not covered. In the Studio, see Settings, General, About, Open-source licences.
 

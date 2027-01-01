@@ -6,7 +6,7 @@
   "repository": "github:Pominis/pominis",
   "bugs": "https://github.com/Pominis/pominis/issues",
   "bin": { "pominis": "pominis/cli.mjs" },
-  "description": "Pominis Studio: the open source studio for interactive series",
+  "description": "Pominis Studio: the open source AI studio for interactive series",
   "license": "AGPL-3.0-only AND Apache-2.0 AND MIT",
   "type": "module",
   "packageManager": "pnpm@9.15.9",

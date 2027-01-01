@@ -1,11 +1,11 @@
 # For coding agents that change this repository
 
-Pominis Studio: the open source studio for interactive series. Our parts stand beside those of the video editor [OpenFilm](https://github.com/openfilm/openfilm), which it is built on. People read [CONTRIBUTING.md](CONTRIBUTING.md); this is the short form.
+Pominis Studio: the open source AI studio for interactive series. People read [CONTRIBUTING.md](CONTRIBUTING.md); this is the short form.
 
 ## Which files are whose
 
 - **Ours, change them:** `pominis/`, `plugins/story/`, `plugins/play/`, `story-kit/`.
-- **OpenFilm's, leave them as they are:** everything else (`packages/`, `apps/`, the other `plugins/`). What has to be different is done in a file of ours. Only where there is no other way, a line marked `pominis:` and an entry in `pominis/CHANGES.md`.
+- **From upstream ([OpenFilm](https://github.com/openfilm/openfilm)), leave them as they are:** everything else (`packages/`, `apps/`, the other `plugins/`). What has to be different is done in a file of ours. Only where there is no other way, a line marked `pominis:` and an entry in `pominis/CHANGES.md`.
 - **Built, never edit them:** `story-kit/{kit,core,server}.mjs`, `story-kit/*.d.mts`, `story-kit/try.html`, `story-kit/player/`, `story-kit/REFERENCE.md`, `skills/pominis-story/`. `node story-kit/build.mjs` makes them; they belong into the commit.
 
 ## Commands
@@ -20,7 +20,7 @@ pominis/dev/format.sh                # puts our own code in its form
 node --test plugins/story/test/<name>.test.mjs
 ```
 
-`pnpm dev` and `pnpm test` at the root are OpenFilm's: they start its own editor and its own tests, without our parts. No test needs a key, a network or money. If one asks for any of these, something is wrong.
+`pnpm dev` and `pnpm test` at the root are upstream's: they start its editor and its tests, without our parts. No test needs a key, a network or money. If one asks for any of these, something is wrong.
 
 ## Rules
 

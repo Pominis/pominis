@@ -1,6 +1,6 @@
 <p align="center"><a href="https://pominis.com"><img src="pominis/page/mark.svg" width="76" alt="Pominis" /></a></p>
 <h1 align="center">Pominis</h1>
-<p align="center"><strong>インタラクティブシリーズのためのオープンソース・スタジオ</strong></p>
+<p align="center"><strong>インタラクティブシリーズのためのオープンソース AI スタジオ</strong></p>
 
 <p align="center">
   <a href="https://github.com/Pominis/pominis/actions/workflows/check.yml"><img src="https://github.com/Pominis/pominis/actions/workflows/check.yml/badge.svg" alt="チェック" /></a>
@@ -74,6 +74,15 @@ Claude Code や Codex など、お使いのエージェントがプロジェク�
 
 Studio は利用状況のデータを収集しません。最初のページでは公開コミュニティの作品を読み込みます。ダウンロードしたアプリは、新しい版があるかも確認します。
 
+### コミュニティ
+
+[pominis.com](https://pominis.com) は、シリーズを楽しみ、作り方を学び、公開する場所です。
+
+- **完成した作品から学ぶ。** すべてのシーン、選択肢、カット、ショットのプロンプトを含むプロジェクト全体を開けます：[ZEPHYR](https://pominis.com/w/wxvjeg7rd2/project)、[Flowers](https://pominis.com/w/wdm0nmgu5e/project)、[KOK BORU](https://pominis.com/w/wodlimlr21/project)。「Remix in Studio」を押すと、自分の版を作れます。
+- **自分の作品を公開する。** 無料でも、自分で決めた価格でも公開できます。販売とチップは、決済手数料を引いた額の 80% があなたの収入になります。
+- **Studio を拡張する。** [プラグイン](pominis/PLUGINS.md)でエディターやサービスを追加し、スキルでアシスタントに新しいやり方を教えられます。
+- **話す場所：** [Discussions](https://github.com/Pominis/pominis/discussions) と [Discord](https://discord.com/invite/9BpmqB2hEa)。
+
 ### ドキュメント
 
 | | |
@@ -97,8 +106,8 @@ Issue と pull request を歓迎します。英語または中国語でお願い
 
 ### ライセンス
 
-Studio は [GNU AGPL バージョン 3](LICENSE) です。使用、変更、販売ができます。変更した版を配布する場合や、ネットワーク経由で他の人に使わせる場合は、そのソースを同じライセンスで公開してください。ストーリーキット、プレーヤー、エージェント用スキルは [Apache License 2.0](story-kit/LICENSE) で、どんな製品にも組み込めます。詳しくは [LICENSING.md](LICENSING.md)（英語）。 土台にしているものはそれぞれのライセンスのまま、フォーマットの文章と例の物語は [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。Studio で作ったものはあなたのもので、商用利用もできます。ただし、無料の Pominis アカウントのクレジットで生成したものは非商用に限ります。「Pominis」の名前とマークは[ライセンスに含まれません](TRADEMARK.md)。
+Studio は [GNU AGPL バージョン 3](LICENSE) です。使用、変更、販売ができます。変更した版を配布する場合や、ネットワーク経由で他の人に使わせる場合は、そのソースを同じライセンスで公開してください。ストーリーキット、プレーヤー、エージェント用スキルは [Apache License 2.0](story-kit/LICENSE) で、どんな製品にも組み込めます。詳しくは [LICENSING.md](LICENSING.md)（英語）。ほかのプロジェクトの部分はそれぞれのライセンスのまま、フォーマットの文章と例の物語は [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。Studio で作ったものはあなたのもので、商用利用もできます。ただし、無料の Pominis アカウントのクレジットで生成したものは非商用に限ります。「Pominis」の名前とマークは[ライセンスに含まれません](TRADEMARK.md)。
 
-[OpenFilm](https://github.com/openfilm/openfilm)、[OpenFMV](https://github.com/Sheldon23357/OpenFMV)、[OpenDirector](https://github.com/ThinkFlowLab/OpenDirector)、[React](https://react.dev)、[Mediabunny](https://mediabunny.dev)、[FFmpeg](https://ffmpeg.org) など、多くのプロジェクトの上に作られています。すべての名前とライセンスは [NOTICE.md](pominis/NOTICE.md) にあります。
+[OpenFilm](https://github.com/openfilm/openfilm)、[OpenFMV](https://github.com/Sheldon23357/OpenFMV)、[OpenDirector](https://github.com/ThinkFlowLab/OpenDirector)、[React](https://react.dev)、[Mediabunny](https://mediabunny.dev)、[FFmpeg](https://ffmpeg.org) などを使用しています。すべての名前とライセンスは [NOTICE.md](pominis/NOTICE.md) にあります。
 
 上の画像の映像は *Charge*（© Blender Foundation、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）によるもので、改変しています。
