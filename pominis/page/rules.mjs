@@ -163,7 +163,25 @@ const COMMUNITY = [
   { file: `${UI}components/library/FilmCard.tsx`, from: '{playing && film.video ? (', to: '{playing && clip ? (' },
   { file: `${UI}components/library/FilmCard.tsx`, from: '<video src={film.video} ', to: '<video src={clip} ' },
   { file: `${UI}components/chat-home/Inspiration.tsx`, first: `import { clipOf } from '${PAGE}works.ts';` },
+  // a visitor is told that an account is needed, and not that something has failed (away.ts)
+  { file: `${UI}i18n/index.ts`, first: "import { reason } from '../../../../../../pominis/page/away.ts';" },
+  {
+    file: `${UI}i18n/index.ts`,
+    from: 'export function lookup(path: string, language: Language = current()): string {\n',
+    to: 'export function lookup(path: string, language: Language = current()): string {\n  const visitor = reason(path);\n  if (visitor) return visitor;\n',
+  },
+  { file: `${UI}i18n/library-files.ts`, first: "import { orSignIn } from '../../../../../../pominis/page/away.ts';" },
+  {
+    file: `${UI}i18n/library-files.ts`,
+    from: '(lang: Language, key: keyof typeof words): string => words[key][index[lang]]!;',
+    to: "(lang: Language, key: keyof typeof words): string => (key === 'failed' ? orSignIn(words.failed[index[lang]]!) : words[key][index[lang]]!);",
+  },
   // whoever types a word looks among all films: the words offered under the field are of all of them, whatever kind is open
+  {
+    file: `${UI}components/library/FilmsPage.tsx`,
+    from: '    .filter((f) => isPicked(f, pick))\n    .filter((f) => choice.source',
+    to: '    .filter((f) => q || isPicked(f, pick))\n    .filter((f) => choice.source',
+  },
   {
     file: `${UI}components/chat-home/Inspiration.tsx`,
     from: 'const selected = pick.group ? videos',

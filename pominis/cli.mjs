@@ -5,7 +5,7 @@
  * the one an assistant types, too.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -84,21 +84,12 @@ else if (Object.hasOwn(SCRIPTS, word)) {
     OPENFILM_EXPORTS: join(own, 'Exports'),
     OPENFILM_SKILLS: join(own, 'Skills'),
     OPENFILM_STUDIO_PORT: port,
+    OPENFILM_NO_BROWSER: '1',
+    PLAYWRIGHT_BROWSERS_PATH: join(own, 'browsers'),
+    POMINIS_STARTS: 'pominis start', // a command that needs the Studio says this, where OpenFilm's would start an editor of its own (app/names.mjs)
   }))
     process.env[name] ??= place;
   await import('./web/quiet.mjs');
-  /** Theirs would start an editor of its own beside ours. */
-  const runs = () => {
-    try {
-      return Boolean(process.kill(JSON.parse(readFileSync(join(process.env.OPENFILM_HOME, 'run.json'), 'utf8')).pid, 0));
-    } catch {
-      return false;
-    }
-  };
-  if (word === 'open' && !runs()) {
-    console.error('The Studio is not running. Start it first: pominis start');
-    process.exit(1);
-  }
   const inside = ['.dev/ours/packages/openfilm/bin/openfilm.mjs', 'packages/openfilm/bin/openfilm.mjs'].map(at).find(existsSync);
   if (there()) run(process.execPath, [inside, ...(rest.length || word !== 'help' ? [word, ...rest] : ['--help'])]);
   else {

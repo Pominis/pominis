@@ -83,25 +83,30 @@ const ASKS = /^\/api\/(library\/(file|fetch|pages|packs)\b|get\/library\b)/;
    its video, a text about it, a board it was made on, a render in its folder, there is none of, and that is no fault. */
 const NONE = { kept: { kept: [] }, readme: { readme: null, languages: [] }, video: { path: null } };
 const ABOUT = /^\/api\/examples\/[^/]+\/(kept|readme|video)(?:\?|$)/;
+/** Only a page or a program of this computer is answered here; what another website sends goes on to the Studio, which refuses it. */
+const near = ({ headers }) =>
+  /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/.test(headers.host ?? '') &&
+  !/^(?:cross|same)-site$/.test(headers['sec-fetch-site'] ?? '');
 const emit = Server.prototype.emit;
 const kept = () =>
   existsSync(
     join(env.OPENFILM_LIBRARY_CACHE || join(env.OPENFILM_SHARED_HOME || env.OPENFILM_HOME || '', 'library'), 'community/v2/catalog.json'),
   );
 Server.prototype.emit = function (what, req, res, ...rest) {
-  if (what === 'request' && req.url === '/api/library?open') {
+  if (what !== 'request' || !near(req)) return emit.call(this, what, req, res, ...rest);
+  if (req.url === '/api/library?open') {
     asked = true;
     res.writeHead(204);
     res.end();
     return true;
   }
-  const about = what === 'request' && BRAND.community && req.method === 'GET' && ABOUT.exec(req.url)?.[1];
+  const about = BRAND.community && req.method === 'GET' && ABOUT.exec(req.url)?.[1];
   if (about) {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     res.end(JSON.stringify(NONE[about]));
     return true;
   }
-  if (what === 'request' && !asked) {
+  if (!asked) {
     if (ASKS.test(req.url) || (req.url === '/api/library/added' && req.method === 'PUT')) asked = true;
     else if (/^\/api\/library(\/added)?$/.test(req.url) && req.method === 'GET' && !kept()) {
       void import('../../packages/openfilm/studio/server/library.mjs').then(({ libraryAdded, libraryIndex }) => {

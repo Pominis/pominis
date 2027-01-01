@@ -15,6 +15,7 @@ Each place is marked `pominis:`; `git grep "pominis:" -- packages apps plugins/c
 | `apps/desktop/src/pi-steady-prompt.test.mjs` | import, one assertion | The test of the system prompt expects our guidance after OpenFilm's. |
 | `packages/openfilm/src/browser.mjs` | `launch` | Online, a page is captured in the user's own tab instead of a Chromium on the server (`pominis/web/tab/browser.mjs`). Nothing changes on your own computer. |
 | `packages/openfilm/studio/server/community-share.mjs` | `entryComments` | Comments are requested with the account's key, because only viewers who have reached an ending may read them. |
+| `packages/openfilm/studio/server/agent-files.mjs`, its test, and `fetch-repo.mjs`, `fetch-hosted.mjs` where they use it | from OpenFilm 0.6.3 | A project fetched from GitHub or from the community brings no files that tell an assistant what to do. |
 | `packages/openfilm/studio/server/fetch-repo.mjs` | `fetchHostedStory` | "Remix" opens a story, which is a single file (`pominis/community/bring.mjs`). |
 | `packages/openfilm/studio/server/get.mjs` | `RESUMABLE` | The page no longer offers to collect an OpenRouter picture after a failure: there is no job to collect. |
 | | `quoteGet` | Passes on what the service says beside a price. |
@@ -45,7 +46,7 @@ Each place is marked `pominis:`; `git grep "pominis:" -- packages apps plugins/c
 
 ## Other files
 
-- **Rewritten for this project:** `README.md`, `README.zh-CN.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `TRADEMARK.md` (it quotes OpenFilm's trademark rules in full) and `LICENSE` (the AGPL, for our files; [`LICENSING.md`](../LICENSING.md) says which). When a merge touches them, keep ours: `git checkout --ours <file>`.
+- **Rewritten for this project:** `README.md`, `README.zh-CN.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `TRADEMARK.md` and `LICENSE` (the AGPL, for our files; [`LICENSING.md`](../LICENSING.md) says which). When a merge touches them, keep ours: `git checkout --ours <file>`.
 - **OpenFilm's MIT licence** is in `packages/openfilm/LICENSE` and at the end of `THIRD_PARTY_NOTICES.md`; the rest of that file is OpenFilm's, except for one link.
 - **In the published repository**, `skills/openfilm/SKILL.md` is at `packages/openfilm/skill/SKILL.md` and the test that reads it, `packages/openfilm/src/skill-file.test.mjs`, follows; the root `package.json` has our name; and OpenFilm's other translations, logos, design documents, GitHub templates and workflows, changesets and plugin store entries are left out.
 

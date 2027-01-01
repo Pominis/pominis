@@ -4,6 +4,15 @@ Changes that users will notice, newest first. The Studio, the story kit and the 
 
 **Compatibility.** A version 1 story keeps playing in every later player, with the same endings. The [fixtures](story-kit/fixtures) are added to, never changed. A new field may only add something to see or hear, and older players ignore it. Anything that could change where a viewer ends up comes as an extension node or with version 2, and a player that supports version 2 still plays version 1.
 
+## Studio 0.1.2, January 2027
+
+- The app is built from this repository as it stands here, and leads to it: Settings, General.
+- The space bar pauses and goes on in the Play tab, and starts the film on its cover.
+- The first answer of a choice is typed where it stands, and one press on a button is enough while a line is open.
+- Online, a visitor can play the example to its ending, and hears that an account is needed before anything looks like a fault.
+- The search shows the films' pictures and looks among all of them.
+- From a clone: `pominis open`, `pominis skill add` and the other commands use the Studio's own folders, and say so when it is not running.
+
 ## Studio 0.1.1, January 2027
 
 The first public release.

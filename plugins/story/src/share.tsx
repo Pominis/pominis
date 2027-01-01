@@ -778,6 +778,8 @@ function Window({ id, story, onClose }: { id: string; story: Story; onClose(): v
       if (answer?.refused) setSaid({ code: answer.refused.code });
       else if (answer?.job) setNow((one) => ({ ...one, job: answer.job }));
     } catch (error) {
+      // a visitor online has been asked to sign in just now: that is the reason, and no fault
+      if ((window as { openfilmWeb?: { guest?: boolean } }).openfilmWeb?.guest) return setSaid({ code: "sign-in" });
       setSaid({ code: "other", detail: String((error as Error).message) });
     }
   };

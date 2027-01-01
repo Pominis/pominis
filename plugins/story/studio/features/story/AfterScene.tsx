@@ -93,7 +93,19 @@ export function AfterScene({ story, id, readOnly, titleOf, edit, onNew, onLead, 
       field?.select();
     }, 60);
   /** An empty line above closes as soon as one presses elsewhere, and the button moves from under the finger: the press stays its own. */
-  const holds = (event: ReactPointerEvent) => (event.target as HTMLElement).closest("button")?.setPointerCapture(event.pointerId);
+  const holds = (event: ReactPointerEvent) => {
+    const button = (event.target as HTMLElement).closest("button");
+    if (!button) return;
+    const { clientX: x, clientY: y } = event;
+    button.setPointerCapture(event.pointerId);
+    /* drawn away and let go elsewhere it was not meant */
+    const meant = (press: MouseEvent) =>
+      void (press.detail && Math.hypot(press.clientX - x, press.clientY - y) > 24 && press.stopPropagation());
+    button.addEventListener("click", meant, true);
+    button.addEventListener("lostpointercapture", () => window.setTimeout(() => button.removeEventListener("click", meant, true)), {
+      once: true,
+    });
+  };
   const next = (story.nodes[id] as SceneNode).next;
   const to = next !== undefined && Object.hasOwn(story.nodes, next) ? story.nodes[next] : undefined;
 

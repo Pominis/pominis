@@ -3,34 +3,33 @@
  * what somebody notices, one line each, `new`, `improved` or `fixed`, in the five languages. OpenFilm's own notes are in packages/openfilm/CHANGELOG.md.
  */
 export const NEWS = {
-  version: '0.1.1',
+  version: '0.1.2',
   date: '2027-01-01',
   notes: {
     en: [
-      {
-        kind: 'new',
-        text: 'A story you remix brings its prompts: see the words, the model and the reference images of each picture, and draw it again.',
-      },
-      { kind: 'improved', text: 'Assets shows the whole prompt of a picture, ready to copy.' },
+      { kind: 'new', text: 'Pominis Studio is open source. The way to the code is under Settings, General.' },
+      { kind: 'fixed', text: 'The space bar pauses and goes on in Play.' },
+      { kind: 'fixed', text: 'The first answer of a choice can be typed at once.' },
     ],
     'zh-CN': [
-      { kind: 'new', text: '改编别人的作品时，能看到每张画面的提示词、模型和参考图，并可以重画。' },
-      { kind: 'improved', text: '「资产」中显示完整的提示词，可以直接复制。' },
+      { kind: 'new', text: 'Pominis Studio 已开源，可在「设置」的「通用」中查看源代码。' },
+      { kind: 'fixed', text: '在「试玩」中按空格键可以暂停和继续。' },
+      { kind: 'fixed', text: '添加选择后，可以直接输入第一个选项。' },
     ],
     ja: [
-      { kind: 'new', text: '公開された作品を改変すると、画像ごとのプロンプト、モデル、参考画像を確認し、描き直せます。' },
-      { kind: 'improved', text: '「アセット」で画像のプロンプト全文を表示し、コピーできます。' },
+      { kind: 'new', text: 'Pominis Studio はオープンソースになりました。コードへのリンクは「設定」の「一般」にあります。' },
+      { kind: 'fixed', text: '「プレイ」でスペースキーを押すと、一時停止と再開ができます。' },
+      { kind: 'fixed', text: '選択肢を追加すると、最初の答えをすぐに入力できます。' },
     ],
     ko: [
-      { kind: 'new', text: '공개된 작품을 리믹스하면 이미지마다 프롬프트, 모델, 참고 이미지를 확인하고 다시 그릴 수 있습니다.' },
-      { kind: 'improved', text: '에셋에서 이미지의 프롬프트 전체를 보고 복사할 수 있습니다.' },
+      { kind: 'new', text: 'Pominis Studio가 오픈 소스가 되었습니다. 코드 링크는 설정의 일반에 있습니다.' },
+      { kind: 'fixed', text: '플레이에서 스페이스바로 일시 정지하고 다시 이어 볼 수 있습니다.' },
+      { kind: 'fixed', text: '선택지를 추가하면 첫 번째 답을 바로 입력할 수 있습니다.' },
     ],
     es: [
-      {
-        kind: 'new',
-        text: 'Al versionar una historia abierta ves el prompt, el modelo y las imágenes de referencia de cada imagen, y puedes volver a crearla.',
-      },
-      { kind: 'improved', text: 'Recursos muestra el prompt completo de cada imagen, listo para copiar.' },
+      { kind: 'new', text: 'Pominis Studio es de código abierto. El enlace al código está en Ajustes, General.' },
+      { kind: 'fixed', text: 'La barra espaciadora pausa y reanuda en Jugar.' },
+      { kind: 'fixed', text: 'La primera respuesta de una elección se puede escribir al momento.' },
     ],
   },
 };

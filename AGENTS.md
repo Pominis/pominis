@@ -28,7 +28,7 @@ node --test plugins/story/test/<name>.test.mjs
 - Every sentence people read is in English **and** Chinese, in plain words, without names of code. One thing has one name: `story-kit/WORDS.md`.
 - The format (`story-kit/FORMAT.md`): stories of version 1 keep playing with the same endings. A change needs both texts, `story.schema.json` and a new case in `story-kit/fixtures`; a case that is there is never changed.
 - `plugins/story/studio/features/story/core` has no DOM, no Node and no clock: the same code checks and plays a story everywhere.
-- Nothing asks an outside address by itself. No counting, no fonts or scripts from elsewhere.
+- Nothing asks an outside address by itself but the public community for the first page, and the app for a newer version. No counting, no fonts or scripts from elsewhere.
 - A picture, a sound, a font or code of somebody else needs a rule in `REUSE.toml` and a line in `pominis/NOTICE.md`; `node pominis/dev/rights.mjs` looks.
 - No keys, tokens or home folders in any file; `node pominis/dev/secrets.mjs` looks.
 

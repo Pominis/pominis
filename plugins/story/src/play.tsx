@@ -116,6 +116,11 @@ function Front({ src }: { src: string }) {
     />
   );
 }
+/** What was pressed with the mouse to come here, the tab or a way at the side, does not keep the keys: the space bar would press it once more instead of stopping the film. */
+function letGo() {
+  const at = document.activeElement;
+  if (at instanceof HTMLElement && at.closest("[data-workbench-tabs], .pof-play aside") && !at.matches(":focus-visible")) at.blur();
+}
 function Play({ id, story: newest }: { id: string; story: Story }) {
   const t = useT();
   // somebody's story, opened to write one's own ending to it (../../../pominis/page/works.ts)
@@ -193,6 +198,7 @@ function Play({ id, story: newest }: { id: string; story: Story }) {
   const [run, setRun] = useState(0);
   const [scene, setScene] = useState<string | null>(null);
   const begin = (from: From) => {
+    letGo();
     held.current!.at(null); // a beginning is a new play: it has what was made since, also when it is the scene one was in
     const there = from.scene && newest.nodes[from.scene]?.kind === "scene" ? from.scene : null;
     setScene(there);
@@ -201,6 +207,7 @@ function Play({ id, story: newest }: { id: string; story: Story }) {
   };
   useEffect(() => {
     const look = () => {
+      letGo();
       const from = asked();
       if (from) begin(from);
     };
@@ -279,6 +286,19 @@ function Play({ id, story: newest }: { id: string; story: Story }) {
     player.current?.play();
     setOpen(true);
   };
+  // on the cover the space bar is that press, and never the film's under it
+  useEffect(() => {
+    if (!covered) return;
+    const onSpace = (event: KeyboardEvent) => {
+      const at = document.activeElement;
+      if (event.code !== "Space" || event.repeat || (at && at !== document.body && at !== begins.current)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (begins.current?.disabled === false) start();
+    };
+    addEventListener("keydown", onSpace, true);
+    return () => removeEventListener("keydown", onSpace, true);
+  });
   // the first press has the keys once it can be pressed, unless somebody writes in the chat meanwhile
   const begins = useRef<HTMLButtonElement>(null);
   const cut = useCuts(id, newest);
@@ -301,6 +321,7 @@ function Play({ id, story: newest }: { id: string; story: Story }) {
             ref={held_ as never}
             explored={exploration}
             covered={covered}
+            keyboard={covered ? "off" : "page"}
             story={story}
             clips={clips.clips}
             captions={Object.fromEntries(Object.entries(clips.captions).map(([node, said]) => [node, said[heard] ?? []]))}

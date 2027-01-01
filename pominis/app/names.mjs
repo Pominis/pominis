@@ -118,6 +118,33 @@ const LIB = 'packages/openfilm/';
 const js = JSON.stringify;
 const KEEPERS = "['openfilm', 'riverisbuilding']";
 export const RULES = [
+  /* a film whose story lies open may be taken and gone on with: our community says so among what it holds, where OpenFilm's has a word of its own */
+  {
+    file: 'packages/openfilm/studio/server/examples.mjs',
+    from: '...(videoOnly || hosted.remixable === true ? {} : { remixable: false }),',
+    to: "...(videoOnly || hosted.remixable === true || parts.includes('story') ? {} : { remixable: false }),",
+  },
+  /* a command typed in a clone (../cli.mjs) uses the Studio that runs: where there is none it says how to start ours, and starts no editor without our parts beside it */
+  {
+    file: 'packages/openfilm/studio/client.mjs',
+    from: "  const logs = join(studioHome(), 'logs');\n",
+    to: "  if (process.env.POMINIS_STARTS) throw new Error(`The Studio is not running. Start it first: ${process.env.POMINIS_STARTS}`);\n  const logs = join(studioHome(), 'logs');\n",
+  },
+  {
+    file: 'packages/openfilm/bin/openfilm.mjs',
+    from: "  if (cmd === 'open') {\n",
+    to: "  if (cmd === 'open' && !process.env.POMINIS_STARTS) {\n",
+  },
+  {
+    file: 'packages/openfilm/src/open-command.mjs',
+    from: "  if (!existsSync(new URL('../studio/ui/dist/index.html', import.meta.url))) {",
+    to: "  if (!process.env.POMINIS_STARTS && !existsSync(new URL('../studio/ui/dist/index.html', import.meta.url))) {",
+  },
+  {
+    file: 'packages/openfilm/src/open-command.mjs',
+    from: "            : '         open this address in your built-in browser now, or give it to the person'",
+    to: "            : process.env.POMINIS_STARTS ? '         no page of the Studio is open: press Enter in the window it was started in, and open the address it gives'\n            : '         open this address in your built-in browser now, or give it to the person'",
+  },
   /* Assets shows the words a picture was made with, to be read and copied: whole, and not their first 400 letters */
   { file: 'plugins/canvas/made.mjs', from: 'const PROMPT_MAX = 400;', to: 'const PROMPT_MAX = Infinity;' },
   { file: `${SRC}openfilm-command.mjs`, from: 'sq(`${bin}/openfilm`)', to: `sq(\`\${bin}/${COMMAND}\`)` },
