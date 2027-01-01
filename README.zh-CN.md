@@ -72,7 +72,7 @@ npx skills add Pominis/pominis
 
 Claude Code、Codex 等你自己的助手在处理项目时请求许可，Studio 会直接批准，不向你显示该请求。使用前请阅读 [SECURITY.md](SECURITY.md#中文)。
 
-Studio 不收集任何使用数据；在你使用需要联网的功能之前，也不会发起网络请求。只有下载的桌面版会自行检查是否有新版本。
+Studio 不收集任何使用数据。首页会读取公开的社区作品；下载的桌面版还会检查是否有新版本。
 
 ### 文档
 

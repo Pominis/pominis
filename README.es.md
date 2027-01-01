@@ -72,7 +72,7 @@ El asistente puede ser Claude Code, Codex u otro en el que ya hayas iniciado ses
 
 Cuando Claude Code, Codex u otro agente tuyo pide permiso mientras trabaja en un proyecto, el Studio lo concede sin mostrarte la solicitud: lee antes [SECURITY.md](SECURITY.md).
 
-El Studio no recoge datos de uso y no hace peticiones de red hasta que usas algo que las necesita. Solo la app descargada comprueba por sí misma si hay una versión nueva.
+El Studio no recoge datos de uso. La página de inicio lee la comunidad pública; la app descargada comprueba además si hay una versión nueva.
 
 ### Documentación
 
