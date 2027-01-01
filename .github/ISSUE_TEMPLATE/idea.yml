@@ -1,0 +1,10 @@
+name: An idea · 一个想法
+description: What you want to make and cannot yet. 你想做、但现在还做不到的事。
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What do you want to do, and what stops you? · 你想做什么？现在卡在哪里？
+      description: For a change of the format, say which story needs it. 如果要改格式，请说是哪个故事需要它。
+    validations: { required: true }

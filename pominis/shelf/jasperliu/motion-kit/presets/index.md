@@ -1,0 +1,344 @@
+# 预设索引（320 个，按类分节）
+
+> 由 scripts/build.mjs 生成，勿手改；改 scripts/scenes.data.mjs 或本文件的组合表后重跑。
+
+## 字效（50）
+
+- `type.slam.quick` — 砸落·快
+- `type.slam.steady` — 砸落·稳
+- `type.slam.cinema` — 砸落·电影
+- `type.slam.gentle` — 砸落·轻
+- `type.maskUp.quick` — 遮罩上推·快
+- `type.maskUp.steady` — 遮罩上推·稳
+- `type.maskUp.cinema` — 遮罩上推·电影
+- `type.maskUp.gentle` — 遮罩上推·轻
+- `type.rise.quick` — 上浮·快
+- `type.rise.steady` — 上浮·稳
+- `type.rise.cinema` — 上浮·电影
+- `type.rise.gentle` — 上浮·轻
+- `type.typewriter.quick` — 打字机·快
+- `type.typewriter.steady` — 打字机·稳
+- `type.typewriter.cinema` — 打字机·电影
+- `type.typewriter.gentle` — 打字机·轻
+- `type.tracking.quick` — 字距收紧·快
+- `type.tracking.steady` — 字距收紧·稳
+- `type.tracking.cinema` — 字距收紧·电影
+- `type.tracking.gentle` — 字距收紧·轻
+- `type.wipe.quick` — 整块擦入·快
+- `type.wipe.steady` — 整块擦入·稳
+- `type.wipe.cinema` — 整块擦入·电影
+- `type.wipe.gentle` — 整块擦入·轻
+- `type.blur.quick` — 模糊聚焦·快
+- `type.blur.steady` — 模糊聚焦·稳
+- `type.blur.cinema` — 模糊聚焦·电影
+- `type.blur.gentle` — 模糊聚焦·轻
+- `type.flip.quick` — 3D 翻起·快
+- `type.flip.steady` — 3D 翻起·稳
+- `type.flip.cinema` — 3D 翻起·电影
+- `type.flip.gentle` — 3D 翻起·轻
+- `type.cascade.quick` — 层次涌入·快
+- `type.cascade.steady` — 层次涌入·稳
+- `type.cascade.cinema` — 层次涌入·电影
+- `type.cascade.gentle` — 层次涌入·轻
+- `type.wave.quick` — 波浪·快
+- `type.wave.steady` — 波浪·稳
+- `type.wave.cinema` — 波浪·电影
+- `type.wave.gentle` — 波浪·轻
+- `type.fade.quick` — 淡入·快
+- `type.fade.steady` — 淡入·稳
+- `type.fade.cinema` — 淡入·电影
+- `type.fade.gentle` — 淡入·轻
+- `type.maskBlock.quick` — 遮罩块·快
+- `type.maskBlock.steady` — 遮罩块·稳
+- `type.maskBlock.cinema` — 遮罩块·电影
+- `type.maskBlock.gentle` — 遮罩块·轻
+- `type.hero` — 大标题·逐字
+- `type.heroLines` — 大标题·逐行
+
+## 版面（50）
+
+- `layout.title.left` — 标题卡·左对齐
+- `layout.title.center` — 标题卡·居中
+- `layout.title.right` — 标题卡·右对齐
+- `layout.title.big` — 标题卡·大字
+- `layout.title.small` — 标题卡·小字
+- `layout.chapter.left` — 章节卡·左对齐
+- `layout.chapter.center` — 章节卡·居中
+- `layout.chapter.right` — 章节卡·右对齐
+- `layout.chapter.big` — 章节卡·大字
+- `layout.chapter.small` — 章节卡·小字
+- `layout.quote.left` — 引言卡·左对齐
+- `layout.quote.center` — 引言卡·居中
+- `layout.quote.right` — 引言卡·右对齐
+- `layout.quote.big` — 引言卡·大字
+- `layout.quote.small` — 引言卡·小字
+- `layout.bigNumber.left` — 大数字·左对齐
+- `layout.bigNumber.center` — 大数字·居中
+- `layout.bigNumber.right` — 大数字·右对齐
+- `layout.bigNumber.big` — 大数字·大字
+- `layout.bigNumber.small` — 大数字·小字
+- `layout.kpiWall.left` — KPI 墙·左对齐
+- `layout.kpiWall.center` — KPI 墙·居中
+- `layout.kpiWall.right` — KPI 墙·右对齐
+- `layout.kpiWall.big` — KPI 墙·大字
+- `layout.kpiWall.small` — KPI 墙·小字
+- `layout.list.left` — 清单·左对齐
+- `layout.list.center` — 清单·居中
+- `layout.list.right` — 清单·右对齐
+- `layout.list.big` — 清单·大字
+- `layout.list.small` — 清单·小字
+- `layout.timeline.left` — 年份轴·左对齐
+- `layout.timeline.center` — 年份轴·居中
+- `layout.timeline.right` — 年份轴·右对齐
+- `layout.timeline.big` — 年份轴·大字
+- `layout.timeline.small` — 年份轴·小字
+- `layout.compare.left` — 对比·左对齐
+- `layout.compare.center` — 对比·居中
+- `layout.compare.right` — 对比·右对齐
+- `layout.compare.big` — 对比·大字
+- `layout.compare.small` — 对比·小字
+- `layout.endcard.left` — 片尾卡·左对齐
+- `layout.endcard.center` — 片尾卡·居中
+- `layout.endcard.right` — 片尾卡·右对齐
+- `layout.endcard.big` — 片尾卡·大字
+- `layout.endcard.small` — 片尾卡·小字
+- `layout.lowerThird.left` — 下三分之一·左对齐
+- `layout.lowerThird.center` — 下三分之一·居中
+- `layout.lowerThird.right` — 下三分之一·右对齐
+- `layout.lowerThird.big` — 下三分之一·大字
+- `layout.lowerThird.small` — 下三分之一·小字
+
+## 图表（50）
+
+- `chart.barsV.accent` — 柱状·强调
+- `chart.barsV.mono` — 柱状·单色
+- `chart.barsV.outline` — 柱状·描边
+- `chart.barsV.dual` — 柱状·双色
+- `chart.barsV.bold` — 柱状·粗重
+- `chart.barsH.accent` — 横条·强调
+- `chart.barsH.mono` — 横条·单色
+- `chart.barsH.outline` — 横条·描边
+- `chart.barsH.dual` — 横条·双色
+- `chart.barsH.bold` — 横条·粗重
+- `chart.line.accent` — 折线·强调
+- `chart.line.mono` — 折线·单色
+- `chart.line.outline` — 折线·描边
+- `chart.line.dual` — 折线·双色
+- `chart.line.bold` — 折线·粗重
+- `chart.area.accent` — 面积·强调
+- `chart.area.mono` — 面积·单色
+- `chart.area.outline` — 面积·描边
+- `chart.area.dual` — 面积·双色
+- `chart.area.bold` — 面积·粗重
+- `chart.donut.accent` — 环形·强调
+- `chart.donut.mono` — 环形·单色
+- `chart.donut.outline` — 环形·描边
+- `chart.donut.dual` — 环形·双色
+- `chart.donut.bold` — 环形·粗重
+- `chart.gauge.accent` — 表盘·强调
+- `chart.gauge.mono` — 表盘·单色
+- `chart.gauge.outline` — 表盘·描边
+- `chart.gauge.dual` — 表盘·双色
+- `chart.gauge.bold` — 表盘·粗重
+- `chart.stacked.accent` — 堆叠·强调
+- `chart.stacked.mono` — 堆叠·单色
+- `chart.stacked.outline` — 堆叠·描边
+- `chart.stacked.dual` — 堆叠·双色
+- `chart.stacked.bold` — 堆叠·粗重
+- `chart.funnel.accent` — 漏斗·强调
+- `chart.funnel.mono` — 漏斗·单色
+- `chart.funnel.outline` — 漏斗·描边
+- `chart.funnel.dual` — 漏斗·双色
+- `chart.funnel.bold` — 漏斗·粗重
+- `chart.heat.accent` — 热力·强调
+- `chart.heat.mono` — 热力·单色
+- `chart.heat.outline` — 热力·描边
+- `chart.heat.dual` — 热力·双色
+- `chart.heat.bold` — 热力·粗重
+- `chart.spark.accent` — 迷你走势·强调
+- `chart.spark.mono` — 迷你走势·单色
+- `chart.spark.outline` — 迷你走势·描边
+- `chart.spark.dual` — 迷你走势·双色
+- `chart.spark.bold` — 迷你走势·粗重
+
+## 表格（50）
+
+- `table.plain.compact` — 基础·紧凑
+- `table.plain.normal` — 基础·常规
+- `table.plain.airy` — 基础·疏朗
+- `table.plain.hot` — 基础·高亮行
+- `table.plain.head` — 基础·无表头
+- `table.zebra.compact` — 斑马·紧凑
+- `table.zebra.normal` — 斑马·常规
+- `table.zebra.airy` — 斑马·疏朗
+- `table.zebra.hot` — 斑马·高亮行
+- `table.zebra.head` — 斑马·无表头
+- `table.ruled.compact` — 网格线·紧凑
+- `table.ruled.normal` — 网格线·常规
+- `table.ruled.airy` — 网格线·疏朗
+- `table.ruled.hot` — 网格线·高亮行
+- `table.ruled.head` — 网格线·无表头
+- `table.card.compact` — 卡片·紧凑
+- `table.card.normal` — 卡片·常规
+- `table.card.airy` — 卡片·疏朗
+- `table.card.hot` — 卡片·高亮行
+- `table.card.head` — 卡片·无表头
+- `table.pill.compact` — 胶囊高亮·紧凑
+- `table.pill.normal` — 胶囊高亮·常规
+- `table.pill.airy` — 胶囊高亮·疏朗
+- `table.pill.hot` — 胶囊高亮·高亮行
+- `table.pill.head` — 胶囊高亮·无表头
+- `table.heat.compact` — 热力底色·紧凑
+- `table.heat.normal` — 热力底色·常规
+- `table.heat.airy` — 热力底色·疏朗
+- `table.heat.hot` — 热力底色·高亮行
+- `table.heat.head` — 热力底色·无表头
+- `table.barcell.compact` — 格内条·紧凑
+- `table.barcell.normal` — 格内条·常规
+- `table.barcell.airy` — 格内条·疏朗
+- `table.barcell.hot` — 格内条·高亮行
+- `table.barcell.head` — 格内条·无表头
+- `table.rank.compact` — 排名·紧凑
+- `table.rank.normal` — 排名·常规
+- `table.rank.airy` — 排名·疏朗
+- `table.rank.hot` — 排名·高亮行
+- `table.rank.head` — 排名·无表头
+- `table.delta.compact` — 涨跌·紧凑
+- `table.delta.normal` — 涨跌·常规
+- `table.delta.airy` — 涨跌·疏朗
+- `table.delta.hot` — 涨跌·高亮行
+- `table.delta.head` — 涨跌·无表头
+- `table.matrix.compact` — 矩阵·紧凑
+- `table.matrix.normal` — 矩阵·常规
+- `table.matrix.airy` — 矩阵·疏朗
+- `table.matrix.hot` — 矩阵·高亮行
+- `table.matrix.head` — 矩阵·无表头
+
+## 转场（50）
+
+- `transition.wipe.dark` — 擦除·暗场
+- `transition.wipe.up` — 擦除·上行
+- `transition.wipe.accent` — 擦除·强调色
+- `transition.wipe.white` — 擦除·白场
+- `transition.wipe.panel` — 擦除·深灰
+- `transition.iris.dark` — 光圈·暗场
+- `transition.iris.up` — 光圈·上行
+- `transition.iris.accent` — 光圈·强调色
+- `transition.iris.white` — 光圈·白场
+- `transition.iris.panel` — 光圈·深灰
+- `transition.blinds.dark` — 百叶·暗场
+- `transition.blinds.up` — 百叶·上行
+- `transition.blinds.accent` — 百叶·强调色
+- `transition.blinds.white` — 百叶·白场
+- `transition.blinds.panel` — 百叶·深灰
+- `transition.flash.dark` — 闪白·暗场
+- `transition.flash.up` — 闪白·上行
+- `transition.flash.accent` — 闪白·强调色
+- `transition.flash.white` — 闪白·白场
+- `transition.flash.panel` — 闪白·深灰
+- `transition.push.dark` — 上推·暗场
+- `transition.push.up` — 上推·上行
+- `transition.push.accent` — 上推·强调色
+- `transition.push.white` — 上推·白场
+- `transition.push.panel` — 上推·深灰
+- `transition.zoom.dark` — 缩放·暗场
+- `transition.zoom.up` — 缩放·上行
+- `transition.zoom.accent` — 缩放·强调色
+- `transition.zoom.white` — 缩放·白场
+- `transition.zoom.panel` — 缩放·深灰
+- `transition.curtain.dark` — 上下合·暗场
+- `transition.curtain.up` — 上下合·上行
+- `transition.curtain.accent` — 上下合·强调色
+- `transition.curtain.white` — 上下合·白场
+- `transition.curtain.panel` — 上下合·深灰
+- `transition.grid.dark` — 网格·暗场
+- `transition.grid.up` — 网格·上行
+- `transition.grid.accent` — 网格·强调色
+- `transition.grid.white` — 网格·白场
+- `transition.grid.panel` — 网格·深灰
+- `transition.pixel.dark` — 像素块·暗场
+- `transition.pixel.up` — 像素块·上行
+- `transition.pixel.accent` — 像素块·强调色
+- `transition.pixel.white` — 像素块·白场
+- `transition.pixel.panel` — 像素块·深灰
+- `transition.dissolve.dark` — 溶解·暗场
+- `transition.dissolve.up` — 溶解·上行
+- `transition.dissolve.accent` — 溶解·强调色
+- `transition.dissolve.white` — 溶解·白场
+- `transition.dissolve.panel` — 溶解·深灰
+
+## 质感（50）
+
+- `texture.grain.subtle` — 噪点·轻
+- `texture.grain.normal` — 噪点·中
+- `texture.grain.strong` — 噪点·重
+- `texture.grain.dense` — 噪点·密
+- `texture.grain.wide` — 噪点·疏
+- `texture.vignette.subtle` — 暗角·轻
+- `texture.vignette.normal` — 暗角·中
+- `texture.vignette.strong` — 暗角·重
+- `texture.vignette.dense` — 暗角·密
+- `texture.vignette.wide` — 暗角·疏
+- `texture.grid.subtle` — 网格·轻
+- `texture.grid.normal` — 网格·中
+- `texture.grid.strong` — 网格·重
+- `texture.grid.dense` — 网格·密
+- `texture.grid.wide` — 网格·疏
+- `texture.dots.subtle` — 点阵·轻
+- `texture.dots.normal` — 点阵·中
+- `texture.dots.strong` — 点阵·重
+- `texture.dots.dense` — 点阵·密
+- `texture.dots.wide` — 点阵·疏
+- `texture.scanlines.subtle` — 扫描线·轻
+- `texture.scanlines.normal` — 扫描线·中
+- `texture.scanlines.strong` — 扫描线·重
+- `texture.scanlines.dense` — 扫描线·密
+- `texture.scanlines.wide` — 扫描线·疏
+- `texture.gradient.subtle` — 斜向光·轻
+- `texture.gradient.normal` — 斜向光·中
+- `texture.gradient.strong` — 斜向光·重
+- `texture.gradient.dense` — 斜向光·密
+- `texture.gradient.wide` — 斜向光·疏
+- `texture.paper.subtle` — 纸纹·轻
+- `texture.paper.normal` — 纸纹·中
+- `texture.paper.strong` — 纸纹·重
+- `texture.paper.dense` — 纸纹·密
+- `texture.paper.wide` — 纸纹·疏
+- `texture.halation.subtle` — 光晕·轻
+- `texture.halation.normal` — 光晕·中
+- `texture.halation.strong` — 光晕·重
+- `texture.halation.dense` — 光晕·密
+- `texture.halation.wide` — 光晕·疏
+- `texture.chromatic.subtle` — 色散·轻
+- `texture.chromatic.normal` — 色散·中
+- `texture.chromatic.strong` — 色散·重
+- `texture.chromatic.dense` — 色散·密
+- `texture.chromatic.wide` — 色散·疏
+- `texture.wash.subtle` — 上下压暗·轻
+- `texture.wash.normal` — 上下压暗·中
+- `texture.wash.strong` — 上下压暗·重
+- `texture.wash.dense` — 上下压暗·密
+- `texture.wash.wide` — 上下压暗·疏
+
+## 场景配方（20）
+
+- `scene.open.chapterChart` — 章节→柱状·快
+- `scene.open.titleLead` — 大标题·开场
+- `scene.open.question` — 提问→回答
+- `scene.stats.kpiTrio` — KPI 三连·开篇
+- `scene.stats.bigNumber` — 大数字·砸落
+- `scene.stats.gauge` — 表盘·完成度
+- `scene.chart.line` — 折线故事·稳
+- `scene.chart.bars` — 横条·排名
+- `scene.chart.area` — 面积·累积
+- `scene.chart.donut` — 环形·占比
+- `scene.chart.funnel` — 漏斗·转化
+- `scene.chart.heat` — 热力·时段
+- `scene.table.rank` — 榜单表·排名
+- `scene.table.matrix` — 矩阵表·对照
+- `scene.compare.two` — 前后对比·双栏
+- `scene.list.takeaways` — 三件事·清单
+- `scene.quote.full` — 引言·整屏
+- `scene.timeline.story` — 年份轴·三节点
+- `scene.lowerThird` — 下三分之一·人物
+- `scene.endcard.cta` — 片尾·行动

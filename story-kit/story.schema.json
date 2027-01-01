@@ -1,0 +1,485 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://raw.githubusercontent.com/Pominis/pominis/main/story-kit/story.schema.json",
+ "title": "Pominis Story format, version 1",
+ "$comment": "Names, types and required fields of manifest.json (sections 2 to 5 and 9 of FORMAT.md). A draft may leave out storyId, clips and files; a published story also matches #/$defs/published. The schema is closed so that a checker reports unknown fields; a player ignores them. What no schema can say is a rule of the text only: whether a link leads somewhere, an id is used twice, a text contains the default language, how a line of a text is counted, in which order pictures come, the size of files, how deep one thing lies in another.",
+ "type": "object",
+ "required": ["format", "formatVersion", "episode", "languages", "start", "nodes"],
+ "properties": {
+  "$schema": {"type": "string"},
+  "format": {"const": "interactive-story"},
+  "formatVersion": {"const": 1},
+  "storyId": {"$ref": "#/$defs/storyId"},
+  "url": {"$ref": "#/$defs/address"},
+  "series": {
+   "type": "object",
+   "required": ["id", "title"],
+   "properties": {"id": {"$ref": "#/$defs/id"}, "title": {"$ref": "#/$defs/text"}, "x": true},
+   "additionalProperties": false
+  },
+  "episode": {
+   "type": "object",
+   "required": ["title", "aspect"],
+   "properties": {
+    "title": {"$ref": "#/$defs/text"},
+    "aspect": {"enum": ["9:16", "16:9"]},
+    "id": {"$ref": "#/$defs/id"},
+    "number": {"type": "integer"},
+    "synopsis": {"$ref": "#/$defs/text"},
+    "genre": {"$ref": "#/$defs/label"},
+    "next": {"$ref": "#/$defs/storyId"},
+    "x": true
+   },
+   "additionalProperties": false
+  },
+  "languages": {
+   "type": "object",
+   "required": ["default"],
+   "properties": {"default": {"$ref": "#/$defs/language"}, "text": {"type": "array", "items": {"$ref": "#/$defs/language"}}, "x": true},
+   "additionalProperties": false
+  },
+  "credits": {
+   "type": "object",
+   "properties": {"author": {"$ref": "#/$defs/text"}, "url": {"$ref": "#/$defs/address"}, "license": {"type": "string"}, "remix": {"type": "boolean"}, "ai": {"enum": ["none", "assisted", "generated"]}, "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}}, "tool": {"type": "object", "required": ["name"], "properties": {"name": {"$ref": "#/$defs/label"}, "url": {"$ref": "#/$defs/address"}, "x": true}, "additionalProperties": false}, "x": true},
+   "additionalProperties": false
+  },
+  "parents": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/parent"}},
+  "cover": {"$ref": "#/$defs/pictureFile"},
+  "seconds": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "exclusiveMinimum": 0}},
+  "people": {"type": "array", "maxItems": 200, "items": {"$ref": "#/$defs/person"}},
+  "variables": {"type": "object", "propertyNames": {"$ref": "#/$defs/id"}, "maxProperties": 200, "additionalProperties": {"$ref": "#/$defs/variable"}},
+  "start": {"$ref": "#/$defs/id"},
+  "nodes": {"type": "object", "propertyNames": {"$ref": "#/$defs/id"}, "maxProperties": 2000, "additionalProperties": {"$ref": "#/$defs/node"}},
+  "notes": {
+   "type": "object",
+   "properties": {"truth": {"$ref": "#/$defs/text"}, "style": {"$ref": "#/$defs/text"}, "cast": {"type": "array", "maxItems": 200, "items": {"$ref": "#/$defs/member"}}, "x": true},
+   "additionalProperties": false
+  },
+  "clips": {"type": "object", "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/clip"}},
+  "pictures": {"type": "object", "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/picture"}}},
+  "music": {"type": "object", "propertyNames": {"allOf": [{"$ref": "#/$defs/id"}, {"not": {"const": "silence"}}]}, "additionalProperties": {"$ref": "#/$defs/loop"}},
+  "sounds": {"type": "object", "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/sound"}}},
+  "voices": {
+   "type": "object",
+   "propertyNames": {"$ref": "#/$defs/id"},
+   "additionalProperties": {
+    "type": "object",
+    "propertyNames": {"$ref": "#/$defs/language"},
+    "additionalProperties": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/soundFile"}, {"type": "null"}]}}
+   }
+  },
+  "files": {"type": "array", "maxItems": 20000, "items": {"$ref": "#/$defs/file"}},
+  "x": true
+ },
+ "additionalProperties": false,
+ "$defs": {
+  "published": {"required": ["storyId", "clips", "files"]},
+  "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$"},
+  "storyId": {"type": "string", "pattern": "^[a-z0-9]{4,64}$"},
+  "address": {"type": "string", "maxLength": 500, "pattern": "^https://[A-Za-z0-9.-]+(?::[0-9]{1,5})?(?:[/?#](?:(?![<>\"'`\\\\])[!-~])*)?$"},
+  "parent": {
+   "type": "object",
+   "required": ["title"],
+   "properties": {"storyId": {"$ref": "#/$defs/storyId"}, "title": {"$ref": "#/$defs/text"}, "author": {"$ref": "#/$defs/label"}, "url": {"$ref": "#/$defs/address"}, "options": {"type": "array", "maxItems": 100, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}\\.[a-z][a-z0-9_]{0,31}$"}}, "x": true},
+   "additionalProperties": false
+  },
+  "member": {
+   "type": "object",
+   "required": ["name"],
+   "properties": {
+    "name": {"$ref": "#/$defs/label"},
+    "kind": {"enum": ["person", "place", "thing", "narrator"]},
+    "you": {"type": "boolean"},
+    "about": {"$ref": "#/$defs/text"},
+    "look": {"$ref": "#/$defs/text"},
+    "picture": {"$ref": "#/$defs/imageFile"},
+    "voice": {"$ref": "#/$defs/text"},
+    "voices": {
+     "type": "object",
+     "propertyNames": {"$ref": "#/$defs/language"},
+     "additionalProperties": {
+      "type": "object",
+      "required": ["service", "id"],
+      "properties": {"service": {"type": "string"}, "id": {"type": "string"}, "name": {"type": "string"}, "x": true},
+      "additionalProperties": false
+     }
+    },
+    "x": true
+   },
+   "additionalProperties": false
+  },
+  "language": {
+   "type": "string",
+   "maxLength": 35,
+   "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*$"
+  },
+  "text": {
+   "anyOf": [
+    {"type": "string", "maxLength": 2000},
+    {"type": "object", "propertyNames": {"$ref": "#/$defs/language"}, "additionalProperties": {"type": "string", "maxLength": 2000}}
+   ]
+  },
+  "line": {
+   "anyOf": [
+    {"type": "string", "maxLength": 200},
+    {"type": "object", "propertyNames": {"$ref": "#/$defs/language"}, "additionalProperties": {"type": "string", "maxLength": 200}}
+   ]
+  },
+  "label": {
+   "anyOf": [
+    {"type": "string", "maxLength": 80},
+    {"type": "object", "propertyNames": {"$ref": "#/$defs/language"}, "additionalProperties": {"type": "string", "maxLength": 80}}
+   ]
+  },
+  "soundFile": {"allOf": [{"$ref": "#/$defs/path"}, {"type": "string", "pattern": "^audio/.+\\.m4a$"}]},
+  "imageFile": {"allOf": [{"$ref": "#/$defs/path"}, {"type": "string", "pattern": "^images/.+\\.(?:jpg|png|webp)$"}]},
+  "pictureFile": {
+   "anyOf": [{"$ref": "#/$defs/imageFile"}, {"type": "object", "propertyNames": {"$ref": "#/$defs/language"}, "additionalProperties": {"$ref": "#/$defs/imageFile"}}]
+  },
+  "videoFile": {"allOf": [{"$ref": "#/$defs/path"}, {"type": "string", "pattern": "^clips/.+\\.mp4$"}]},
+  "path": {"type": "string", "maxLength": 120, "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]*(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$"},
+  "variable": {
+   "type": "object",
+   "required": ["type"],
+   "properties": {"type": {"enum": ["int", "bool", "enum"]}},
+   "allOf": [
+    {
+     "if": {"properties": {"type": {"const": "int"}}},
+     "then": {
+      "type": "object",
+      "required": ["initial", "min", "max"],
+      "properties": {
+       "type": true,
+       "initial": {"type": "integer"},
+       "min": {"type": "integer"},
+       "max": {"type": "integer"},
+       "carry": {"enum": ["in", "out", "both"]},
+       "x": true
+      },
+      "additionalProperties": false
+     }
+    },
+    {
+     "if": {"properties": {"type": {"const": "bool"}}},
+     "then": {
+      "type": "object",
+      "required": ["initial"],
+      "properties": {"type": true, "initial": {"type": "boolean"}, "carry": {"enum": ["in", "out", "both"]}, "x": true},
+      "additionalProperties": false
+     }
+    },
+    {
+     "if": {"properties": {"type": {"const": "enum"}}},
+     "then": {
+      "type": "object",
+      "required": ["initial", "values"],
+      "properties": {
+       "type": true,
+       "initial": {"$ref": "#/$defs/id"},
+       "carry": {"enum": ["in", "out", "both"]},
+       "values": {"type": "array", "minItems": 2, "maxItems": 32, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+       "x": true
+      },
+      "additionalProperties": false
+     }
+    }
+   ]
+  },
+  "condition": {
+   "oneOf": [
+    {"type": "object", "required": ["all"], "properties": {"all": {"$ref": "#/$defs/conditions"}, "x": true}, "additionalProperties": false},
+    {"type": "object", "required": ["any"], "properties": {"any": {"$ref": "#/$defs/conditions"}, "x": true}, "additionalProperties": false},
+    {"type": "object", "required": ["not"], "properties": {"not": {"$ref": "#/$defs/condition"}, "x": true}, "additionalProperties": false},
+    {"type": "object", "required": ["visited"], "properties": {"visited": {"$ref": "#/$defs/id"}, "x": true}, "additionalProperties": false},
+    {
+     "type": "object",
+     "required": ["picked"],
+     "properties": {"picked": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}\\.[a-z][a-z0-9_]{0,31}$"}, "x": true},
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "required": ["var", "is", "value"],
+     "properties": {"var": {"$ref": "#/$defs/id"}, "is": {"$ref": "#/$defs/operator"}, "value": {"type": ["integer", "boolean", "string"]}, "x": true},
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "required": ["var", "is", "other"],
+     "properties": {"var": {"$ref": "#/$defs/id"}, "is": {"$ref": "#/$defs/operator"}, "other": {"$ref": "#/$defs/id"}, "x": true},
+     "additionalProperties": false
+    }
+   ]
+  },
+  "conditions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/condition"}},
+  "operator": {"enum": ["==", "!=", "<", "<=", ">", ">="]},
+  "changes": {
+   "type": "array",
+   "items": {
+    "oneOf": [
+     {
+      "type": "object",
+      "required": ["set", "to"],
+      "properties": {"set": {"$ref": "#/$defs/id"}, "to": {"type": ["integer", "boolean", "string"]}, "once": {"type": "boolean"}, "x": true},
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": ["add", "by"],
+      "properties": {"add": {"$ref": "#/$defs/id"}, "by": {"type": "integer"}, "once": {"type": "boolean"}, "x": true},
+      "additionalProperties": false
+     }
+    ]
+   }
+  },
+  "node": {
+   "type": "object",
+   "required": ["kind"],
+   "properties": {"kind": {"anyOf": [{"enum": ["scene", "choice", "branch", "ending"]}, {"type": "string", "pattern": "^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)+$"}]}},
+   "allOf": [
+    {"if": {"properties": {"kind": {"const": "scene"}}}, "then": {"$ref": "#/$defs/scene"}},
+    {"if": {"properties": {"kind": {"const": "choice"}}}, "then": {"$ref": "#/$defs/choice"}},
+    {"if": {"properties": {"kind": {"const": "branch"}}}, "then": {"$ref": "#/$defs/branch"}},
+    {"if": {"properties": {"kind": {"const": "ending"}}}, "then": {"$ref": "#/$defs/ending"}},
+    {"if": {"properties": {"kind": {"type": "string", "pattern": "\\."}}}, "then": {"$ref": "#/$defs/extension"}}
+   ]
+  },
+  "scene": {
+   "type": "object",
+   "required": ["next"],
+   "properties": {
+    "kind": true,
+    "title": {"$ref": "#/$defs/text"},
+    "text": {"$ref": "#/$defs/text"},
+    "music": {"$ref": "#/$defs/id"},
+    "do": {"$ref": "#/$defs/changes"},
+    "next": {"$ref": "#/$defs/id"},
+    "choiceAt": {"enum": ["tail", "end"]},
+    "x": true
+   },
+   "additionalProperties": false
+  },
+  "choice": {
+   "type": "object",
+   "required": ["options"],
+   "properties": {
+    "kind": true,
+    "title": {"$ref": "#/$defs/text"},
+    "prompt": {"$ref": "#/$defs/line"},
+    "timer": {"type": "integer", "minimum": 2, "maximum": 60},
+    "default": {"$ref": "#/$defs/id"},
+    "timeout": {
+     "type": "object",
+     "required": ["to"],
+     "properties": {"to": {"$ref": "#/$defs/id"}, "do": {"$ref": "#/$defs/changes"}, "x": true},
+     "additionalProperties": false
+    },
+    "options": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"$ref": "#/$defs/option"}},
+    "x": true
+   },
+   "additionalProperties": false,
+   "if": {"required": ["timer"]},
+   "then": {"oneOf": [{"required": ["default"]}, {"required": ["timeout"]}]},
+   "else": {"not": {"required": ["timeout"]}}
+  },
+  "option": {
+   "type": "object",
+   "required": ["id", "label", "to"],
+   "properties": {
+    "id": {"allOf": [{"$ref": "#/$defs/id"}, {"not": {"const": "timeout"}}]},
+    "label": {"$ref": "#/$defs/label"},
+    "place": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/share"}},
+    "to": {"$ref": "#/$defs/id"},
+    "do": {"$ref": "#/$defs/changes"},
+    "if": {"$ref": "#/$defs/condition"},
+    "otherwise": {"enum": ["hidden", "locked"]},
+    "lockedText": {"$ref": "#/$defs/label"},
+    "notice": {"$ref": "#/$defs/line"},
+    "x": true
+   },
+   "additionalProperties": false
+  },
+  "branch": {
+   "type": "object",
+   "required": ["cases", "else"],
+   "properties": {
+    "kind": true,
+    "title": {"$ref": "#/$defs/text"},
+    "cases": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": ["if", "to"],
+      "properties": {"if": {"$ref": "#/$defs/condition"}, "to": {"$ref": "#/$defs/id"}, "x": true},
+      "additionalProperties": false
+     }
+    },
+    "else": {"$ref": "#/$defs/id"},
+    "x": true
+   },
+   "additionalProperties": false
+  },
+  "ending": {
+   "type": "object",
+   "required": ["title"],
+   "properties": {
+    "kind": true,
+    "title": {"$ref": "#/$defs/text"},
+    "summary": {"$ref": "#/$defs/text"},
+    "author": {"$ref": "#/$defs/label"},
+    "do": {"$ref": "#/$defs/changes"},
+    "hidden": {"type": "boolean"},
+    "setback": {"type": "boolean"},
+    "continues": {"type": "boolean"},
+    "next": {"$ref": "#/$defs/storyId"},
+    "remarks": {
+     "type": "array",
+     "maxItems": 9,
+     "items": {
+      "type": "object",
+      "required": ["by", "text"],
+      "properties": {"by": {"$ref": "#/$defs/label"}, "text": {"$ref": "#/$defs/line"}, "if": {"$ref": "#/$defs/condition"}, "x": true},
+      "additionalProperties": false
+     }
+    },
+    "after": {"$ref": "#/$defs/id"},
+    "x": true
+   },
+   "allOf": [
+    {
+     "if": {"required": ["setback"], "properties": {"setback": {"const": true}}},
+     "then": {"properties": {"do": false, "hidden": false, "continues": false, "next": false, "remarks": false, "after": false}}
+    },
+    {"if": {"required": ["next"]}, "then": {"required": ["continues"], "properties": {"continues": {"const": true}}}}
+   ],
+   "additionalProperties": false
+  },
+  "extension": {
+   "type": "object",
+   "required": ["version", "outcomes", "fallback"],
+   "properties": {
+    "kind": true,
+    "title": {"$ref": "#/$defs/text"},
+    "version": {"type": "integer", "minimum": 1},
+    "config": {"type": "object"},
+    "outcomes": {
+     "type": "object",
+     "propertyNames": {"$ref": "#/$defs/id"},
+     "minProperties": 1,
+     "additionalProperties": {"type": "object", "properties": {"to": {"$ref": "#/$defs/id"}, "do": {"$ref": "#/$defs/changes"}, "x": true}, "additionalProperties": false}
+    },
+    "fallback": {
+     "type": "object",
+     "required": ["outcome", "text"],
+     "properties": {"outcome": {"$ref": "#/$defs/id"}, "text": {"$ref": "#/$defs/text"}, "x": true},
+     "additionalProperties": false
+    },
+    "x": true
+   },
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {"properties": {"kind": {"const": "std.message"}, "version": {"const": 1}}},
+     "then": {"required": ["config"], "properties": {"config": {"$ref": "#/$defs/message"}}}
+    }
+   ]
+  },
+  "message": {
+   "type": "object",
+   "required": ["character", "message", "replies"],
+   "properties": {
+    "character": {"$ref": "#/$defs/label"},
+    "message": {"$ref": "#/$defs/text"},
+    "replies": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 3,
+     "items": {
+      "type": "object",
+      "required": ["id", "label"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "label": {"$ref": "#/$defs/label"}, "answer": {"$ref": "#/$defs/text"}, "x": true},
+      "additionalProperties": false
+     }
+    },
+    "x": true
+   },
+   "additionalProperties": false
+  },
+  "share": {"type": "number", "minimum": 0, "maximum": 1},
+  "look": {
+   "$comment": "What our player knows of it; another one leaves out what it does not: scale (against the size of a line; 1 is as large), color, fill (a linear-gradient in place of a color), font, weight, italic, underline, spacing (between letters, in em), leading (from row to row, against their size), align (left, center, right), edge ([width in em, color]), box (the color behind the words), shadow, place ({left, width, top or bottom, middle}, shares of the picture). Colors, gradients and shadows are written as in CSS.",
+   "type": "object"
+  },
+  "clip": {
+   "type": "object",
+   "required": ["file", "seconds"],
+   "properties": {
+    "file": {"$ref": "#/$defs/videoFile"},
+    "seconds": {"type": "number", "exclusiveMinimum": 0},
+    "captions": {
+     "type": "object",
+     "propertyNames": {"$ref": "#/$defs/language"},
+     "additionalProperties": {"allOf": [{"$ref": "#/$defs/path"}, {"type": "string", "pattern": "^subs/.+\\.vtt$"}]}
+    },
+    "spoken": {"$ref": "#/$defs/language"},
+    "music": {"type": "boolean"},
+    "captionLook": {
+     "type": "object",
+     "properties": {"all": {"$ref": "#/$defs/look"}, "own": {"type": "object", "additionalProperties": {"$ref": "#/$defs/look"}}, "x": true},
+     "additionalProperties": false
+    },
+    "x": true
+   },
+   "additionalProperties": false
+  },
+  "picture": {
+   "type": "object",
+   "required": ["file"],
+   "properties": {
+    "file": {"$ref": "#/$defs/pictureFile"},
+    "video": {
+     "anyOf": [{"$ref": "#/$defs/videoFile"}, {"type": "object", "propertyNames": {"$ref": "#/$defs/language"}, "additionalProperties": {"$ref": "#/$defs/videoFile"}}]
+    },
+    "from": {"type": "integer", "minimum": 1},
+    "at": {"$ref": "#/$defs/share"},
+    "stays": {"type": "number", "exclusiveMinimum": 0, "maximum": 600},
+    "dissolve": {"type": "boolean"},
+    "alt": {"$ref": "#/$defs/line"},
+    "x": true
+   },
+   "additionalProperties": false
+  },
+  "loop": {
+   "type": "object",
+   "required": ["file", "seconds"],
+   "properties": {"file": {"$ref": "#/$defs/soundFile"}, "seconds": {"type": "number", "exclusiveMinimum": 0}, "x": true},
+   "additionalProperties": false
+  },
+  "sound": {
+   "type": "object",
+   "required": ["file"],
+   "properties": {"file": {"$ref": "#/$defs/soundFile"}, "from": {"type": "integer", "minimum": 1}, "at": {"$ref": "#/$defs/share"}, "loop": {"type": "boolean"}, "seconds": {"type": "number", "exclusiveMinimum": 0}, "x": true},
+   "if": {"properties": {"loop": {"const": true}}, "required": ["loop"]},
+   "then": {"required": ["seconds"]},
+   "additionalProperties": false
+  },
+  "person": {
+   "type": "object",
+   "required": ["name"],
+   "properties": {"name": {"$ref": "#/$defs/label"}, "x": true},
+   "additionalProperties": false
+  },
+  "source": {
+   "type": "object",
+   "required": ["name"],
+   "properties": {"name": {"$ref": "#/$defs/text"}, "by": {"type": "string"}, "license": {"type": "string"}, "url": {"type": "string"}, "x": true},
+   "additionalProperties": false
+  },
+  "file": {
+   "type": "object",
+   "required": ["path", "bytes", "sha256"],
+   "properties": {"path": {"$ref": "#/$defs/path"}, "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "seconds": {"type": "number", "exclusiveMinimum": 0}, "x": true},
+   "additionalProperties": false
+  }
+ }
+}

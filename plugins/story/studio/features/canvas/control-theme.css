@@ -1,0 +1,265 @@
+/* From OpenDirector (https://github.com/ThinkFlowLab/OpenDirector), Copyright (c) 2026 ThinkFlowLab and the OpenDirector contributors, Apache-2.0; changed for Pominis Studio. */
+/* Shared accents also reach body portals, lazy editors and media overlays. */
+:root {
+  --cw-control-accent: #ff3a5e;
+  --cw-control-accent-hover: #ff6a85;
+  --cw-control-on-accent: #ffffff;
+  --cw-control-track: #5b464a;
+  --cw-control-thumb: #ffedf0;
+  --cw-control-active: #ff3a5e24;
+  --cw-control-highlight: #f5cfd6;
+  --cw-popover-surface: #2b2c32;
+  --cw-popover-border: #44464e;
+  --cw-select-surface: var(--cw-popover-surface);
+  --cw-select-text: #e3e1e9;
+  --cw-select-border: var(--cw-popover-border);
+  --cw-select-selected: #3d3032;
+  --cw-select-hover: #49383b;
+  --cw-select-hover-text: #ffedf0;
+  --cw-select-muted: #b79ea3;
+}
+:root[data-theme="light"] {
+  --cw-control-surface: #ffffff;
+  --cw-control-fill: #f3f7ff;
+  --cw-control-fg: #263750;
+  --cw-control-muted: #687d99;
+  --cw-control-border: #d5e2f5;
+  --cw-control-hover: #edf4ff;
+  --cw-control-active: #e3eeff;
+  --cw-control-accent: #3d6bd6;
+  --cw-control-accent-hover: #2f58bb;
+  --cw-control-on-accent: #ffffff;
+  --cw-control-highlight: #2456b9;
+  --cw-control-track: #dae5f7;
+  --cw-control-thumb: #ffffff;
+  --cw-control-shadow: 0 10px 32px #294f831a;
+  --settings-text: #263750;
+  --settings-muted: #687d99;
+  --settings-hover: #edf4ff;
+  --settings-input: #f8faff;
+  --cw-select-surface: var(--cw-control-surface);
+  --cw-select-text: var(--cw-control-fg);
+  --cw-select-border: var(--cw-control-border);
+  --cw-select-selected: var(--cw-control-active);
+  --cw-select-hover: #d4e5ff;
+  --cw-select-hover-text: var(--cw-control-highlight);
+  --cw-select-muted: var(--cw-control-muted);
+}
+
+:root select :is(option, optgroup) {
+  background-color: var(--cw-select-surface);
+  color: var(--cw-select-text);
+}
+
+button[aria-expanded="true"] [data-dropdown-chevron] {
+  transform: rotate(180deg);
+}
+
+/* Use the browser's styleable picker so the OS selection color does not
+   override the active theme. Keep native controls as the fallback. */
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  :root select:where(:not([multiple], [size]:not([size="1"]))) {
+    /* Model and settings selects already use appearance: none for their arrows. */
+    appearance: base-select !important;
+    align-items: center;
+  }
+
+  :root select:where(:not([multiple], [size]:not([size="1"])))::picker(select) {
+    appearance: base-select;
+    background: var(--cw-select-surface);
+    color: var(--cw-select-text);
+    border: 1px solid var(--cw-select-border);
+    border-radius: 8px;
+    padding: 4px;
+    max-inline-size: calc(100vw - 24px);
+    box-shadow: var(--cw-control-shadow, 0 8px 24px #0006);
+    justify-self: start;
+    min-inline-size: anchor-size(width);
+  }
+
+  :root select::picker-icon {
+    content: "";
+    width: 12px;
+    height: 12px;
+    align-self: center;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  :root select:open::picker-icon {
+    transform: rotate(180deg);
+  }
+
+  :root select:where(:not([multiple], [size]:not([size="1"]))) option {
+    padding: 6px 9px;
+    border-radius: 5px;
+  }
+
+  :root select option:checked:not(:disabled) {
+    background: var(--cw-select-selected);
+    color: var(--cw-select-hover-text);
+  }
+
+  :root select option:is(:hover, :focus-visible):not(:disabled) {
+    background: var(--cw-select-hover);
+    color: var(--cw-select-hover-text);
+  }
+
+  :root select option:disabled,
+  :root select optgroup {
+    color: var(--cw-select-muted);
+  }
+}
+
+/* Surfaces, including dialogs mounted outside .cw-workspace. */
+:root[data-theme="light"]
+  :is(
+    .cw-popover,
+    .cw-selection-menu,
+    .cw-node-action-dock,
+    .image-action-editor,
+    .cw-video-action-editor,
+    .cw-node-task-panel,
+    .cw-domain-dialog,
+    .cw-image-editor,
+    .lb-dialog,
+    .cw-creation-assets,
+    .model-picker-panel,
+    .chat-picker-menu,
+    .cw-modal,
+    .cw-project-dialog,
+    .cw-settings-dialog,
+    .cw-side-panel,
+    .cw-tooltip
+  ) {
+  background: var(--cw-control-surface);
+  color: var(--cw-control-fg);
+  border-color: var(--cw-control-border);
+  box-shadow: var(--cw-control-shadow);
+}
+
+:root[data-theme="light"]
+  :is(
+    .cw-popover,
+    .cw-selection-menu,
+    .cw-node-task-panel,
+    .image-action-editor,
+    .cw-video-action-editor,
+    .cw-domain-dialog,
+    .cw-image-editor,
+    .lb-dialog,
+    .cw-creation-assets,
+    .cw-modal,
+    .cw-side-panel
+  )
+  :is(button, input:where(:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"])), textarea, select) {
+  background: var(--cw-control-fill);
+  color: var(--cw-control-fg);
+  border-color: var(--cw-control-border);
+}
+
+:root[data-theme="light"]
+  :is(
+    .cw-popover,
+    .cw-selection-menu,
+    .cw-composer,
+    .cw-node-task-panel,
+    .image-action-editor,
+    .cw-video-action-editor,
+    .cw-domain-dialog,
+    .cw-image-editor,
+    .lb-dialog,
+    .cw-creation-assets,
+    .cw-modal,
+    .cw-side-panel
+  )
+  :is(button, select):hover:not(:disabled):where(
+    :not(.cw-is-active, .is-active, .active, [aria-pressed="true"], [aria-selected="true"], .is-filled)
+  ) {
+  background: var(--cw-control-hover);
+  color: var(--cw-control-fg);
+  border-color: #b5ccef;
+}
+
+:root[data-theme="light"]
+  :is(
+    .cw-popover,
+    .cw-selection-menu,
+    .cw-composer,
+    .cw-node-task-panel,
+    .image-action-editor,
+    .cw-video-action-editor,
+    .cw-domain-dialog,
+    .cw-image-editor,
+    .lb-dialog,
+    .cw-creation-assets,
+    .cw-modal,
+    .cw-side-panel
+  )
+  :is(.cw-is-active, .is-active, .active, [aria-pressed="true"], [aria-selected="true"], .is-filled) {
+  background: var(--cw-control-active);
+  color: #2456b9;
+  border-color: #8eafea;
+}
+
+:root[data-theme="light"]
+  :is(
+    .cw-popover,
+    .cw-selection-menu,
+    .cw-composer,
+    .cw-node-task-panel,
+    .image-action-editor,
+    .cw-video-action-editor,
+    .cw-domain-dialog,
+    .cw-image-editor,
+    .lb-dialog,
+    .cw-creation-assets,
+    .cw-modal,
+    .cw-settings-dialog,
+    .cw-side-panel
+  )
+  :is(input, textarea, select, button, summary):focus-visible {
+  outline-color: #719be8;
+}
+
+:root[data-theme="light"]
+  :is(
+    .cw-popover,
+    .cw-composer,
+    .cw-node-task-panel,
+    .image-action-editor,
+    .cw-video-action-editor,
+    .cw-domain-dialog,
+    .cw-image-editor,
+    .lb-dialog,
+    .cw-settings-dialog,
+    .cw-side-panel
+  )
+  :is(input[type="range"], input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--cw-control-accent);
+}
+
+:root[data-theme="light"]
+  :is(
+    .cw-composer,
+    .cw-popover,
+    .cw-domain-dialog,
+    .cw-image-editor,
+    .image-action-editor,
+    .cw-video-action-editor,
+    .cw-node-task-panel,
+    .lb-dialog,
+    .cw-settings-dialog,
+    .cw-side-panel,
+    .cw-assistant-panel
+  )
+  option {
+  color: var(--cw-control-fg);
+  background: var(--cw-control-surface);
+}
+
+/* Primary actions retain white text; warnings keep a semantic contrast. */
+:root[data-theme="light"] :is(.cw-settings-dialog, .cw-project-dialog, .cw-creation-assets)::backdrop {
+  background: #29456b30;
+}

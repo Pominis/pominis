@@ -1,0 +1,906 @@
+/* Our look over OpenFilm's own tokens: Cut, Assets, the chat and the windows take it with the story page (plugins/story/src/bench.css has the same colours). */
+:root[data-theme='dark'] {
+  --bg-app: #000000;
+  --bg-titlebar: #000000;
+  --bg-panel: #000000;
+  --bg-raised: #212121;
+  --bg-overlay: #282828;
+  --bg-viewer: #000000;
+  --dock-line: #282828;
+  --frame-line: #282828;
+  --overlay-line: #383838;
+  --text: #f6f6f6;
+  --text-muted: #aaaaaa;
+  --text-faint: #aaaaaa;
+  --accent: #ff2d55;
+  --on-accent: #ffffff;
+  --switch-on: #ff2d55;
+  --primary: #f6f6f6; /* what one should press is white, as on the website; red is where one is, and publishing */
+  --primary-hover: #ffffff;
+  --on-primary: #000000;
+  --menu-bg: #282828;
+  --menu-border: #ffffff1f;
+  --menu-line: #ffffff14;
+  --chat-composer-bg: #212121;
+  --chat-message-bg: #ffffff17;
+  --cv-bg: #000000;
+  --cv-dot: #282828;
+  --cv-card: #212121;
+  --cv-card-2: #212121;
+  --cv-float: #212121;
+  --cv-bar: #212121;
+  --cv-bar-line: #ffffff1f;
+  --cv-modal: #212121;
+  --cv-sheet-back: #000000;
+  --cv-sheet: #212121;
+  --cv-edge-lit: #f6f6f6;
+}
+:root:not([data-theme='dark']) {
+  --accent: #d91f45;
+  --switch-on: #d91f45;
+  --primary: #d91f45;
+  --primary-hover: #bd1739;
+  --on-primary: #ffffff;
+}
+
+/* the bar at the top: the name, the four tabs */
+header[data-titlebar][data-project-navigation-ready] {
+  --corner-width: calc(var(--corner-inset) + 236px);
+}
+header[data-titlebar]:not([data-sidebar-docked]) [data-side-steps] {
+  left: calc(var(--corner-inset) + 178px);
+}
+[data-titlebar] [data-project-sidebar-trigger] {
+  display: flex;
+  justify-content: flex-start;
+  width: auto;
+  max-width: 172px;
+  padding: 0 7px;
+}
+.pominis-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pominis-name b {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pominis-name svg {
+  flex: none;
+}
+.pominis-down {
+  color: var(--text-faint);
+}
+/* a page of the window (projects, plugins, the library) begins its title behind our name */
+body:has(header[data-titlebar]:not([data-sidebar-docked])) [data-side-page-bar] {
+  padding-left: 250px;
+}
+.pominis-tabs {
+  display: flex;
+  align-self: stretch;
+  margin-bottom: -1px;
+  -webkit-app-region: no-drag;
+}
+.pominis-tabs > [role='tablist'] {
+  display: flex;
+}
+.pominis-tabs > [role='tablist'] > button {
+  position: relative;
+  height: 100%;
+  padding: 0 17px;
+  border-right: 1px solid var(--frame-line);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+.pominis-tabs > [role='tablist'] > button:hover {
+  color: var(--text);
+}
+.pominis-tabs > [role='tablist'] > button[aria-selected='true'] {
+  background: var(--bg-app);
+  color: var(--text);
+}
+.pominis-tabs > [role='tablist'] > button[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--accent);
+}
+.pominis-tabs > [role='tablist'] > button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pominis-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.pominis-tabs [data-add-workbench] {
+  display: none;
+}
+.pominis-plus {
+  width: 32px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+}
+.pominis-plus:hover {
+  color: var(--text);
+}
+
+/* what is chosen, in the message box */
+.pominis-chosen {
+  display: flex;
+  padding: 9px 10px 0;
+  font-size: 11.5px;
+}
+.pominis-chosen > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: #ff9aab;
+  white-space: nowrap;
+}
+:root:not([data-theme='dark']) .pominis-chosen > span {
+  color: var(--accent);
+}
+.pominis-chosen > [data-whole] {
+  background: var(--bg-hover);
+  color: var(--text-muted);
+}
+.pominis-chosen button {
+  margin-right: -3px;
+  padding: 2px;
+  border-radius: 4px;
+}
+.pominis-chosen button:hover {
+  background: #ffffff24;
+}
+
+.pominis-chosen {
+  justify-content: space-between;
+  gap: 8px;
+}
+.pominis-chosen > .pominis-follow {
+  flex: none;
+  height: 22px;
+  margin: 0;
+  padding: 0 9px;
+  border: 1px solid var(--frame-line);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1;
+}
+.pominis-chosen > .pominis-follow[aria-pressed='true'] {
+  border-color: transparent;
+  background: #8f6bff33;
+  color: #c9b8ff;
+}
+
+/* the same in a message that waits for its turn, or was sent while the assistant worked */
+.pominis-said {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 100%;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--bg-hover);
+  color: var(--text-muted);
+  font-size: 0.9em;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+/* under the box: what one works with at the left, at the right the credits and the models */
+.of-chat .openfilm-composer-foot > [data-testid='chat-credits'] {
+  margin-inline-start: auto;
+}
+.of-chat .openfilm-composer-foot > [data-testid='chat-credits'] ~ [data-composer-model] {
+  margin-inline-start: 0;
+}
+
+/* the board: ours first in OpenFilm's row of tools, and what most people look for says its name */
+.pominis-tool {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 11px;
+  border-radius: 10px;
+  color: var(--cv-ink);
+  font-size: 13px;
+  font-weight: 540;
+  white-space: nowrap;
+}
+.pominis-tool:hover {
+  background: var(--cv-float-hover);
+}
+.pominis-tool:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.pominis-tool.pb-ghost {
+  padding: 0 11px;
+  background: var(--bg-raised);
+  color: var(--text);
+}
+.pominis-tool:disabled {
+  opacity: 0.4;
+}
+.pominis-tool[aria-expanded='true'] {
+  background: var(--cv-on);
+}
+
+/* what the Studio says for a moment stands above the row of tools, not on it */
+body:has([data-workbench-tab='story'][aria-selected='true']):has(.ps-board) .fixed > .fixed:is([role='status'], [role='alert']) {
+  margin-bottom: 78px;
+}
+body:has([data-workbench-tab='story'][aria-selected='true']):has(.ps-board[data-narrow='least'])
+  .fixed
+  > .fixed:is([role='status'], [role='alert']) {
+  margin-bottom: 130px;
+}
+
+/* the scenes above the time line */
+.pominis-scenes {
+  display: flex;
+  flex: none;
+  height: 33px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--dock-line);
+  scrollbar-width: none;
+}
+.pominis-scenes > button {
+  flex: none;
+  padding: 0 13px;
+  border-right: 1px solid var(--dock-line);
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.pominis-scenes > button:hover {
+  color: var(--text);
+}
+.pominis-scenes > button[aria-selected='true'] {
+  background: var(--bg-hover);
+  color: var(--text);
+  font-weight: 600;
+}
+.pominis-scenes > button[aria-busy] {
+  color: var(--accent);
+}
+.pominis-scenes > button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* a question the Mac app asks in a window of the system (web/ipc.js) */
+.pominis-ask {
+  margin: auto;
+  width: min(440px, calc(100vw - 48px));
+  padding: 20px;
+  border: 1px solid var(--dialog-line, var(--border));
+  border-radius: 12px;
+  background: var(--dialog-bg, var(--bg-panel));
+  color: var(--text);
+}
+.pominis-ask::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+.pominis-ask h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pominis-ask p {
+  margin: 0 0 18px;
+  max-height: 40vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.pominis-ask button {
+  height: 34px;
+  margin-right: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  font-size: 13px;
+  color: var(--text);
+}
+.pominis-ask button:hover {
+  background: var(--bg-hover);
+}
+/* signing in over the page (../web/in.js): the website's window in a frame as large as the page; until it is there, and while somebody is let in, a ring */
+.pominis-in {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden;
+}
+.pominis-in::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+.pominis-in > iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  color-scheme: dark; /* as the page in it, or the browser lays white below it */
+  visibility: hidden;
+}
+.pominis-in[data-here] > iframe {
+  visibility: visible;
+}
+.pominis-in:not([data-here])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 32px;
+  height: 32px;
+  margin: auto;
+  border: 3px solid #fff;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: pominis-in 0.8s linear infinite;
+}
+@keyframes pominis-in {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* on a telephone their corner for the bar, empty there, lies over our button for signing in and took every press */
+@media (max-width: 760px) {
+  [class*='_sidebarCorner_'] {
+    pointer-events: none;
+  }
+}
+
+/* the example is on its way (sample.ts): the shelf does not say for a moment that nothing lies there */
+[data-laying] [data-project-starts] {
+  visibility: hidden;
+}
+/* a window without a project has no chat: what draws its edge lay behind the page of projects, where the keyboard still found it */
+body:has([data-desktop-home]) #of-chat [role='separator'] {
+  visibility: hidden;
+}
+/* the library stands over the chat: the card above the message box makes room for it */
+[data-assets-open] [data-pominis-next] {
+  display: none;
+}
+/* the story's pictures stand upright there, too, two in a row, and under each its words */
+.pominis-pool:not([data-wide]) [data-card-thumb]:has(img) {
+  aspect-ratio: 3 / 4;
+}
+.pominis-pool [data-card-thumb] img {
+  object-fit: cover;
+}
+.pominis-pool [data-media-path*='/look-'] [data-card-thumb] img {
+  object-position: 16% 50%;
+}
+.pominis-pool [data-card-meta] > span:first-child {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pominis-pool [data-card-meta] > span ~ span {
+  display: none;
+}
+/* somebody of a story among their subjects: of the sheet with a face and a whole figure one sees the face (plugins/story/subjects.mjs) */
+img[src$='&sheet'] {
+  object-position: 0 40%;
+}
+
+/* a story on its page in the community (Stage.tsx): the player where a film's player stands, an upright one as high as the window lets it */
+/* a story in the community's lists, as on the website: an upright picture fills its place, round the face, and the sign of another language is above the title */
+[data-film-card] span > img {
+  object-fit: cover;
+  object-position: 50% 32%;
+}
+[data-film-card] [data-film-spoken] {
+  top: 8px;
+  bottom: auto;
+}
+/* the website's own name over an old story: it leads nowhere */
+[data-film-author]:disabled {
+  opacity: 1;
+  pointer-events: none;
+}
+.pof-stage {
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000000;
+  color: #ffffff;
+}
+.pof-stage-box {
+  position: relative;
+  height: min(74vh, 760px);
+}
+.pof-stage[data-wide] .pof-stage-box {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.pof-stage:fullscreen {
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+}
+.pof-stage:fullscreen .pof-stage-box {
+  flex: 1;
+  height: auto;
+  aspect-ratio: auto;
+}
+.pof-stage-box > iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.pof-stage-first {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  width: 100%;
+  place-items: center;
+  background: #000000;
+}
+.pof-stage-first > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pof-stage-first > button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.62);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+}
+.pof-stage-first > button:hover {
+  background: rgb(0 0 0 / 0.78);
+}
+.pof-stage-end {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 96px 24px 24px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.86) 45%);
+  text-align: center;
+}
+.pof-stage-end > small {
+  opacity: 0.72;
+  font-size: 13px;
+}
+.pof-stage-end > b {
+  font-size: 22px;
+  line-height: 1.3;
+}
+.pof-stage-end > p {
+  max-width: 34em;
+  margin: 0;
+  opacity: 0.86;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.pof-stage-end > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pof-stage-end button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.16);
+  font-size: 14px;
+}
+.pof-stage-end button:hover {
+  background: rgb(255 255 255 / 0.26);
+}
+.pof-stage-end button > i {
+  opacity: 0.72;
+  font-style: normal;
+}
+.pof-stage-foot {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 44px;
+  padding: 0 8px 0 16px;
+}
+.pof-stage-foot > span {
+  flex: 1;
+  opacity: 0.72;
+  font-size: 13px;
+}
+.pof-stage-foot > button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 8px;
+}
+.pof-stage-foot > button:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.pof-stage-foot > button:disabled {
+  opacity: 0.35;
+}
+.pof-stage-talk {
+  margin: 0;
+  padding: 16px 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+/* one's own stories (MyStories.tsx) */
+.pof-mine {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 860px;
+}
+.pof-mine h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pof-mine p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.pof-mine ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pof-mine li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.pof-mine-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  text-align: start;
+}
+.pof-mine-open > img {
+  width: 48px;
+  height: 64px;
+  flex: none;
+  border-radius: 6px;
+  background: var(--bg-field);
+  object-fit: cover;
+}
+.pof-mine-open > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pof-mine-open b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pof-mine-open small {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.pof-mine li > a,
+.pof-mine li > button:not(.pof-mine-open),
+.pof-mine-in > button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--bg-field);
+  color: var(--text);
+  font-size: 13px;
+}
+.pof-mine li > a:hover,
+.pof-mine li > button:not(.pof-mine-open):hover,
+.pof-mine-in > button:hover {
+  background: var(--bg-hover);
+}
+.pof-mine-in {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* the price stands in the arrow that makes something (cards.tsx) */
+button:has(> small[data-sum]) {
+  width: auto;
+  gap: 6px;
+  padding: 0 11px 0 13px;
+  white-space: nowrap;
+}
+button > small[data-sum] {
+  font: 500 12.5px/1 inherit;
+  font-family: inherit;
+}
+/* the field one types into never leaves the window: where a question and a card stand over it together, the card scrolls */
+div:has(> div > div > [data-pominis-next]) {
+  max-height: calc(100dvh - 44px);
+}
+div:has(> div > [data-pominis-next]),
+div:has(> [data-pominis-next]) {
+  min-height: 0;
+}
+div:has(> [data-pominis-next]) > :not([data-pominis-next]),
+div:has(> div > [data-pominis-next]) > :not(:has([data-pominis-next])) {
+  flex-shrink: 0;
+}
+[data-pominis-next] {
+  min-height: 0;
+  flex: 0 1 auto;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+/* what waits for its turn, at the corner of the project (Queue.tsx), and what a card says of its model before the press (cards.tsx) */
+.pof-queue {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-raised, var(--bg-panel));
+  box-shadow: 0 8px 28px #0006;
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pof-instead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--cv-float-line, var(--border));
+  color: var(--cv-ink-2, var(--text-muted));
+  font-size: 12.5px;
+}
+.pof-queue > button,
+.pof-instead > button {
+  flex-shrink: 0;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--cv-invert, var(--text));
+  color: var(--cv-on-invert, var(--bg));
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.pof-instead > button {
+  background: var(--cv-chip, var(--bg-hover));
+  color: var(--cv-ink, var(--text));
+}
+.pof-instead > button:hover {
+  background: var(--cv-float-hover, var(--bg-hover));
+}
+.pof-queue > button:disabled {
+  opacity: 0.5;
+}
+/* what begins with a higher plan (locks.tsx) */
+.pm-lock {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--menu-muted, var(--text-muted));
+  font-size: 11.5px;
+}
+/* the sign of credits and the number, on whatever a press costs (Cost.tsx) */
+.pm-cost {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: 3px;
+  margin-inline-start: 7px;
+  font: inherit;
+  font-size: 0.95em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+.pm-cost > svg {
+  align-self: center;
+}
+button > .pm-cost[data-sum] {
+  margin: 0;
+  opacity: 1;
+}
+/* the small list of models at the box of the first page (Models.tsx) */
+.pmm {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  width: 380px;
+  max-width: calc(100vw - 24px);
+  max-height: var(--popover-max-h, none);
+  font-size: 13.5px;
+}
+.pmm > button,
+.pmm > header button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 8px;
+  text-align: start;
+}
+.pmm > button:hover,
+.pmm > header button:hover {
+  background: var(--bg-hover);
+}
+.pmm > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.pmm > button > span {
+  flex: none;
+  width: 44px;
+  color: var(--text-muted);
+}
+.pmm > button > b {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pmm > button > small {
+  margin: 0;
+  color: var(--text-muted);
+  opacity: 1;
+}
+.pmm > button > svg {
+  flex: none;
+  color: var(--text-muted);
+}
+.pmm-menu[data-usual] [aria-selected='true'] > svg {
+  display: none;
+}
+.pmm > :is(header, button) {
+  flex: none;
+}
+.pmm-menu > [role='listbox'] {
+  width: 100%;
+  /* the line with the way back stands above it */
+  max-height: min(460px, calc(var(--popover-max-h, 520px) - 52px));
+}
+.pmm-menu[data-one] [data-model] {
+  padding-inline-start: 8px;
+  color: inherit;
+}
+.pmm-menu [data-model]::after {
+  flex: none;
+  margin-inline-start: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* credits have run out: said once, by the story's card where there is one */
+body:has([data-testid='next-buy'], [data-testid='auto-buy']) [role='alertdialog']:has([data-credits]) {
+  display: none;
+}
+/* what has a word on it and is pressed has soft corners, as on the website and in our own parts; round stays what has only a sign */
+:is(button, a)[class*='px-']:is([class*='rounded-full'], .rounded-lg):is(
+    [class*='h-6'],
+    [class*='h-7'],
+    [class*='h-8'],
+    [class*='h-9'],
+    [class*='h-10'],
+    [class*='h-[2'],
+    [class*='h-[3']
+  ) {
+  border-radius: 8px;
+}
+/* the same where their own sheets make it round: the library of plugins, a film's page, a maker's page */
+:is(button, a):is(
+    [class*='_publish'],
+    [class*='_share_'],
+    [class*='_send_'],
+    [class*='Pill_'],
+    [class*='_profilePublish_'],
+    [class*='_primary_'],
+    [class*='_secondary_'],
+    [class*='_ghost_'],
+    [class*='_quiet_'],
+    [class*='_pill_'],
+    [class*='_makerFollow'],
+    [class*='_makerEdit_'],
+    [class*='_follow']
+  ) {
+  border-radius: 8px;
+}
+.of-chat button.openfilm-chat-pill {
+  border-radius: 8px;
+}
+
+/* the button that makes a card's picture or video is round and has an arrow; with its price in it it is as wide as that */
+[data-canvas-composer] button:has(> .pm-cost) {
+  gap: 6px;
+  width: auto;
+  padding: 0 12px;
+}
+
+/* The line over the work in a narrow window: its tools never lie over the conversation. First what stands elsewhere, too, goes (the cut list is in the palette, the layout in the settings), then the tabs are pushed along. */
+[class*='_editorHeader_']:has(> [data-workbench-actions]) {
+  container: line / inline-size;
+}
+[class*='_editorHeader_'] > [data-workbench-tabs] {
+  flex: 0 1 auto;
+  min-width: 64px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+@container line (max-width: 505px) {
+  [data-plugin-tool='story-list:cut-list'] {
+    display: none !important;
+  }
+}
+@container line (max-width: 450px) {
+  [data-workbench-actions] > :is([data-editor-fullscreen], :has([data-layout-trigger])) {
+    display: none;
+  }
+}

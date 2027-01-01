@@ -1,0 +1,245 @@
+/* letters as strong as the website's: OpenFilm draws its own thinner */
+:is([data-project-sidebar], .pmb-rail, .pmb-menu, .pmb-top, .pmh) {
+  -webkit-font-smoothing: auto;
+}
+/* The foot of the bar and the two menus behind it (Me.tsx): the website's measures, name by name (its works/Self.module.css) */
+.pmb-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  color: #fff;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1;
+}
+.pmb-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+:is([data-sidebar-account], .pmb-early) {
+  display: flex;
+  box-sizing: border-box;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 48px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: var(--side-round);
+  color: var(--side-text);
+  text-align: start;
+}
+[data-sidebar-account]:is(:hover, [aria-expanded='true']) {
+  background: var(--side-hover);
+}
+:is([data-sidebar-account], .pmb-early) > span:first-child {
+  flex: none;
+}
+:is([data-sidebar-account], .pmb-early) > span:last-child {
+  min-width: 0;
+}
+:is([data-sidebar-account], .pmb-early) :is(b, small) {
+  display: block;
+  overflow: hidden;
+  font: var(--side-letters);
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is([data-sidebar-account], .pmb-early) small {
+  display: flex;
+  align-items: center;
+  color: var(--side-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+}
+:is([data-sidebar-account], .pmb-early) small > i {
+  margin: 0 4px;
+  font-style: normal;
+}
+:is([data-sidebar-account], .pmb-early) small > svg {
+  flex: none;
+  margin-inline-end: 3px;
+}
+/* the name and, small beside it, the plan in its colour: the website's Plan.module.css */
+.pmb-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pmb-name > b {
+  min-width: 0;
+}
+.pmb-plan {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgb(var(--light) / 0.18);
+  color: var(--ink);
+  font: 600 11px/16px var(--pmh-sans);
+  letter-spacing: 0.1px;
+}
+.pmb-plan[data-plan='starter'] {
+  --light: 255 196 107;
+  --ink: #ffb347;
+}
+.pmb-plan[data-plan='pro'] {
+  --light: 255 157 176;
+  --ink: #ff5c7c;
+}
+.pmb-plan[data-plan='max'] {
+  --light: 195 176 255;
+  --ink: #a48dff;
+}
+/* the bell: as large as a place's sign */
+.pmb-bell.pmb-bell {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--side-round);
+  color: var(--side-text);
+}
+.pmb-bell.pmb-bell:is(:hover, [aria-expanded='true']) {
+  background: var(--side-hover);
+}
+.pmb-bell.pmb-bell > span {
+  top: 8px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border: 0;
+  background: var(--side-red);
+  box-shadow: 0 0 0 2px var(--side-ground);
+}
+
+.of-menu.pmb-menu {
+  width: 288px;
+  max-height: var(--popover-max-h, 80vh);
+  padding: 8px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.6);
+  font: 500 14px/20px var(--pmh-sans);
+}
+.pmb-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pmb-menu > * + ul {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--menu-line);
+}
+:is(.pmb-menu li:not(.pmb-two) > :is(a, button), .pmb-two) {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+.pmb-menu li:not(.pmb-two) > :is(a, button):is(:hover, :focus-visible) {
+  background: var(--menu-hover);
+}
+.pmb-menu :focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.pmb-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 12px;
+}
+.pmb-who > span {
+  flex: 1;
+  min-width: 0;
+}
+.pmb-who :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pmb-who b {
+  font: 500 16px/22px var(--pmh-sans);
+}
+.pmb-who small {
+  color: var(--menu-muted);
+  font-size: 14px;
+}
+/* the balance and the credits, each with the way to more of it */
+.pmb-money {
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--menu-text) 6%, transparent);
+}
+.pmb-money > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+}
+.pmb-money > div + div {
+  border-top: 1px solid var(--menu-line);
+}
+.pmb-money dt {
+  color: var(--menu-muted);
+}
+.pmb-money dd {
+  flex: 1;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.pmb-money :is(a, button) {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--menu-text) 16%, transparent);
+  color: inherit;
+  text-decoration: none;
+}
+.pmb-money > :first-child :is(a, button) {
+  background: var(--side-text);
+  color: var(--side-ground);
+}
+.pmb-two.pmb-two {
+  gap: 4px;
+}
+.pmb-two > span {
+  flex: 1;
+  margin-left: 10px;
+}
+.pmb-two > button {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--menu-muted);
+}
+.pmb-two > button[aria-current] {
+  background: color-mix(in srgb, var(--menu-text) 16%, transparent);
+  color: inherit;
+}
+.pmb-law.pmb-law {
+  display: flex;
+}
+.pmb-law.pmb-law a {
+  height: 32px;
+  color: var(--menu-muted);
+  font-size: 12px;
+}

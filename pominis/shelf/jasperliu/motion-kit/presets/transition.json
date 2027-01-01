@@ -1,0 +1,752 @@
+[
+ {
+  "id": "transition.wipe.dark",
+  "cat": "transition",
+  "name": "擦除·暗场",
+  "zh": "擦除",
+  "params": {
+   "kind": "wipe",
+   "color": "#08090C",
+   "dir": "right"
+  },
+  "tags": [
+   "wipe",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.wipe.up",
+  "cat": "transition",
+  "name": "擦除·上行",
+  "zh": "擦除",
+  "params": {
+   "kind": "wipe",
+   "color": "#08090C",
+   "dir": "up"
+  },
+  "tags": [
+   "wipe",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.wipe.accent",
+  "cat": "transition",
+  "name": "擦除·强调色",
+  "zh": "擦除",
+  "params": {
+   "kind": "wipe",
+   "color": "#E8563A",
+   "dir": "right"
+  },
+  "tags": [
+   "wipe",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.wipe.white",
+  "cat": "transition",
+  "name": "擦除·白场",
+  "zh": "擦除",
+  "params": {
+   "kind": "wipe",
+   "color": "#F4F3EF",
+   "dir": "right"
+  },
+  "tags": [
+   "wipe",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.wipe.panel",
+  "cat": "transition",
+  "name": "擦除·深灰",
+  "zh": "擦除",
+  "params": {
+   "kind": "wipe",
+   "color": "#14161B",
+   "dir": "left"
+  },
+  "tags": [
+   "wipe",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.iris.dark",
+  "cat": "transition",
+  "name": "光圈·暗场",
+  "zh": "光圈",
+  "params": {
+   "kind": "iris",
+   "color": "#08090C",
+   "dir": "right"
+  },
+  "tags": [
+   "iris",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.iris.up",
+  "cat": "transition",
+  "name": "光圈·上行",
+  "zh": "光圈",
+  "params": {
+   "kind": "iris",
+   "color": "#08090C",
+   "dir": "up"
+  },
+  "tags": [
+   "iris",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.iris.accent",
+  "cat": "transition",
+  "name": "光圈·强调色",
+  "zh": "光圈",
+  "params": {
+   "kind": "iris",
+   "color": "#E8563A",
+   "dir": "right"
+  },
+  "tags": [
+   "iris",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.iris.white",
+  "cat": "transition",
+  "name": "光圈·白场",
+  "zh": "光圈",
+  "params": {
+   "kind": "iris",
+   "color": "#F4F3EF",
+   "dir": "right"
+  },
+  "tags": [
+   "iris",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.iris.panel",
+  "cat": "transition",
+  "name": "光圈·深灰",
+  "zh": "光圈",
+  "params": {
+   "kind": "iris",
+   "color": "#14161B",
+   "dir": "left"
+  },
+  "tags": [
+   "iris",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.blinds.dark",
+  "cat": "transition",
+  "name": "百叶·暗场",
+  "zh": "百叶",
+  "params": {
+   "kind": "blinds",
+   "color": "#08090C",
+   "dir": "right"
+  },
+  "tags": [
+   "blinds",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.blinds.up",
+  "cat": "transition",
+  "name": "百叶·上行",
+  "zh": "百叶",
+  "params": {
+   "kind": "blinds",
+   "color": "#08090C",
+   "dir": "up"
+  },
+  "tags": [
+   "blinds",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.blinds.accent",
+  "cat": "transition",
+  "name": "百叶·强调色",
+  "zh": "百叶",
+  "params": {
+   "kind": "blinds",
+   "color": "#E8563A",
+   "dir": "right"
+  },
+  "tags": [
+   "blinds",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.blinds.white",
+  "cat": "transition",
+  "name": "百叶·白场",
+  "zh": "百叶",
+  "params": {
+   "kind": "blinds",
+   "color": "#F4F3EF",
+   "dir": "right"
+  },
+  "tags": [
+   "blinds",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.blinds.panel",
+  "cat": "transition",
+  "name": "百叶·深灰",
+  "zh": "百叶",
+  "params": {
+   "kind": "blinds",
+   "color": "#14161B",
+   "dir": "left"
+  },
+  "tags": [
+   "blinds",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.flash.dark",
+  "cat": "transition",
+  "name": "闪白·暗场",
+  "zh": "闪白",
+  "params": {
+   "kind": "flash",
+   "color": "#08090C",
+   "dir": "right"
+  },
+  "tags": [
+   "flash",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.flash.up",
+  "cat": "transition",
+  "name": "闪白·上行",
+  "zh": "闪白",
+  "params": {
+   "kind": "flash",
+   "color": "#08090C",
+   "dir": "up"
+  },
+  "tags": [
+   "flash",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.flash.accent",
+  "cat": "transition",
+  "name": "闪白·强调色",
+  "zh": "闪白",
+  "params": {
+   "kind": "flash",
+   "color": "#E8563A",
+   "dir": "right"
+  },
+  "tags": [
+   "flash",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.flash.white",
+  "cat": "transition",
+  "name": "闪白·白场",
+  "zh": "闪白",
+  "params": {
+   "kind": "flash",
+   "color": "#F4F3EF",
+   "dir": "right"
+  },
+  "tags": [
+   "flash",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.flash.panel",
+  "cat": "transition",
+  "name": "闪白·深灰",
+  "zh": "闪白",
+  "params": {
+   "kind": "flash",
+   "color": "#14161B",
+   "dir": "left"
+  },
+  "tags": [
+   "flash",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.push.dark",
+  "cat": "transition",
+  "name": "上推·暗场",
+  "zh": "上推",
+  "params": {
+   "kind": "push",
+   "color": "#08090C",
+   "dir": "right"
+  },
+  "tags": [
+   "push",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.push.up",
+  "cat": "transition",
+  "name": "上推·上行",
+  "zh": "上推",
+  "params": {
+   "kind": "push",
+   "color": "#08090C",
+   "dir": "up"
+  },
+  "tags": [
+   "push",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.push.accent",
+  "cat": "transition",
+  "name": "上推·强调色",
+  "zh": "上推",
+  "params": {
+   "kind": "push",
+   "color": "#E8563A",
+   "dir": "right"
+  },
+  "tags": [
+   "push",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.push.white",
+  "cat": "transition",
+  "name": "上推·白场",
+  "zh": "上推",
+  "params": {
+   "kind": "push",
+   "color": "#F4F3EF",
+   "dir": "right"
+  },
+  "tags": [
+   "push",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.push.panel",
+  "cat": "transition",
+  "name": "上推·深灰",
+  "zh": "上推",
+  "params": {
+   "kind": "push",
+   "color": "#14161B",
+   "dir": "left"
+  },
+  "tags": [
+   "push",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.zoom.dark",
+  "cat": "transition",
+  "name": "缩放·暗场",
+  "zh": "缩放",
+  "params": {
+   "kind": "zoom",
+   "color": "#08090C",
+   "dir": "right"
+  },
+  "tags": [
+   "zoom",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.zoom.up",
+  "cat": "transition",
+  "name": "缩放·上行",
+  "zh": "缩放",
+  "params": {
+   "kind": "zoom",
+   "color": "#08090C",
+   "dir": "up"
+  },
+  "tags": [
+   "zoom",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.zoom.accent",
+  "cat": "transition",
+  "name": "缩放·强调色",
+  "zh": "缩放",
+  "params": {
+   "kind": "zoom",
+   "color": "#E8563A",
+   "dir": "right"
+  },
+  "tags": [
+   "zoom",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.zoom.white",
+  "cat": "transition",
+  "name": "缩放·白场",
+  "zh": "缩放",
+  "params": {
+   "kind": "zoom",
+   "color": "#F4F3EF",
+   "dir": "right"
+  },
+  "tags": [
+   "zoom",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.zoom.panel",
+  "cat": "transition",
+  "name": "缩放·深灰",
+  "zh": "缩放",
+  "params": {
+   "kind": "zoom",
+   "color": "#14161B",
+   "dir": "left"
+  },
+  "tags": [
+   "zoom",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.curtain.dark",
+  "cat": "transition",
+  "name": "上下合·暗场",
+  "zh": "上下合",
+  "params": {
+   "kind": "curtain",
+   "color": "#08090C",
+   "dir": "right"
+  },
+  "tags": [
+   "curtain",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.curtain.up",
+  "cat": "transition",
+  "name": "上下合·上行",
+  "zh": "上下合",
+  "params": {
+   "kind": "curtain",
+   "color": "#08090C",
+   "dir": "up"
+  },
+  "tags": [
+   "curtain",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.curtain.accent",
+  "cat": "transition",
+  "name": "上下合·强调色",
+  "zh": "上下合",
+  "params": {
+   "kind": "curtain",
+   "color": "#E8563A",
+   "dir": "right"
+  },
+  "tags": [
+   "curtain",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.curtain.white",
+  "cat": "transition",
+  "name": "上下合·白场",
+  "zh": "上下合",
+  "params": {
+   "kind": "curtain",
+   "color": "#F4F3EF",
+   "dir": "right"
+  },
+  "tags": [
+   "curtain",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.curtain.panel",
+  "cat": "transition",
+  "name": "上下合·深灰",
+  "zh": "上下合",
+  "params": {
+   "kind": "curtain",
+   "color": "#14161B",
+   "dir": "left"
+  },
+  "tags": [
+   "curtain",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.grid.dark",
+  "cat": "transition",
+  "name": "网格·暗场",
+  "zh": "网格",
+  "params": {
+   "kind": "grid",
+   "color": "#08090C",
+   "dir": "right"
+  },
+  "tags": [
+   "grid",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.grid.up",
+  "cat": "transition",
+  "name": "网格·上行",
+  "zh": "网格",
+  "params": {
+   "kind": "grid",
+   "color": "#08090C",
+   "dir": "up"
+  },
+  "tags": [
+   "grid",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.grid.accent",
+  "cat": "transition",
+  "name": "网格·强调色",
+  "zh": "网格",
+  "params": {
+   "kind": "grid",
+   "color": "#E8563A",
+   "dir": "right"
+  },
+  "tags": [
+   "grid",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.grid.white",
+  "cat": "transition",
+  "name": "网格·白场",
+  "zh": "网格",
+  "params": {
+   "kind": "grid",
+   "color": "#F4F3EF",
+   "dir": "right"
+  },
+  "tags": [
+   "grid",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.grid.panel",
+  "cat": "transition",
+  "name": "网格·深灰",
+  "zh": "网格",
+  "params": {
+   "kind": "grid",
+   "color": "#14161B",
+   "dir": "left"
+  },
+  "tags": [
+   "grid",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.pixel.dark",
+  "cat": "transition",
+  "name": "像素块·暗场",
+  "zh": "像素块",
+  "params": {
+   "kind": "pixel",
+   "color": "#08090C",
+   "dir": "right"
+  },
+  "tags": [
+   "pixel",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.pixel.up",
+  "cat": "transition",
+  "name": "像素块·上行",
+  "zh": "像素块",
+  "params": {
+   "kind": "pixel",
+   "color": "#08090C",
+   "dir": "up"
+  },
+  "tags": [
+   "pixel",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.pixel.accent",
+  "cat": "transition",
+  "name": "像素块·强调色",
+  "zh": "像素块",
+  "params": {
+   "kind": "pixel",
+   "color": "#E8563A",
+   "dir": "right"
+  },
+  "tags": [
+   "pixel",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.pixel.white",
+  "cat": "transition",
+  "name": "像素块·白场",
+  "zh": "像素块",
+  "params": {
+   "kind": "pixel",
+   "color": "#F4F3EF",
+   "dir": "right"
+  },
+  "tags": [
+   "pixel",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.pixel.panel",
+  "cat": "transition",
+  "name": "像素块·深灰",
+  "zh": "像素块",
+  "params": {
+   "kind": "pixel",
+   "color": "#14161B",
+   "dir": "left"
+  },
+  "tags": [
+   "pixel",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.dissolve.dark",
+  "cat": "transition",
+  "name": "溶解·暗场",
+  "zh": "溶解",
+  "params": {
+   "kind": "dissolve",
+   "color": "#08090C",
+   "dir": "right"
+  },
+  "tags": [
+   "dissolve",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.dissolve.up",
+  "cat": "transition",
+  "name": "溶解·上行",
+  "zh": "溶解",
+  "params": {
+   "kind": "dissolve",
+   "color": "#08090C",
+   "dir": "up"
+  },
+  "tags": [
+   "dissolve",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.dissolve.accent",
+  "cat": "transition",
+  "name": "溶解·强调色",
+  "zh": "溶解",
+  "params": {
+   "kind": "dissolve",
+   "color": "#E8563A",
+   "dir": "right"
+  },
+  "tags": [
+   "dissolve",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.dissolve.white",
+  "cat": "transition",
+  "name": "溶解·白场",
+  "zh": "溶解",
+  "params": {
+   "kind": "dissolve",
+   "color": "#F4F3EF",
+   "dir": "right"
+  },
+  "tags": [
+   "dissolve",
+   "转场"
+  ]
+ },
+ {
+  "id": "transition.dissolve.panel",
+  "cat": "transition",
+  "name": "溶解·深灰",
+  "zh": "溶解",
+  "params": {
+   "kind": "dissolve",
+   "color": "#14161B",
+   "dir": "left"
+  },
+  "tags": [
+   "dissolve",
+   "转场"
+  ]
+ }
+]

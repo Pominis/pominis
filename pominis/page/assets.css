@@ -1,0 +1,509 @@
+/* Assets (Assets.tsx): the places at the left of the page, at the right what is there, by the day in rows of one height, each picture as
+   wide as it is. */
+.pma-page {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.pma-side {
+  --nav-hover: var(--pmh-over);
+  --nav-selected: var(--pmh-raised);
+  --nav-selected-hover: var(--pmh-raised);
+  --nav-secondary: var(--pmh-words);
+  --nav-current: var(--pmh-words);
+  --nav-action: var(--pmh-over);
+  flex: none;
+  width: 232px;
+  padding: 20px 12px 24px;
+  overflow-y: auto;
+  border-right: 1px solid var(--pmh-line);
+  background: var(--pmh-ground);
+  color: var(--pmh-words);
+  font: 500 14px/20px var(--pmh-sans);
+  scrollbar-width: thin;
+}
+.pma-side h1 {
+  margin: 0 0 14px;
+  padding: 0 10px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+.pma-side > nav {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--pmh-line);
+}
+.pma-side > nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  text-align: left;
+}
+.pma-side > nav button:hover {
+  background: var(--pmh-over);
+}
+.pma-side > nav button[aria-current] {
+  background: var(--pmh-raised);
+}
+/* OpenFilm's places below: a list as the one above, not a tree under a row of the bar */
+.pma-side [data-library-list][data-library-list] {
+  --group: 0px;
+  --thing: 0px;
+  --wire: transparent;
+  --wire-lit: transparent;
+  padding: 0;
+}
+.pma-side [data-library-list] :is(h3, button) {
+  font-size: 14px;
+}
+.pma-side [data-library-list] h3 > button {
+  padding-inline: 10px;
+  color: var(--pmh-grey);
+}
+.pma-side [data-library-list] h3 > button > svg {
+  display: none;
+}
+.pma-side [data-library-list] section button:not(h3 *, [aria-haspopup], [data-rename-library]) {
+  height: 34px;
+  padding-inline: 10px;
+}
+.pma {
+  flex: 1;
+  grid-area: 1 / 1 / -1 / -1;
+  width: 100%;
+  min-height: 0;
+  padding: 20px 24px 64px;
+  overflow-y: auto;
+  color: var(--pmh-words);
+  font: 500 14px/20px var(--pmh-sans);
+}
+.pma > header {
+  position: sticky;
+  z-index: 2;
+  top: -20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: -20px -24px 0;
+  padding: 20px 24px 12px;
+  background: var(--pmh-ground);
+}
+.pma > header h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 36px;
+  white-space: nowrap;
+}
+.pma > header h2 > button {
+  color: var(--pmh-grey);
+}
+.pma > header h2 > button:hover {
+  color: var(--pmh-words);
+}
+.pma > header h2 > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pma > header > :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--pmh-fill);
+  color: var(--pmh-on-fill);
+  font-weight: 600;
+}
+.pma-projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px 16px;
+  margin-top: 8px;
+}
+.pma-projects button {
+  min-width: 0;
+  text-align: left;
+}
+.pma-projects i {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--pmh-quick);
+  color: var(--pmh-grey);
+}
+.pma-projects button:hover i {
+  background: var(--pmh-quick-over);
+}
+.pma-projects img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pma-projects span {
+  display: block;
+  margin-top: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pma > header label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 260px;
+  height: 36px;
+  margin-left: auto;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--pmh-raised);
+  color: var(--pmh-grey);
+}
+.pma > header label:focus-within {
+  box-shadow: 0 0 0 1px var(--pmh-grey);
+}
+.pma > header input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  color: var(--pmh-words);
+  outline: none;
+}
+.pma > section > h2 {
+  margin: 20px 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.pma-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* what is over in the last row stays its size */
+.pma-row::after {
+  flex: 1000 0 0;
+  content: '';
+}
+.pma-row > * {
+  position: relative;
+  flex: var(--wide) 1 calc(var(--wide) * 200px);
+  height: 220px;
+  max-width: calc(var(--wide) * 300px);
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--pmh-quick);
+}
+.pma-tile img,
+.pma-tile video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pma-tile > span {
+  color: #f6f6f6;
+  position: absolute;
+  inset: auto 0 0;
+  padding: 32px 10px 8px;
+  overflow: hidden;
+  background: linear-gradient(transparent, #000a);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.pma-tile:hover > span,
+.pma-tile:focus-visible > span {
+  opacity: 1;
+}
+.pma-tile:focus-visible {
+  outline: 2px solid var(--pmh-words);
+  outline-offset: -2px;
+}
+.pma ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pma li button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  text-align: left;
+}
+.pma li button:hover {
+  background: var(--pmh-raised);
+}
+.pma li span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pma li small,
+.pma li svg {
+  flex: none;
+  color: var(--pmh-grey);
+}
+.pma-none {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 16px;
+  min-height: 60%;
+  color: var(--pmh-grey);
+}
+.pma-none p {
+  margin: 0;
+}
+.pma-none button,
+.pma-large footer > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--pmh-fill);
+  color: var(--pmh-on-fill);
+  font-weight: 600;
+}
+/* its row above the groups of the Library in the bar, as wide as they are */
+[data-made-row] {
+  width: 100%;
+}
+/* dark in either look, as a picture is looked at */
+.pma-large {
+  --pmh-words: #f6f6f6;
+  --pmh-grey: #aaa;
+  --pmh-fill: #f6f6f6;
+  --pmh-on-fill: #000;
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  outline: none;
+  background: #000;
+  color: var(--pmh-words);
+  font: 500 14px/20px var(--pmh-sans);
+}
+.pma-shown {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 32px 72px;
+}
+.pma-shown img,
+.pma-shown video {
+  max-width: 100%;
+  max-height: calc(100vh - 64px);
+  border-radius: 8px;
+}
+.pma-shown audio {
+  width: min(560px, 100%);
+}
+.pma-step {
+  position: absolute;
+  top: calc(50% - 22px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #272727;
+}
+.pma-step:hover,
+.pma-close:hover {
+  background: #3a3a3a;
+}
+.pma-step[data-to='before'] {
+  left: 16px;
+}
+.pma-step[data-to='after'] {
+  right: 16px;
+}
+.pma-large aside {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 0;
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+  background: #121212;
+}
+.pma-close {
+  display: grid;
+  flex: none;
+  align-self: flex-end;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.pma-large h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 8px;
+  color: var(--pmh-grey);
+  font-size: 13px;
+  font-weight: 500;
+}
+.pma-large h3 button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--pmh-words);
+}
+.pma-large p {
+  max-height: 40vh;
+  margin: 0;
+  overflow-y: auto;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.pma-large dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.pma-large dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.pma-large dt {
+  flex: none;
+  color: var(--pmh-grey);
+}
+.pma-large dd {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pma-large footer {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+}
+.pma-large footer > * + * {
+  background: #272727;
+  color: var(--pmh-words);
+}
+@media (max-width: 760px) {
+  .pma-page {
+    flex-direction: column;
+  }
+  /* on a telephone its places stand in a row over it */
+  .pma-top {
+    flex: none;
+    padding: 8px 0;
+    overflow-x: auto;
+    background: var(--pmh-ground);
+    color: var(--pmh-words);
+    font: 500 14px/20px var(--pmh-sans);
+    scrollbar-width: none;
+  }
+  .pma-top nav {
+    display: flex;
+    gap: 8px;
+    width: max-content;
+    padding: 0 16px;
+  }
+  .pma-top button {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 10px;
+    background: var(--pmh-raised);
+  }
+  .pma-top button > svg {
+    display: none;
+  }
+  .pma-top button[aria-current] {
+    background: var(--pmh-fill);
+    color: var(--pmh-on-fill);
+  }
+  .pma {
+    padding: 8px 16px 48px;
+  }
+  .pma > header {
+    top: -8px;
+    margin: -8px -16px 0;
+    padding: 8px 16px 12px;
+  }
+  .pma > header h2 {
+    flex: 1;
+  }
+  .pma > header label {
+    order: 3;
+    width: 100%;
+    margin: 0;
+  }
+  .pma-projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+  .pma-row > * {
+    flex-basis: calc(var(--wide) * 110px);
+    height: 130px;
+  }
+  .pma-large {
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pma-shown {
+    padding: 56px 0 0;
+    overflow: hidden;
+  }
+  .pma-shown img,
+  .pma-shown video {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    border-radius: 0;
+  }
+  .pma-large aside {
+    max-height: 46vh;
+    gap: 16px;
+  }
+  .pma-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: #272727;
+  }
+}

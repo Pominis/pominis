@@ -1,0 +1,722 @@
+[
+ {
+  "id": "table.plain.compact",
+  "cat": "table",
+  "name": "基础·紧凑",
+  "zh": "基础",
+  "params": {
+   "kind": "plain",
+   "density": "compact"
+  },
+  "tags": [
+   "plain",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.plain.normal",
+  "cat": "table",
+  "name": "基础·常规",
+  "zh": "基础",
+  "params": {
+   "kind": "plain",
+   "density": "normal"
+  },
+  "tags": [
+   "plain",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.plain.airy",
+  "cat": "table",
+  "name": "基础·疏朗",
+  "zh": "基础",
+  "params": {
+   "kind": "plain",
+   "density": "airy"
+  },
+  "tags": [
+   "plain",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.plain.hot",
+  "cat": "table",
+  "name": "基础·高亮行",
+  "zh": "基础",
+  "params": {
+   "kind": "plain",
+   "density": "compact",
+   "hot": 1
+  },
+  "tags": [
+   "plain",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.plain.head",
+  "cat": "table",
+  "name": "基础·无表头",
+  "zh": "基础",
+  "params": {
+   "kind": "plain",
+   "density": "normal",
+   "noHead": true
+  },
+  "tags": [
+   "plain",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.zebra.compact",
+  "cat": "table",
+  "name": "斑马·紧凑",
+  "zh": "斑马",
+  "params": {
+   "kind": "zebra",
+   "density": "compact"
+  },
+  "tags": [
+   "zebra",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.zebra.normal",
+  "cat": "table",
+  "name": "斑马·常规",
+  "zh": "斑马",
+  "params": {
+   "kind": "zebra",
+   "density": "normal"
+  },
+  "tags": [
+   "zebra",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.zebra.airy",
+  "cat": "table",
+  "name": "斑马·疏朗",
+  "zh": "斑马",
+  "params": {
+   "kind": "zebra",
+   "density": "airy"
+  },
+  "tags": [
+   "zebra",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.zebra.hot",
+  "cat": "table",
+  "name": "斑马·高亮行",
+  "zh": "斑马",
+  "params": {
+   "kind": "zebra",
+   "density": "compact",
+   "hot": 1
+  },
+  "tags": [
+   "zebra",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.zebra.head",
+  "cat": "table",
+  "name": "斑马·无表头",
+  "zh": "斑马",
+  "params": {
+   "kind": "zebra",
+   "density": "normal",
+   "noHead": true
+  },
+  "tags": [
+   "zebra",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.ruled.compact",
+  "cat": "table",
+  "name": "网格线·紧凑",
+  "zh": "网格线",
+  "params": {
+   "kind": "ruled",
+   "density": "compact"
+  },
+  "tags": [
+   "ruled",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.ruled.normal",
+  "cat": "table",
+  "name": "网格线·常规",
+  "zh": "网格线",
+  "params": {
+   "kind": "ruled",
+   "density": "normal"
+  },
+  "tags": [
+   "ruled",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.ruled.airy",
+  "cat": "table",
+  "name": "网格线·疏朗",
+  "zh": "网格线",
+  "params": {
+   "kind": "ruled",
+   "density": "airy"
+  },
+  "tags": [
+   "ruled",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.ruled.hot",
+  "cat": "table",
+  "name": "网格线·高亮行",
+  "zh": "网格线",
+  "params": {
+   "kind": "ruled",
+   "density": "compact",
+   "hot": 1
+  },
+  "tags": [
+   "ruled",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.ruled.head",
+  "cat": "table",
+  "name": "网格线·无表头",
+  "zh": "网格线",
+  "params": {
+   "kind": "ruled",
+   "density": "normal",
+   "noHead": true
+  },
+  "tags": [
+   "ruled",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.card.compact",
+  "cat": "table",
+  "name": "卡片·紧凑",
+  "zh": "卡片",
+  "params": {
+   "kind": "card",
+   "density": "compact"
+  },
+  "tags": [
+   "card",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.card.normal",
+  "cat": "table",
+  "name": "卡片·常规",
+  "zh": "卡片",
+  "params": {
+   "kind": "card",
+   "density": "normal"
+  },
+  "tags": [
+   "card",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.card.airy",
+  "cat": "table",
+  "name": "卡片·疏朗",
+  "zh": "卡片",
+  "params": {
+   "kind": "card",
+   "density": "airy"
+  },
+  "tags": [
+   "card",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.card.hot",
+  "cat": "table",
+  "name": "卡片·高亮行",
+  "zh": "卡片",
+  "params": {
+   "kind": "card",
+   "density": "compact",
+   "hot": 1
+  },
+  "tags": [
+   "card",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.card.head",
+  "cat": "table",
+  "name": "卡片·无表头",
+  "zh": "卡片",
+  "params": {
+   "kind": "card",
+   "density": "normal",
+   "noHead": true
+  },
+  "tags": [
+   "card",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.pill.compact",
+  "cat": "table",
+  "name": "胶囊高亮·紧凑",
+  "zh": "胶囊高亮",
+  "params": {
+   "kind": "pill",
+   "density": "compact"
+  },
+  "tags": [
+   "pill",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.pill.normal",
+  "cat": "table",
+  "name": "胶囊高亮·常规",
+  "zh": "胶囊高亮",
+  "params": {
+   "kind": "pill",
+   "density": "normal"
+  },
+  "tags": [
+   "pill",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.pill.airy",
+  "cat": "table",
+  "name": "胶囊高亮·疏朗",
+  "zh": "胶囊高亮",
+  "params": {
+   "kind": "pill",
+   "density": "airy"
+  },
+  "tags": [
+   "pill",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.pill.hot",
+  "cat": "table",
+  "name": "胶囊高亮·高亮行",
+  "zh": "胶囊高亮",
+  "params": {
+   "kind": "pill",
+   "density": "compact",
+   "hot": 1
+  },
+  "tags": [
+   "pill",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.pill.head",
+  "cat": "table",
+  "name": "胶囊高亮·无表头",
+  "zh": "胶囊高亮",
+  "params": {
+   "kind": "pill",
+   "density": "normal",
+   "noHead": true
+  },
+  "tags": [
+   "pill",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.heat.compact",
+  "cat": "table",
+  "name": "热力底色·紧凑",
+  "zh": "热力底色",
+  "params": {
+   "kind": "heat",
+   "density": "compact"
+  },
+  "tags": [
+   "heat",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.heat.normal",
+  "cat": "table",
+  "name": "热力底色·常规",
+  "zh": "热力底色",
+  "params": {
+   "kind": "heat",
+   "density": "normal"
+  },
+  "tags": [
+   "heat",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.heat.airy",
+  "cat": "table",
+  "name": "热力底色·疏朗",
+  "zh": "热力底色",
+  "params": {
+   "kind": "heat",
+   "density": "airy"
+  },
+  "tags": [
+   "heat",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.heat.hot",
+  "cat": "table",
+  "name": "热力底色·高亮行",
+  "zh": "热力底色",
+  "params": {
+   "kind": "heat",
+   "density": "compact",
+   "hot": 1
+  },
+  "tags": [
+   "heat",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.heat.head",
+  "cat": "table",
+  "name": "热力底色·无表头",
+  "zh": "热力底色",
+  "params": {
+   "kind": "heat",
+   "density": "normal",
+   "noHead": true
+  },
+  "tags": [
+   "heat",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.barcell.compact",
+  "cat": "table",
+  "name": "格内条·紧凑",
+  "zh": "格内条",
+  "params": {
+   "kind": "barcell",
+   "density": "compact"
+  },
+  "tags": [
+   "barcell",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.barcell.normal",
+  "cat": "table",
+  "name": "格内条·常规",
+  "zh": "格内条",
+  "params": {
+   "kind": "barcell",
+   "density": "normal"
+  },
+  "tags": [
+   "barcell",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.barcell.airy",
+  "cat": "table",
+  "name": "格内条·疏朗",
+  "zh": "格内条",
+  "params": {
+   "kind": "barcell",
+   "density": "airy"
+  },
+  "tags": [
+   "barcell",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.barcell.hot",
+  "cat": "table",
+  "name": "格内条·高亮行",
+  "zh": "格内条",
+  "params": {
+   "kind": "barcell",
+   "density": "compact",
+   "hot": 1
+  },
+  "tags": [
+   "barcell",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.barcell.head",
+  "cat": "table",
+  "name": "格内条·无表头",
+  "zh": "格内条",
+  "params": {
+   "kind": "barcell",
+   "density": "normal",
+   "noHead": true
+  },
+  "tags": [
+   "barcell",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.rank.compact",
+  "cat": "table",
+  "name": "排名·紧凑",
+  "zh": "排名",
+  "params": {
+   "kind": "rank",
+   "density": "compact"
+  },
+  "tags": [
+   "rank",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.rank.normal",
+  "cat": "table",
+  "name": "排名·常规",
+  "zh": "排名",
+  "params": {
+   "kind": "rank",
+   "density": "normal"
+  },
+  "tags": [
+   "rank",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.rank.airy",
+  "cat": "table",
+  "name": "排名·疏朗",
+  "zh": "排名",
+  "params": {
+   "kind": "rank",
+   "density": "airy"
+  },
+  "tags": [
+   "rank",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.rank.hot",
+  "cat": "table",
+  "name": "排名·高亮行",
+  "zh": "排名",
+  "params": {
+   "kind": "rank",
+   "density": "compact",
+   "hot": 1
+  },
+  "tags": [
+   "rank",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.rank.head",
+  "cat": "table",
+  "name": "排名·无表头",
+  "zh": "排名",
+  "params": {
+   "kind": "rank",
+   "density": "normal",
+   "noHead": true
+  },
+  "tags": [
+   "rank",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.delta.compact",
+  "cat": "table",
+  "name": "涨跌·紧凑",
+  "zh": "涨跌",
+  "params": {
+   "kind": "delta",
+   "density": "compact"
+  },
+  "tags": [
+   "delta",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.delta.normal",
+  "cat": "table",
+  "name": "涨跌·常规",
+  "zh": "涨跌",
+  "params": {
+   "kind": "delta",
+   "density": "normal"
+  },
+  "tags": [
+   "delta",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.delta.airy",
+  "cat": "table",
+  "name": "涨跌·疏朗",
+  "zh": "涨跌",
+  "params": {
+   "kind": "delta",
+   "density": "airy"
+  },
+  "tags": [
+   "delta",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.delta.hot",
+  "cat": "table",
+  "name": "涨跌·高亮行",
+  "zh": "涨跌",
+  "params": {
+   "kind": "delta",
+   "density": "compact",
+   "hot": 1
+  },
+  "tags": [
+   "delta",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.delta.head",
+  "cat": "table",
+  "name": "涨跌·无表头",
+  "zh": "涨跌",
+  "params": {
+   "kind": "delta",
+   "density": "normal",
+   "noHead": true
+  },
+  "tags": [
+   "delta",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.matrix.compact",
+  "cat": "table",
+  "name": "矩阵·紧凑",
+  "zh": "矩阵",
+  "params": {
+   "kind": "matrix",
+   "density": "compact"
+  },
+  "tags": [
+   "matrix",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.matrix.normal",
+  "cat": "table",
+  "name": "矩阵·常规",
+  "zh": "矩阵",
+  "params": {
+   "kind": "matrix",
+   "density": "normal"
+  },
+  "tags": [
+   "matrix",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.matrix.airy",
+  "cat": "table",
+  "name": "矩阵·疏朗",
+  "zh": "矩阵",
+  "params": {
+   "kind": "matrix",
+   "density": "airy"
+  },
+  "tags": [
+   "matrix",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.matrix.hot",
+  "cat": "table",
+  "name": "矩阵·高亮行",
+  "zh": "矩阵",
+  "params": {
+   "kind": "matrix",
+   "density": "compact",
+   "hot": 1
+  },
+  "tags": [
+   "matrix",
+   "表格"
+  ]
+ },
+ {
+  "id": "table.matrix.head",
+  "cat": "table",
+  "name": "矩阵·无表头",
+  "zh": "矩阵",
+  "params": {
+   "kind": "matrix",
+   "density": "normal",
+   "noHead": true
+  },
+  "tags": [
+   "matrix",
+   "表格"
+  ]
+ }
+]

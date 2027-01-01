@@ -1,0 +1,698 @@
+/* Share: the button on OpenFilm's bar, and its window (src/share.tsx) */
+[data-plugin-tool$=":share"] {
+  height: 27px !important;
+  margin-left: 6px;
+  padding: 0 13px !important;
+  border: 1px solid #ffffff2e;
+  border-radius: 8px !important;
+  color: var(--text) !important;
+  font-size: 12.5px !important;
+  font-weight: 600;
+}
+[data-plugin-tool$=":share"]:hover {
+  border-color: #ffffff52;
+}
+:root:not([data-theme="dark"]) [data-plugin-tool$=":share"] {
+  border-color: #0000002e;
+}
+/* OpenFilm's window, as wide as the cover and the form beside it need and as high as what stands in it: at 1440x675 nothing of it has to be scrolled to */
+[role="dialog"]:has(.pof-share) {
+  width: 880px;
+  max-width: calc(100vw - 48px);
+  height: auto;
+  max-height: calc(100dvh - 48px);
+}
+[role="dialog"] .overflow-y-auto:has(> div > .pof-share) {
+  padding: 24px 30px 28px;
+}
+[role="dialog"] div:has(> .pof-share) > h2 {
+  margin-bottom: 16px;
+  font-size: 18px;
+}
+/* Cut list (src/cutlist.tsx): the list as it is pasted, and beside it as it is understood */
+[role="dialog"]:has(.pof-list) {
+  width: 980px;
+  max-width: calc(100vw - 48px);
+  height: min(720px, calc(100dvh - 48px));
+}
+[role="dialog"] .overflow-y-auto:has(> div > .pof-list) {
+  display: flex;
+  overflow: hidden;
+  padding: 24px 30px 22px;
+}
+[role="dialog"] .overflow-y-auto:has(> div > .pof-list) > div {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  min-height: 0;
+}
+[role="dialog"] div:has(> .pof-list) > h2 {
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+.pof-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.pof-list > p,
+.pof-list small {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.pof-list > div {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 5fr 6fr;
+  gap: 18px;
+  min-height: 0;
+}
+.pof-list section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.pof-list nav {
+  display: flex;
+  gap: 4px;
+}
+.pof-list nav button {
+  padding: 3px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.pof-list nav button:last-child {
+  margin-left: auto;
+}
+.pof-list nav button:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.pof-list nav button[aria-pressed="true"] {
+  background: var(--bg-pressed);
+  color: var(--text);
+}
+.pof-list nav button:disabled {
+  opacity: 0.5;
+}
+.pof-list textarea {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-field);
+  font: 12.5px/1.7 ui-monospace, "SF Mono", Menlo, monospace;
+  tab-size: 14;
+  white-space: pre;
+  resize: none;
+  outline: none;
+}
+.pof-list textarea:focus {
+  border-color: var(--border-strong);
+}
+.pof-list ol {
+  overflow-y: auto;
+  min-height: 0;
+  padding: 2px 4px 2px 0;
+}
+.pof-list ol > li + li {
+  margin-top: 14px;
+}
+.pof-list ol > .is-empty {
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--text-faint);
+}
+.pof-list h3 {
+  position: sticky;
+  z-index: 1;
+  top: -2px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+  background: var(--dialog-main);
+  font-size: 13px;
+}
+.pof-list h3 span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.pof-list h3 em {
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  font-size: 11px;
+  font-style: normal;
+  color: var(--accent);
+}
+.pof-list h3 i {
+  margin-left: auto;
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.pof-list ul > li {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto 52px;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+  font-variant-numeric: tabular-nums;
+}
+.pof-list ul > li > :is(img, s) {
+  width: 58px;
+  height: 33px;
+  border-radius: 5px;
+  background: var(--bg-field);
+  object-fit: cover;
+}
+.pof-list ul > li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pof-list ul > li > span:nth-child(n + 3) {
+  text-align: right;
+  color: var(--text-muted);
+}
+.pof-list ul > li[data-wrong] {
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+}
+.pof-list ul > li[data-wrong] > span {
+  color: var(--err);
+}
+.pof-list footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+/* what stands in it: the cover as a friend sees it, the words beside it, what it says of itself; frame, cards, buttons and switch are OpenFilm's */
+.pof-share {
+  display: grid;
+  gap: 16px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.pof-sh-tongues,
+.pof-share small {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.pof-sh-first {
+  display: flex;
+  gap: 24px;
+}
+.pof-sh-first > div {
+  flex: 1;
+  min-width: 0;
+}
+.pof-sh-first > .pof-sh-cover {
+  flex: none;
+  width: 200px;
+}
+.pof-share[data-wide] .pof-sh-cover {
+  width: 320px;
+}
+.pof-sh-first h3,
+.pof-sh-film h3 {
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.pof-sh-first figure {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--bg-app);
+}
+.pof-share[data-wide] figure {
+  aspect-ratio: 16 / 9;
+}
+.pof-share img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pof-sh-first figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 3px;
+  padding: 44px 12px 12px;
+  background: linear-gradient(#0000, #000000d9 58%);
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #ffffffd9;
+}
+.pof-sh-first figcaption b {
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 1.25;
+  color: #ffffff;
+}
+.pof-sh-first figcaption span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.pof-sh-first figcaption small {
+  font-size: 10px;
+  color: #ffffffa8;
+}
+.pof-sh-first figcaption i {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: var(--accent-fill, #e02a4c);
+  color: #ffffff;
+  font-style: normal;
+  font-weight: 600;
+}
+.pof-sh-first figure > button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: #000000a6;
+  color: #ffffff;
+  font-size: 11.5px;
+}
+.pof-sh-first figure > button:hover {
+  background: #000000d9;
+}
+/* words that are changed where they stand */
+.pof-share textarea {
+  display: block;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  outline: 1px solid transparent;
+  background: none;
+  resize: none;
+  field-sizing: content;
+}
+.pof-share textarea:hover {
+  background: var(--bg-hover);
+}
+.pof-share textarea:focus {
+  outline-color: var(--accent);
+  background: var(--bg-app);
+}
+.pof-share textarea::placeholder {
+  color: var(--text-faint);
+}
+.pof-share .is-title {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.pof-share .is-second {
+  font-size: 14px;
+}
+.pof-share .is-line {
+  min-height: 48px;
+  max-height: 88px;
+  color: var(--text-muted);
+}
+.pof-sh-truth {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-hover);
+}
+.pof-sh-truth > p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+}
+.pof-sh-truth > p::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 9px;
+  background: var(--text-faint);
+}
+.pof-sh-truth[data-tone="ok"] > p::before {
+  background: var(--ok);
+}
+.pof-sh-truth[data-tone="some"] > p::before {
+  background: #f0b34a;
+}
+.pof-sh-truth[data-tone="stop"] > p::before {
+  background: var(--err);
+}
+.pof-sh-truth > button {
+  flex: none;
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #ffffff14;
+}
+.pof-sh-truth > button:hover {
+  background: #ffffff26;
+}
+.pof-sh-tongues {
+  margin-top: 8px;
+}
+.pof-sh-theirs {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-hover);
+}
+.pof-sh-tongues span,
+.pof-sh-whose small[data-wrong],
+.pof-sh-ways small.is-old {
+  display: block;
+  color: #f0c27a;
+}
+/* the three ways out, as three of their cards of one height, what one presses at the foot */
+.pof-sh-ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.pof-sh-ways > div > div {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.pof-sh-ways > div > div > :last-child {
+  margin-top: auto;
+  padding-top: 10px;
+}
+/* two of them beside each other where their words fit, else one below the other */
+.pof-sh-ways > div > div > :last-child {
+  flex-wrap: wrap;
+}
+.pof-sh-ways > div > div > :last-child > button {
+  max-width: 100%;
+}
+.pof-sh-ways > div > div > :is(small, code) {
+  margin-top: 6px;
+}
+.pof-sh-ways > div > div > :last-child > span {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.pof-share code {
+  overflow: hidden;
+  font: 12px/1.5 ui-monospace, Menlo, monospace;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pof-sh-bar i {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--bg-pressed);
+}
+.pof-sh-bar b {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--accent);
+  transition: width 0.3s linear;
+}
+.pof-sh-bar p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.pof-sh-phone {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 12px;
+}
+.pof-sh-code {
+  flex: none;
+  width: 208px;
+  border-radius: 8px;
+}
+.pof-sh-phone ol {
+  margin-bottom: 8px;
+  padding-left: 18px;
+  list-style: decimal;
+}
+.pof-sh-phone p[data-open] {
+  color: var(--ok);
+}
+.pof-sh-phone small {
+  display: block;
+  margin: 2px 0 12px;
+}
+.pof-sh-wrong {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--err) 12%, transparent);
+}
+.pof-sh-wrong button {
+  margin-left: 8px;
+  text-decoration: underline;
+}
+.pof-sh-wrong code {
+  display: block;
+  white-space: normal;
+}
+.pof-sh-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+.pof-share[data-wide] .pof-sh-pick {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.pof-sh-pick button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--bg-app);
+}
+.pof-share[data-wide] .pof-sh-pick button {
+  aspect-ratio: 16 / 9;
+}
+.pof-sh-pick button.is-own {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px;
+  color: var(--text-muted);
+  text-align: center;
+}
+.pof-sh-pick button.is-own:hover {
+  color: var(--text);
+}
+.pof-sh-pick button:hover img {
+  opacity: 0.8;
+}
+.pof-share button[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* many ways to go through: they scroll, what one presses stays in sight below them */
+.pof-sh-film ul {
+  display: grid;
+  gap: 8px;
+  max-height: min(460px, calc(100dvh - 300px));
+  overflow: auto;
+}
+.pof-sh-film li button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 12px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-raised);
+  text-align: left;
+}
+.pof-sh-film li button:hover {
+  background: var(--bg-hover);
+}
+.pof-sh-film li b {
+  font-weight: 500;
+}
+.pof-sh-film li :is(i, span),
+.pof-sh-film ul ~ div > span {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-style: normal;
+}
+.pof-sh-film li span {
+  grid-column: 1 / -1;
+}
+.pof-sh-film ul ~ div > span {
+  flex: 1;
+}
+/* whose it is: three quiet lines, each a label with what one says there */
+.pof-sh-whose {
+  display: grid;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.pof-sh-whose :is(label, .is-switch) {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  min-height: 28px;
+}
+.pof-sh-whose .is-switch {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.pof-sh-whose textarea {
+  overflow: hidden;
+  margin: 0;
+  padding: 3px 8px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.pof-sh-whose p {
+  margin-top: 4px;
+}
+@media (max-height: 800px) {
+  .pof-share:not([data-wide]) .pof-sh-cover {
+    width: 176px;
+  }
+  .pof-share {
+    gap: 12px;
+  }
+  .pof-share .is-line {
+    min-height: 0;
+  }
+}
+@media (max-width: 760px) {
+  .pof-sh-first {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .pof-share:not([data-wide]) .pof-sh-cover {
+    width: 144px;
+  }
+  .pof-share[data-wide] .pof-sh-cover {
+    width: 100%;
+  }
+  .pof-sh-ways {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* onto Pominis (publish.tsx): what the form of the website asks, a line for each */
+.pof-pub {
+  margin-top: 12px;
+}
+.pof-pub > :last-child {
+  margin-top: 14px;
+}
+.pof-pub-there,
+.pof-pub-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.pof-pub-row > span {
+  flex: none;
+  width: 4.5em;
+  color: var(--text-muted);
+}
+html:not([lang^="zh"]) .pof-pub-row > span {
+  width: 7em;
+}
+.pof-pub-row > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pof-pub-row button {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--bg-field);
+  color: var(--text);
+  font-size: 13px;
+}
+.pof-share .pof-pub-row button[aria-pressed="true"] {
+  outline: 0;
+  background: var(--text);
+  color: var(--bg-app);
+}
+.pof-pub-row small {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+.pof-pub-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+}
+.pof-pub-row input {
+  width: 64px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--bg-field);
+  color: var(--text);
+  font-size: 13px;
+  text-align: center;
+}
+.pof-pub-row input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1px var(--err);
+}
+.pof-pub .pof-sh-wrong ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+/* publishing is the one red button, as on the website */
+.pof-pub [data-testid="publish-go"] {
+  border-radius: 8px;
+  background: var(--accent-fill, #e02a4c);
+  color: #ffffff;
+}
+/* on a telephone what is asked stands over its answers */
+@media (max-width: 760px) {
+  .pof-pub-row {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pof-pub-row > span:empty {
+    display: none;
+  }
+}

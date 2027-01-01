@@ -1,0 +1,6 @@
+{
+  "name": "@pominis/play",
+  "private": true,
+  "type": "module",
+  "browser": "ui.js"
+}

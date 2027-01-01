@@ -1,0 +1,225 @@
+# Whose each file is and under what licence, for programs: https://reuse.software (version 3.3). Of several rules that fit a file the LAST one counts.
+# In words, with addresses: pominis/NOTICE.md. The texts of the licences: LICENSES/. `node pominis/dev/rights.mjs` holds the repository to it.
+version = 1
+
+# OpenFilm: whatever no rule below names. Some of these files have lines of ours in them (pominis/CHANGES.md): those lines are under MIT, too, so that each file has one licence, a newer
+# OpenFilm can be merged and what is good for everybody can go back.
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 OpenFilm contributors"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]] # "made by the OpenFilm contributors and dedicated to the public domain" (packages/openfilm/library/LICENSE.md): what lies there today, folder by folder, for the same page
+path = [ # says that "no CC0 dedication applies" to recordings of voices; dev/rights.mjs refuses one
+  "packages/openfilm/library/*",
+  "packages/openfilm/library/covers/**",
+  "packages/openfilm/library/filters/**",
+  "packages/openfilm/library/text/**",
+]
+SPDX-FileCopyrightText = "2026 OpenFilm contributors"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "packages/openfilm/library/text/text/files/fonts/SmileySans*"
+SPDX-FileCopyrightText = "2022-2024 atelierAnchor"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = "packages/openfilm/library/text/text/files/fonts/ZCOOLKuaiLe*"
+SPDX-FileCopyrightText = "2018 The ZCOOL KuaiLe Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]] # libraries OpenFilm's own tests draw with; nothing of the Studio loads them
+path = "plugins/film/test/engine/vendor/**"
+SPDX-FileCopyrightText = "the authors named in each folder's LICENSE"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "plugins/film/test/engine/vendor/p5/**"
+SPDX-FileCopyrightText = "the p5.js authors"
+SPDX-License-Identifier = "LGPL-2.1-only"
+
+# ---------------------------------------------------------------- Pominis Studio
+
+[[annotations]]
+path = [
+  "pominis/**",
+  "plugins/story/**",
+  "plugins/play/**",
+  "story-kit/**",
+  "skills/pominis-story/**",
+  "README*",
+  "CONTRIBUTING.md",
+  "SECURITY.md",
+  "CODE_OF_CONDUCT.md",
+  "LICENSING.md",
+  "CHANGELOG.md",
+  "AGENTS.md",
+  "GOVERNANCE.md",
+  "NOTICE",
+  "llms.txt",
+  ".nvmrc",
+  "REUSE.toml",
+  ".github/**",
+]
+SPDX-FileCopyrightText = "2026 Pominis LLC and the Pominis Studio contributors"
+SPDX-License-Identifier = "AGPL-3.0-only"
+
+[[annotations]] # what others may put into anything (LICENSING.md): the story kit, the skill, the example plugin, and the sources of ours they are built from (story-kit/test/source.test.mjs holds this list to them)
+path = [
+  "story-kit/**",
+  "skills/pominis-story/**",
+  "pominis/examples/**",
+  "plugins/story/player/**",
+  "plugins/story/skills/**",
+  "plugins/story/studio/features/story/core/**",
+  "plugins/story/studio/features/story/player/**",
+  "plugins/story/again.mjs",
+  "plugins/story/core.mjs",
+  "plugins/story/credits.mjs",
+  "plugins/story/eyes/frame.mjs",
+  "plugins/story/kinds.mjs",
+  "plugins/story/leave.mjs",
+  "plugins/story/meeting.mjs",
+  "plugins/story/names.mjs",
+  "plugins/story/outline.mjs",
+  "plugins/story/pack/came.mjs",
+  "plugins/story/pack/media.mjs",
+  "plugins/story/pack/offline.mjs",
+  "plugins/story/pack/open.mjs",
+  "plugins/story/pack/pack.mjs",
+  "plugins/story/pack/texts.mjs",
+  "plugins/story/package.mjs",
+  "plugins/story/speak.mjs",
+  "plugins/story/src/core.ts",
+  "plugins/story/studio/features/story/board/places.ts",
+  "plugins/story/studio/features/story/model/checks.ts",
+  "plugins/story/studio/features/story/model/graphView.ts",
+  "plugins/story/studio/features/story/model/memory.ts",
+  "plugins/story/studio/features/story/model/storyText.ts",
+  "plugins/story/studio/i18n/messages/en-US/story.ts",
+  "plugins/story/studio/i18n/messages/zh-CN/story.ts",
+  "plugins/story/studio/i18n/types.ts",
+  "plugins/story/voices.mjs",
+]
+SPDX-FileCopyrightText = "2026 Pominis LLC and the Pominis Studio contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]] # the texts of the format and the stories
+path = ["story-kit/FORMAT*.md", "story-kit/examples/**"]
+SPDX-FileCopyrightText = "2026 Pominis LLC and the Pominis Studio contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]] # our name and mark: the drawings may be used as the code is, the marks not (TRADEMARK.md)
+path = ["pominis/app/mark/**", "pominis/page/mark.svg", "pominis/page/home/brand.json"]
+SPDX-FileCopyrightText = "2026 Pominis LLC and the Pominis Studio contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]] # drawn by a program (dev/stand-in/painter.mjs)
+path = "pominis/dev/stand-in/art/**"
+SPDX-FileCopyrightText = "2026 Pominis LLC and the Pominis Studio contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]] # Charge as an interactive film, as it plays and as it stands in the Studio, whose window is OpenFilm's (MIT)
+path = "pominis/pictures/*.webp"
+SPDX-FileCopyrightText = ["Blender Foundation | studio.blender.org", "2026 Pominis LLC and the Pominis Studio contributors"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]] # made with an AI image model; nobody in them is a real person
+path = "plugins/story/test/pictures/**"
+SPDX-FileCopyrightText = "2026 Pominis LLC and the Pominis Studio contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# ---------------------------------------------------------------- others, inside our folders
+
+[[annotations]] # from OpenDirector, changed
+path = ["plugins/story/studio/features/canvas/**", "plugins/story/studio/styles/**", "plugins/story/studio/i18n/messages.ts"]
+SPDX-FileCopyrightText = ["2026 ThinkFlowLab and the OpenDirector contributors", "2026 Pominis LLC and the Pominis Studio contributors"]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]] # a table and some questions of it from galforge, changed
+path = "plugins/story/meeting.mjs"
+SPDX-FileCopyrightText = ["2026 lyra-planet", "2026 Pominis LLC and the Pominis Studio contributors"]
+SPDX-License-Identifier = "Apache-2.0 AND MIT"
+
+[[annotations]] # from OpenFMV by Comedian1926, shortened
+path = "plugins/story/studio/features/story/model/previewSnapping.ts"
+SPDX-FileCopyrightText = ["2026 OpenFMV contributors", "2026 Pominis LLC and the Pominis Studio contributors"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]] # the signs of the bar: Material Symbols
+path = ["pominis/page/home/signs.ts", "plugins/story/player/MATERIAL-SYMBOLS-LICENCE.txt"]
+SPDX-FileCopyrightText = "Google LLC"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "pominis/page/home/font/Roboto*" # version 3.015; the older ones were Apache-2.0
+SPDX-FileCopyrightText = "2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = "pominis/page/home/font/Anton*"
+SPDX-FileCopyrightText = "2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]] # YuNet: finds faces in a picture
+path = ["plugins/story/eyes/yunet.onnx", "plugins/story/eyes/LICENSE"]
+SPDX-FileCopyrightText = "2020 Shiqi Yu"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "pominis/web/draw/mediabunny.min.mjs"
+SPDX-FileCopyrightText = "2026 Vanilagy and contributors"
+SPDX-License-Identifier = "MPL-2.0"
+
+[[annotations]]
+path = "pominis/web/draw/gifenc.min.mjs"
+SPDX-FileCopyrightText = "2017 Matt DesLauriers"
+SPDX-License-Identifier = "MIT"
+
+# ---------------------------------------------------------------- works of OpenFilm's community (pominis/shelf/README.md)
+
+[[annotations]]
+path = "pominis/shelf/openfilm/**"
+SPDX-FileCopyrightText = "2026 OpenFilm contributors"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "pominis/shelf/webgrs/**"
+SPDX-FileCopyrightText = "2026 webgrs"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "pominis/shelf/jasperliu/**"
+SPDX-FileCopyrightText = "2026 jasperliu"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "pominis/shelf/joshua_kens/**"
+SPDX-FileCopyrightText = "2026 joshua_kens"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "pominis/shelf/ganda/**"
+SPDX-FileCopyrightText = "2026 ganda"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "pominis/shelf/user_0ba0bmqz/**"
+SPDX-FileCopyrightText = "2026 Mr omi"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["pominis/shelf/user_0ba0bmqz/cartoon-3d-short/kit/vendor/three.module.js", "pominis/shelf/user_0ba0bmqz/cartoon-3d-short/kit/vendor/jsm/**", "pominis/shelf/user_0ba0bmqz/cartoon-3d-short/kit/vendor/LICENSE-three.txt"]
+SPDX-FileCopyrightText = "2010-2024 three.js authors"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["pominis/shelf/user_0ba0bmqz/cartoon-3d-short/kit/vendor/postprocessing.js", "pominis/shelf/user_0ba0bmqz/cartoon-3d-short/kit/vendor/LICENSE-postprocessing.txt"]
+SPDX-FileCopyrightText = "2015 Raoul van Rüschen"
+SPDX-License-Identifier = "Zlib"
+
+[[annotations]] # built on mg-styles-15 (https://github.com/Vincentwei1021/mg-styles-15)
+path = "pominis/shelf/user_2d83781f/**"
+SPDX-FileCopyrightText = ["2026 user_2d83781f", "2026 Vincentwei1021"]
+SPDX-License-Identifier = "MIT"

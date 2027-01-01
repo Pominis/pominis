@@ -1,0 +1,103 @@
+/* From OpenDirector (https://github.com/ThinkFlowLab/OpenDirector), Copyright (c) 2026 ThinkFlowLab and the OpenDirector contributors, Apache-2.0; changed for Pominis Studio. */
+/* Default dark values preserve the existing OpenDirector canvas palette. */
+:root {
+  --settings-text: #ededee;
+  --settings-muted: #9b9ba0;
+  --settings-hover: #ffffff08;
+  --settings-input: #19191b;
+  --settings-warning: #f0c674;
+  --settings-warning-background: #3e3422;
+  --settings-positive: #8ed3a8;
+  --settings-positive-background: #24382e;
+  --settings-negative: #f0a3a3;
+  --settings-negative-background: #43282a;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  color: #30343c;
+  background: #f7f8fa;
+  --settings-text: #30343c;
+  --settings-muted: #757b86;
+  --settings-hover: #f3f4f6;
+  --settings-input: #fafbfc;
+  --settings-warning: #9a4d36;
+  --settings-warning-background: #fff1e9;
+  --settings-positive: #2f7a4f;
+  --settings-positive-background: #eaf6ee;
+  --settings-negative: #a63c3c;
+  --settings-negative-background: #fdeeee;
+}
+:root[data-theme="light"] .cw-workspace {
+  background: #f7f8fa;
+  color: #30343c;
+}
+:root[data-theme="light"]
+  :is(
+    .cw-rail,
+    .cw-settings-control,
+    .cw-bottom-controls,
+    .cw-undo-controls,
+    .cw-chat-button,
+    .cw-export-button,
+    .cw-import-button,
+    .cw-project-dropdown,
+    .cw-side-panel,
+    .cw-context-menu,
+    .cw-menu-popover,
+    .cw-selection-bar,
+    .cw-selection-toolbar,
+    .cw-selection-menu,
+    .cw-composer,
+    .cw-modal,
+    .cw-text-window,
+    .cw-project-dialog,
+    .cw-toast
+  ) {
+  background: #fff;
+  color: #30343c;
+  border-color: #dfe2e7;
+  box-shadow: 0 4px 20px #30374414;
+}
+:root[data-theme="light"]
+  :is(
+    .cw-project-row:hover .cw-project-option,
+    .cw-project-option[aria-checked="true"],
+    .cw-icon-button:hover,
+    .cw-selection-toolbar button:hover
+  ) {
+  background: #edf0f5;
+  color: #30343c;
+}
+:root[data-theme="light"] .cw-project-dialog .cw-danger-button {
+  background: #b4342f;
+  color: #fff;
+}
+:root[data-theme="light"] .cw-project-dialog .cw-danger-button:hover {
+  background: #c8443e;
+}
+:root[data-theme="light"] :is(.cw-node-title, .cw-node-heading, .cw-zoom-button, .cw-side-panel h3) {
+  color: #404957;
+}
+/* Video controls sit on top of the video frame, which stays dark in both
+   themes, so only the surface needs to stay legible against it. */
+:root[data-theme="light"]
+  :is(.cw-composer, .cw-domain-dialog, .cw-modal, .cw-project-dialog, .cw-side-panel)
+  :is(input:not([type="range"], [type="checkbox"], [type="color"], [type="file"]), textarea, select) {
+  background: #f5f6f9;
+  color: #30343c;
+  border-color: #d7dbe3;
+}
+:root[data-theme="light"] :is(.cw-composer, .cw-domain-dialog, .cw-modal, .cw-side-panel) button {
+  color: #404957;
+  border-color: #d7dbe3;
+}
+/* The generic light button colour above would paint the run arrow the same
+   shade as its own background, hiding it. Keep the arrow legible on the disc;
+   the selector is scoped through the composer to outrank that generic rule. */
+:root[data-theme="light"] :is(.cw-composer, .cw-domain-dialog, .cw-modal, .cw-side-panel) button:hover:not(:disabled) {
+  background: #e9edf4;
+}
+:root[data-theme="light"] ::selection {
+  background: #c3d7f5;
+  color: #172c4e;
+}

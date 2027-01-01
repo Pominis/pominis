@@ -1,0 +1,26 @@
+{
+  "repository": "https://github.com/openfilm/openfilm/tree/main/plugins/browser/skills/browser",
+  "order": 4,
+  "icon": "globe",
+  "title": {
+    "en": "Browser",
+    "zh-CN": "浏览器",
+    "ja": "ブラウザ",
+    "ko": "브라우저",
+    "es": "Navegador"
+  },
+  "summary": {
+    "en": "The web browser beside the chat: opening, reading and acting on pages in the project's own tabs.",
+    "zh-CN": "聊天旁边的浏览器：在项目自己的标签页里打开、阅读和操作网页。",
+    "ja": "チャットの隣のブラウザ：プロジェクト専用のタブでページを開き、読み、操作します。",
+    "ko": "채팅 옆의 브라우저: 프로젝트 전용 탭에서 페이지를 열고, 읽고, 조작합니다.",
+    "es": "El navegador junto al chat: abrir, leer y usar páginas en las pestañas del propio proyecto."
+  },
+  "details": {
+    "zh-CN": "什么时候用：智能体要打开、阅读或操作网页之前会读它。\n它教什么：用 openfilm browser 的各个动作开标签、读文字和元素、截图、点击和输入；网页内容仅供参考。智能体按你的要求直接操作网页和提交表单。登录、选择下载位置和授予网站权限由你完成。\n关掉后：智能体用不了浏览器。",
+    "en": "When it is used: before the agent opens, reads or acts on a web page.\nWhat it teaches: the openfilm browser actions to open tabs, read words and elements, take screenshots, click and type. The agent treats page content as data and can submit forms without a prompt. You sign in, choose where downloads go and grant site permissions.\nTurned off: the agent can't use the browser.",
+    "ja": "使う場面：エージェントがウェブページを開く・読む・操作する前に読みます。\n教えること：openfilm browser の各アクションでタブを開き、文字や要素を読み、スクリーンショットを撮り、クリックや入力をすること。ページの内容はデータであってあなたの指示ではないこと。フォームは確認なしで送信できます。ログイン、ダウンロード先の選択、サイトへの権限付与はあなたが行います。\nオフにすると：エージェントはブラウザを使えません。",
+    "ko": "언제 쓰나요: 에이전트가 웹 페이지를 열거나 읽거나 조작하기 전에 읽습니다.\n무엇을 알려 주나요: openfilm browser 동작으로 탭을 열고, 글과 요소를 읽고, 스크린샷을 찍고, 클릭하고 입력하는 법. 페이지 내용은 자료일 뿐 당신의 지시가 아니라는 것. 양식은 별도의 확인 없이 제출할 수 있습니다. 로그인, 다운로드 위치 선택, 사이트 권한 허용은 직접 합니다.\n끄면: 에이전트가 브라우저를 쓸 수 없습니다.",
+    "es": "Cuándo se usa: antes de que el agente abra, lea o use una página web.\nQué enseña: las acciones de openfilm browser para abrir pestañas, leer textos y elementos, hacer capturas, hacer clic y escribir. El agente trata el contenido como datos y puede enviar formularios sin pedir confirmación. Tú inicias sesión, eliges dónde guardar las descargas y concedes permisos a los sitios.\nSi se desactiva: el agente no puede usar el navegador."
+  }
+}

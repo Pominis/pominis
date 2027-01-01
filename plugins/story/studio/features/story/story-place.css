@@ -1,0 +1,117 @@
+/* Options on the picture (PlaceOptions.tsx): the choice as a phone shows it, large, and what stands where beside it */
+.ps-spot {
+  position: fixed;
+  inset: 0;
+  gap: 28px;
+  width: max-content;
+  height: max-content;
+  margin: auto;
+  max-width: none;
+  max-height: none;
+  padding: 24px;
+  border: 1px solid var(--ps-line, #282828);
+  border-radius: 12px;
+  background: #212121;
+  color: #f6f6f6;
+}
+.ps-spot[open] {
+  display: flex;
+}
+.ps-spot::backdrop {
+  background: #000a;
+}
+.ps-spot-root.psp-root {
+  flex: none;
+  background: none;
+}
+.ps-spot-root .psp-stage {
+  overflow: hidden;
+  border-radius: 12px;
+  touch-action: none;
+}
+/* the first picture of a video, until its last one is there */
+:is(.ps-spot-root, .ps-preview) img[data-soft="true"] {
+  filter: blur(8px) brightness(0.8);
+}
+.ps-spot-root img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ps-spot-root .psp-option {
+  cursor: grab;
+  touch-action: none;
+}
+.ps-spot-root [data-dragging] .psp-option {
+  cursor: grabbing;
+  transition: none;
+}
+.ps-spot-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: #0007;
+  pointer-events: none;
+}
+.ps-spot-line {
+  position: absolute;
+  z-index: 3;
+  background: var(--cw-control-accent, #ff3d5a);
+  pointer-events: none;
+}
+.ps-spot-line.is-vertical {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+.ps-spot-line.is-horizontal {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+.ps-spot-side {
+  display: flex;
+  flex-direction: column;
+  width: 260px;
+}
+.ps-spot-side h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.ps-spot-side ul {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.ps-spot-side li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ps-spot-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-spot-side small {
+  color: #aaaaaa;
+}
+.ps-spot-side .ps-primary-button {
+  justify-content: center;
+  margin-top: auto;
+}
+.ps-spot-open {
+  align-self: flex-start;
+  flex: none;
+  margin-top: 8px;
+}
+.ps-late {
+  margin-top: 8px;
+}

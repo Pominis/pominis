@@ -1,0 +1,30 @@
+{
+"about": "Which language somebody gets, worked out from sections 2 and 5 of the format, never from what a program prints. `story`: a story with these `languages`, for a viewer who reads `reads`, the best first, is told in `gets`. `text`: of one text with these languages somebody who is told the story in `language` gets this one. `captions`: a clip `has` captions in these languages, the viewer has `chosen` one, and sees those in `gets`; null: none.",
+"story": [
+  {"name": "the same tag", "languages": {"default": "en", "text": ["en", "zh-Hans", "zh-Hant"]}, "reads": ["zh-Hant"], "gets": "zh-Hant"},
+  {"name": "Taiwan reads traditional signs, though simplified ones stand first", "languages": {"default": "en", "text": ["en", "zh-Hans", "zh-Hant"]}, "reads": ["zh-TW"], "gets": "zh-Hant"},
+  {"name": "Chinese without a word about its signs is simplified", "languages": {"default": "en", "text": ["en", "zh-Hant", "zh-Hans"]}, "reads": ["zh"], "gets": "zh-Hans"},
+  {"name": "the other signs are nearer than another language", "languages": {"default": "en", "text": ["en", "zh-Hant"]}, "reads": ["zh-Hans"], "gets": "zh-Hant"},
+  {"name": "upper and lower case are the same", "languages": {"default": "en", "text": ["en", "pt-BR"]}, "reads": ["PT-br"], "gets": "pt-BR"},
+  {"name": "another region", "languages": {"default": "fr", "text": ["fr", "en"]}, "reads": ["en-GB"], "gets": "en"},
+  {"name": "two that are as near: the first in the list", "languages": {"default": "en", "text": ["en", "pt-PT", "pt-BR"]}, "reads": ["pt-AO"], "gets": "pt-PT"},
+  {"name": "the default stands before the list", "languages": {"default": "pt-BR", "text": ["pt-PT", "pt-BR"]}, "reads": ["pt-AO"], "gets": "pt-BR"},
+  {"name": "Serbian is written in Cyrillic when it does not say so", "languages": {"default": "en", "text": ["en", "sr-Latn", "sr-Cyrl"]}, "reads": ["sr"], "gets": "sr-Cyrl"},
+  {"name": "what they read best is not there: what they read next best", "languages": {"default": "en", "text": ["en", "fr"]}, "reads": ["ja", "fr-CA", "en"], "gets": "fr"},
+  {"name": "nothing they read is there", "languages": {"default": "en", "text": ["en", "fr"]}, "reads": ["ko"], "gets": "en"}
+],
+"text": [
+  {"name": "the same tag", "text": {"en": "en", "zh-Hans": "zh-Hans", "zh-Hant": "zh-Hant"}, "default": "en", "language": "zh-Hant", "gets": "zh-Hant"},
+  {"name": "the same signs", "text": {"en": "en", "zh-Hans": "zh-Hans", "zh-Hant": "zh-Hant"}, "default": "en", "language": "zh-TW", "gets": "zh-Hant"},
+  {"name": "this text has only the other signs", "text": {"en": "en", "zh-Hans": "zh-Hans"}, "default": "en", "language": "zh-Hant", "gets": "zh-Hans"},
+  {"name": "two that are as near: the first by the alphabet, in whatever order they are written", "text": {"en-US": "en-US", "en-AU": "en-AU", "de": "de"}, "default": "de", "language": "en-GB", "gets": "en-AU"},
+  {"name": "two that are as near, and one is the default", "text": {"pt-BR": "pt-BR", "pt-PT": "pt-PT"}, "default": "pt-PT", "language": "pt-AO", "gets": "pt-PT"},
+  {"name": "this text lacks it", "text": {"en": "en", "de": "de"}, "default": "en", "language": "fr", "gets": "en"}
+],
+"captions": [
+  {"name": "what was chosen", "has": ["de", "en", "fr"], "default": "en", "chosen": "fr", "gets": "fr"},
+  {"name": "not there: the story's own language", "has": ["de", "en", "fr"], "default": "en", "chosen": "es", "gets": "en"},
+  {"name": "that is not there either: the first by the alphabet", "has": ["fr", "de"], "default": "en", "chosen": "es", "gets": "de"},
+  {"name": "none at all", "has": [], "default": "en", "chosen": "es", "gets": null}
+]
+}

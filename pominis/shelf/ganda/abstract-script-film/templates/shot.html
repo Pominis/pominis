@@ -1,0 +1,97 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0710 }
+  canvas { display: block; width: 100%; height: 100% }
+</style>
+<canvas id="c"></canvas>
+<script type="module">
+// Plumbing for a shader shot. Replace scene() and the palette; keep the rest.
+const SEED = 7.0, DURATION = 6;
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+if (!gl) throw new Error('WebGL2 is not available');
+
+const vert = `#version 300 es
+void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec4(p*2.0-1.0, 0, 1); }`;
+
+const frag = `#version 300 es
+precision highp float;
+uniform vec2 uRes; uniform float uT, uSeed; uniform int uSteps;
+out vec4 o;
+
+const vec3 BG = vec3(.045,.027,.063), BODY = vec3(.93,.55,.36), RIM = vec3(.35,.80,.78);
+
+float hash(vec3 p){ p = fract(p*.3183099 + .1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float noise(vec3 x){
+  vec3 i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f);
+  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x), mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x), mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y), f.z);
+}
+float smin(float a, float b, float k){ float h = clamp(.5+.5*(b-a)/k, 0.0, 1.0); return mix(b,a,h)-k*h*(1.0-h); }
+
+float scene(vec3 p){
+  float d = length(p) - .85;
+  for (int i = 0; i < 4; i++){
+    float f = float(i);
+    vec3 c = vec3(sin(uT*.6+f*1.9), cos(uT*.45+f*2.7)*1.3, sin(uT*.5+f)*.5);
+    d = smin(d, length(p-c) - (.28 + .05*f), .45);
+  }
+  d += (noise(p*2.6 + uSeed + vec3(0, uT*.35, 0)) - .5) * .34;
+  return d * .7;
+}
+vec3 normal(vec3 p){
+  vec2 e = vec2(.004, 0);
+  return normalize(vec3(scene(p+e.xyy)-scene(p-e.xyy), scene(p+e.yxy)-scene(p-e.yxy), scene(p+e.yyx)-scene(p-e.yyx)));
+}
+void main(){
+  vec2 uv = (2.0*gl_FragCoord.xy - uRes) / min(uRes.x, uRes.y);
+  vec3 ro = vec3(0, 0, 4.4), rd = normalize(vec3(uv, -2.4));
+  vec3 col = BG + RIM*.10*exp(-1.6*length(uv - vec2(0,.1)));
+  float t = 0.0;
+  for (int i = 0; i < uSteps; i++){
+    vec3 p = ro + rd*t;
+    float d = scene(p);
+    if (d < .002){
+      vec3 n = normal(p), l = normalize(vec3(-.6,.8,.5));
+      float dif = max(dot(n,l), 0.0), rim = pow(1.0 - max(dot(n,-rd), 0.0), 2.5);
+      float occ = clamp(scene(p + n*.3)/.2, 0.0, 1.0);
+      col = BODY*(.12 + .88*dif)*(.35 + .65*occ) + RIM*rim*.9 + pow(max(dot(reflect(-l,n),-rd),0.0), 24.0)*.5;
+      break;
+    }
+    t += d; if (t > 9.0) break;
+  }
+  col += (hash(vec3(gl_FragCoord.xy, 1.0)) - .5) / 200.0;
+  o = vec4(pow(max(col, 0.0), vec3(.9)), 1);
+}`;
+
+function compile(type, src){
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, vert));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, frag));
+gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+const loc = (n) => gl.getUniformLocation(prog, n);
+const uRes = loc('uRes'), uT = loc('uT'), uSeed = loc('uSeed'), uSteps = loc('uSteps');
+const pixel = new Uint8Array(4);
+
+window.film = {
+  duration: DURATION,
+  frame(t, { preview = false } = {}) {
+    const w = innerWidth, h = innerHeight;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(uRes, w, h);
+    gl.uniform1f(uT, t);
+    gl.uniform1f(uSeed, SEED);
+    gl.uniform1i(uSteps, preview ? 60 : 110);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+  },
+};
+</script>

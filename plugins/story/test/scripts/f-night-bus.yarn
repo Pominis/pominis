@@ -1,0 +1,33 @@
+title: Boarding
+---
+<<declare $paid = false>>
+Driver: Last bus. Where to?
+You: How far does it go?
+Driver: Further than you want.
+-> Pay for one stop
+    <<set $paid to true>>
+    Driver: One stop. They all say that.
+    <<jump Ride>>
+-> Walk past him
+    <<jump Ride>>
+===
+title: Ride
+---
+All the seats are empty but one. The woman in it wears your coat.
+Woman: You are sitting in it, too, in a minute.
+<<if $paid>>
+    Driver: Next stop. Yours.
+<<endif>>
+-> Get off <<if $paid>>
+    <<jump Stop>>
+-> Sit down beside her
+    <<jump Seat>>
+===
+title: Stop
+---
+The doors shut behind you. In the last window the coat is on its own.
+===
+title: Seat
+---
+She gives you the window. Outside it is your street, again and again.
+===

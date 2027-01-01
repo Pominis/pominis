@@ -1,0 +1,84 @@
+# What runs for every change. It needs no secret: nothing here asks a service, and a fork's pull request runs the same.
+name: check
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "check-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  papers: # keys and tokens in every version of every file; whose each file is; links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: node pominis/dev/secrets.mjs --history
+      - run: node pominis/dev/rights.mjs
+      - run: node pominis/dev/links.mjs
+
+  kit: # what somebody has who only took the folder: Node, nothing installed
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, macos-latest, windows-latest], node: [22, 24] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: "${{ matrix.node }}" }
+      - run: node --test story-kit/test/kit.test.mjs story-kit/test/skill.test.mjs
+      - run: node story-kit/kit.mjs check story-kit/examples/the-door
+
+  studio: # on a Mac, where the tests run in macOS's sandbox
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm install -g pnpm@9 && brew install ffmpeg
+      - run: pominis/dev/first.sh ready
+      - run: pominis/build.sh story
+      - run: git diff --exit-code story-kit skills pominis # what is built from the sources is what lies here
+      - run: pominis/dev/test.sh form types rights rules cut kit
+      - run: pominis/build.sh light # the page: that it can be built at all
+      - run: pominis/dev/silent.sh # and that it asks nobody before a person does
+
+  linux: # as the README says it: from a clone to the Studio's page
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm install -g pnpm@9 && sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pominis/dev/first.sh ready
+      - run: pominis/build.sh story
+      - run: pominis/dev/test.sh rules cut kit
+      - run: pominis/build.sh light
+      - run: |
+          npm link && (pominis start > start.log 2>&1 &)
+          for _ in $(seq 1 90); do grep -q 'http://' start.log && break; sleep 1; done; cat start.log
+          curl -fsS -o /dev/null http://127.0.0.1:4899/
+      - run: pominis/dev/silent.sh
+
+  signed: # every commit of a pull request says that it is its author's to give (DCO)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: Signed-off-by
+        env: { FROM: "${{ github.event.pull_request.base.sha }}", TO: "${{ github.event.pull_request.head.sha }}" }
+        run: |
+          for ONE in $(git rev-list --no-merges "$FROM..$TO"); do
+            git log -1 --format=%B "$ONE" | grep -q '^Signed-off-by: .* <.*@.*>$' || { echo "$ONE has no sign-off: git commit --amend -s, or git rebase --signoff $FROM (CONTRIBUTING.md)"; MISSING=1; }
+          done
+          [ -z "$MISSING" ]

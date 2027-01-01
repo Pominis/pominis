@@ -1,0 +1,511 @@
+/* Inside a scene (SceneRoom.tsx) and all material (AllMaterial.tsx). `--ps-size` is how large the pictures are, 1 as they come. */
+.ps-room {
+  --ps-tile: calc(118px * var(--ps-size, 1));
+  position: absolute;
+  inset: 68px 0 0;
+  box-sizing: border-box;
+  padding: 14px 24px 92px calc(var(--ps-rail-width, 116px) + 34px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  scrollbar-color: #ffffff30 transparent;
+  scrollbar-width: thin;
+  animation: ps-room-in 220ms ease-out;
+}
+.ps-room[data-landscape] {
+  --ps-tile: calc(206px * var(--ps-size, 1));
+}
+@keyframes ps-room-in {
+  from {
+    opacity: 0;
+    transform: scale(0.965);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-room {
+    animation: none;
+  }
+}
+.ps-story:not([data-right-panel="none"]) .ps-room {
+  padding-right: 372px;
+}
+
+/* ---------------------------------------------------------------- lines */
+.ps-room-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ps-ln {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 172px;
+  max-width: 100%;
+}
+.ps-ln[data-long] {
+  min-width: min(330px, 100%);
+}
+.ps-say {
+  display: flex;
+  flex: 1;
+  gap: 9px;
+  width: 0;
+  min-width: 100%;
+}
+.ps-say > div {
+  flex: 1;
+  min-width: 0;
+}
+.ps-say-n {
+  padding-top: 1px;
+  color: #8c8c8c;
+  font-variant-numeric: tabular-nums;
+}
+.ps-who {
+  display: block;
+  max-width: 100%;
+  margin-left: -4px;
+  padding: 0 4px;
+  overflow: hidden;
+  border-radius: 5px;
+  color: #ff8296;
+  font-size: 12px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-who.is-nobody {
+  height: 23px;
+  margin: 0;
+  padding: 0 7px;
+  color: #aaaaaa;
+  opacity: 0;
+}
+.ps-ln:is(:hover, :focus-within) .ps-who.is-nobody {
+  opacity: 1;
+}
+.ps-who:enabled:hover {
+  background: #ffffff14;
+}
+.cw-workspace .ps-who-field {
+  width: 130px;
+  height: 22px;
+  margin: 0 0 0 -5px;
+  padding: 0 4px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+/* a field as large as its words: the same words lie under it and give it its size */
+.ps-words {
+  display: grid;
+  margin: 0 -5px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.ps-words::after,
+.cw-workspace .ps-words textarea {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 1px 5px;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  line-height: inherit;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.ps-words::after {
+  visibility: hidden;
+  content: attr(data-text);
+}
+.cw-workspace .ps-words textarea {
+  width: 100%;
+  overflow: hidden;
+  background: transparent;
+  color: inherit;
+  resize: none;
+}
+.cw-workspace .ps-words textarea:hover:not(:read-only) {
+  background: #ffffff0d;
+}
+.cw-workspace .ps-words textarea:focus {
+  background: #ffffff14;
+  box-shadow: 0 0 0 1px var(--cw-control-accent);
+}
+.ps-say-heard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+.ps-heard {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 150px;
+  height: 23px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: #ffffff10;
+  color: #aaaaaa;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ps-heard > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ps-heard:is(button):hover,
+.ps-heard[aria-pressed="true"],
+.ps-heard[aria-expanded="true"] {
+  background: #ffffff24;
+  color: #ffffff;
+}
+.ps-heard svg {
+  flex: none;
+}
+.ps-heard.is-silent {
+  background: color-mix(in srgb, var(--settings-warning) 14%, transparent);
+  color: var(--settings-warning);
+}
+/* it may be somebody who speaks: asked where it stands */
+.ps-ln .ps-heard.is-asked {
+  color: #ffd58a !important;
+}
+.ps-heard.is-more {
+  padding: 0 6px;
+  background: transparent;
+  opacity: 0;
+}
+.ps-ln:is(:hover, :focus-within) .ps-heard.is-more,
+.ps-heard.is-more[aria-expanded="true"] {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------- pictures and shots */
+.ps-pics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.ps-pic {
+  position: relative;
+  flex: none;
+  width: var(--ps-tile);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ps-line);
+  border-radius: 11px;
+  background: #000000;
+  aspect-ratio: 9 / 16;
+}
+.ps-room[data-landscape] :is(.ps-pic, .ps-pic-add) {
+  aspect-ratio: 16 / 9;
+}
+.ps-pic:hover {
+  border-color: #ffffff52;
+}
+.ps-pic[aria-expanded="true"] {
+  border-color: var(--cw-control-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cw-control-accent) 22%, transparent);
+}
+.ps-pic .ps-thumb {
+  position: absolute;
+  inset: 0;
+}
+.ps-pic-gone {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: #212121;
+  color: var(--ps-muted);
+  font-size: 12px;
+}
+.ps-pic-moves,
+.ps-pic-uses,
+.ps-pic > small {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 68%);
+  color: #ffffff;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.ps-pic-moves {
+  top: 6px;
+  left: 6px;
+}
+.ps-pic-uses {
+  bottom: 6px;
+  left: 6px;
+  color: #ffd58a;
+}
+.ps-pic > small {
+  right: 6px;
+  bottom: 6px;
+  opacity: 0;
+}
+.ps-pic.is-shot > small,
+.ps-pic:is(:hover, :focus-visible, [aria-expanded="true"]) > small {
+  opacity: 1;
+}
+.ps-pic.is-failed {
+  border-color: var(--settings-warning);
+}
+.ps-pic-busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 7px;
+  background: rgb(0 0 0 / 56%);
+  color: #ffffff;
+  font-size: 12px;
+}
+.ps-pic-add {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: calc(var(--ps-tile) * 16 / 9);
+  padding: 0;
+  border: 1px dashed #ffffff2e;
+  border-radius: 11px;
+  color: #8c8c8c;
+  opacity: 0.5;
+}
+.ps-room[data-landscape] .ps-pic-add {
+  height: calc(var(--ps-tile) * 9 / 16);
+  aspect-ratio: auto;
+}
+.ps-ln:is(:hover, :focus-within) .ps-pic-add,
+.ps-pic-add[aria-expanded="true"] {
+  opacity: 1;
+}
+.ps-pic-add:hover {
+  border-color: #ffffff70;
+  color: #ffffff;
+}
+:is(.ps-pic, .ps-pic-add, .ps-heard, .ps-who, .ps-shared-chip, .ps-enter, .ps-enter-main):focus-visible {
+  outline: 2px solid #f6f6f6;
+  outline-offset: 2px;
+}
+/* with room below it for the bar, so that it can be brought into view whole */
+.ps-pop-part {
+  padding: 10px 6px 4px;
+}
+.ps-pop-part > p {
+  margin: 0 0 10px;
+  line-height: 1.6;
+}
+.ps-pop-part .ps-picker-list {
+  max-height: 260px;
+}
+/* what is said in it: when, and the words, written where they are read */
+.ps-said {
+  max-height: min(300px, 38vh);
+  margin: 0;
+  padding: 2px 6px 6px;
+  overflow: auto;
+  list-style: none;
+}
+.ps-said > li {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  gap: 8px;
+  padding: 5px 0;
+  border-radius: 8px;
+}
+.ps-said > li + li {
+  border-top: 1px solid #ffffff0f;
+}
+.ps-said > li[aria-current] {
+  background: #ffffff0d;
+}
+.ps-said > li > button {
+  align-self: start;
+  height: 24px;
+  border-radius: 6px;
+  color: #8a8a91;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ps-said > li > button:hover {
+  background: #ffffff14;
+  color: #fff;
+}
+.ps-said .ps-words + .ps-words {
+  color: #a5a5ab;
+  font-size: 13px;
+}
+.ps-pop-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-weight: 600;
+}
+.ps-pop-title svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--ps-muted);
+}
+.ps-pop-ask {
+  padding: 9px 4px 2px;
+}
+.ps-pop-ask > div:not(.ps-pop-reach) {
+  display: flex;
+  gap: 8px;
+}
+.ps-pop-ask .ps-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+}
+.ps-pop-ask .ps-hint {
+  margin: 8px 2px 2px;
+}
+.ps-pop-reach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+}
+/* pictures to choose from, side by side */
+.ps-picker-list.is-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  gap: 6px;
+  padding: 4px 2px;
+}
+.ps-picker-list.is-tiles .ps-picker-row {
+  position: relative;
+  display: block;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 7px;
+  aspect-ratio: 9 / 16;
+}
+.ps-room[data-landscape] .ps-picker-list.is-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+}
+.ps-room[data-landscape] .ps-picker-list.is-tiles .ps-picker-row {
+  aspect-ratio: 16 / 9;
+}
+.ps-picker-list.is-tiles .ps-picker-row .ps-thumb {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+.ps-picker-list.is-tiles .ps-picker-row :is(.ps-picker-text, .ps-picker-current) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.ps-picker-list.is-tiles .ps-picker-row:hover {
+  outline: 2px solid #ffffff80;
+}
+.ps-picker-list.is-tiles .ps-picker-row.is-current {
+  outline: 2px solid var(--cw-control-accent);
+}
+.ps-versions-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+.ps-versions-row button {
+  position: relative;
+  flex: none;
+  width: 74px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  aspect-ratio: 9 / 16;
+}
+.ps-room[data-landscape] .ps-versions-row button {
+  width: 128px;
+  aspect-ratio: 16 / 9;
+}
+.ps-versions-row button[aria-selected="true"] {
+  border-color: var(--cw-control-accent);
+}
+.ps-versions-row .ps-thumb {
+  position: absolute;
+  inset: 0;
+}
+.ps-versions-row svg {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--cw-control-accent);
+}
+.ps-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 16px;
+}
+.ps-faces figure {
+  margin: 0;
+}
+.ps-faces figcaption {
+  max-width: 220px;
+  margin-bottom: 5px;
+  overflow: hidden;
+  color: var(--ps-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-faces figure > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ps-faces button {
+  position: relative;
+  width: calc(var(--ps-tile) * 0.62);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  aspect-ratio: 9 / 16;
+}
+.ps-room[data-landscape] .ps-faces button {
+  aspect-ratio: 16 / 9;
+}
+.ps-faces button:hover {
+  outline: 2px solid #ffffff80;
+}
+.ps-faces .ps-thumb {
+  position: absolute;
+  inset: 0;
+}
+.ps-music-all summary {
+  padding: 8px 0;
+  cursor: pointer;
+  font-weight: 600;
+}

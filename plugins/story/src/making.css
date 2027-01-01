@@ -1,0 +1,1027 @@
+/* the parts of the making (making.tsx): in the chat above the box, and wherever else one is put */
+.pom-next {
+  height: auto;
+  margin-bottom: 8px;
+  padding: 13px 14px;
+  border: 1px solid #ffffff2e;
+  border-radius: 12px;
+  background: #212121;
+  box-sizing: border-box;
+  max-height: min(58vh, 560px);
+  overflow: auto;
+}
+/* who decides from here on: under the card, or alone above the box */
+.pominis.pom-hand,
+.pom-hand {
+  display: block;
+  height: auto;
+  margin: 0 0 7px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  color: #aaaaaa;
+  font-size: 12.5px;
+  text-align: left;
+}
+.pom-hand:hover:not(:disabled) {
+  background: #ffffff12;
+  color: #f6f6f6;
+}
+.pom-hand:disabled {
+  opacity: 0.5;
+}
+.pom-hand small {
+  color: #8c8c8c;
+  font-size: 12px;
+}
+.pom-next.is-small {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.pom-next.is-small button {
+  padding: 3px 6px;
+  color: #aaaaaa;
+  font-size: 12px;
+}
+.pom-next.is-small button:hover {
+  color: #f6f6f6;
+}
+.pom-next h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 640;
+  line-height: 1.4;
+}
+.pom-next > p {
+  margin: 4px 0 0;
+  color: #aaaaaa;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.pom-next .is-note {
+  margin: 8px 0 0;
+  color: #ffd58a;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.pom-next > footer {
+  position: sticky;
+  z-index: 1;
+  bottom: -14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px -14px -14px;
+  padding: 9px 14px 14px;
+  background: linear-gradient(#1a1a1d00, #212121 9px);
+}
+.pom-next button:focus-visible,
+.pom-person button:focus-visible {
+  outline: 2px solid #ff2d55;
+  outline-offset: 2px;
+}
+.pom-next > footer button,
+.pom-person form button,
+.pom-line button {
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: #ffffff17;
+  color: #f6f6f6;
+  font-size: 12.5px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+.pom-next > footer button:hover,
+.pom-person form button:hover,
+.pom-line button:hover {
+  background: #ffffff28;
+}
+.pom-split {
+  display: flex;
+  gap: 1px;
+}
+.pom-next > footer .pom-split > button:not(:last-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.pom-next > footer .pom-split > [data-testid="write-with"] {
+  padding: 0 7px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.pom-next > footer .is-go,
+.pom-person form .is-yes {
+  background: #f6f6f6;
+  color: #000000;
+}
+.pom-next > footer .is-go:hover,
+.pom-person form .is-yes:hover {
+  background: #ffffff;
+}
+.pom-next > footer button:disabled,
+.pom-person form button:disabled {
+  opacity: 0.5;
+}
+.pom-next > footer [data-testid="next-later"] {
+  background: none;
+  color: #aaaaaa;
+}
+.pom-next > footer [data-testid="next-later"]:hover {
+  color: #f6f6f6;
+}
+.pom-back,
+.pom-next.is-small button,
+.pom-models header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.pom-back {
+  margin: -3px 0 9px -4px;
+  padding: 3px 6px;
+  color: #aaaaaa;
+  font-size: 12.5px;
+}
+.pom-back:hover {
+  color: #f6f6f6;
+}
+
+.pom-faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 9px 7px;
+  margin-top: 11px;
+}
+.pom-face {
+  position: relative;
+  min-width: 0;
+  text-align: center;
+}
+.pom-face > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  border: 1px solid #ffffff1f;
+  border-radius: 9px;
+  background: #000000;
+}
+.pom-face:hover > span {
+  border-color: #ffffff66;
+}
+.pom-face em {
+  color: #aaaaaa;
+  font-style: normal;
+}
+.pom-face[data-state="failed"] em {
+  color: #ffd58a;
+  font-weight: 700;
+}
+.pom-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pom-face img[data-kind="person"] {
+  width: 200%;
+  max-width: none;
+  height: 100%;
+  object-position: 0 50%;
+  justify-self: start;
+} /* the left half of a sheet is the face */
+.pom-face b {
+  display: block;
+  overflow: hidden;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 540;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pom-face small {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  padding: 3px 5px;
+  border-radius: 6px;
+  background: #000b;
+  color: #7fd39b;
+}
+.pom-faces.is-pictures > span {
+  overflow: hidden;
+  aspect-ratio: 9 / 16;
+  border-radius: 8px;
+}
+.pom-faces.is-pictures img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pom-person h3 {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 640;
+}
+.pom-person h3 small {
+  margin-left: 8px;
+  color: #7fd39b;
+  font-size: 12px;
+  font-weight: 500;
+}
+.pom-person > p {
+  margin: 3px 0 0;
+  color: #f6f6f6;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.pom-sheet {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  min-height: 120px;
+  border-radius: 10px;
+  background: #000000;
+}
+.pom-sheet img {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+}
+.pom-sheet p {
+  padding: 16px;
+  color: #aaaaaa;
+  font-size: 12.5px;
+}
+.pom-person audio {
+  width: 100%;
+  height: 32px;
+  margin-top: 8px;
+}
+.pom-person form {
+  margin-top: 11px;
+}
+.pom-person form > input {
+  width: 100%;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid #ffffff24;
+  border-radius: 9px;
+  background: #000000;
+  color: #f6f6f6;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+.pom-person form > input:focus {
+  border-color: #ffffff59;
+  outline: none;
+}
+.pom-person form > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+.pom-earlier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 11px;
+  color: #aaaaaa;
+  font-size: 12px;
+}
+.pom-earlier button {
+  overflow: hidden;
+  width: 34px;
+  height: 45px;
+  border: 1px solid #ffffff1f;
+  border-radius: 6px;
+}
+.pom-earlier button:hover {
+  border-color: #ffffff66;
+}
+.pom-earlier img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pom-earlier img[data-kind="person"] {
+  width: 200%;
+  max-width: none;
+  object-position: 0 50%;
+}
+
+.pom-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 11px;
+}
+.pom-line > i {
+  grid-column: 1 / 3;
+  overflow: hidden;
+  height: 4px;
+  border-radius: 3px;
+  background: #ffffff1f;
+}
+.pom-line > i b {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #ff2d55;
+  transition: width 0.4s;
+}
+.pom-line p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 9px;
+  margin: 0;
+  color: #aaaaaa;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.pom-line p b {
+  color: #f6f6f6;
+  font-weight: 600;
+}
+.pom-line.is-short {
+  display: inline;
+  margin: 0;
+  color: #ff9aab;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pom-spin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  border: 2px solid #ffffff3d;
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: pom-turn 1s linear infinite;
+}
+@keyframes pom-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.pom-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #aaaaaa;
+  font-size: 11px;
+}
+.pom-state .pom-spin {
+  position: static;
+  width: 11px;
+  height: 11px;
+  margin: 0;
+}
+.pom-state.is-failed {
+  color: #ffd58a;
+}
+.pom-state.is-old {
+  position: absolute;
+  left: 5px;
+  bottom: 5px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #000b;
+  color: #ffd58a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pom-spin {
+    animation-duration: 4s;
+  }
+  .pom-line > i b {
+    transition: none;
+  }
+}
+
+/* what makes it (models.tsx) */
+.pom-models-button {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 7px;
+  color: var(--text-muted, #aaaaaa);
+  font-size: 12px;
+}
+.pom-models-button:hover,
+.pom-models-button[aria-expanded="true"] {
+  background: #ffffff17;
+  color: #f6f6f6;
+}
+.pom-models-button:focus-visible {
+  outline: 2px solid #ff2d55;
+}
+.pominis.pom-models {
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  height: auto;
+  max-height: var(--popover-max-h);
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid #ffffff2e;
+  border-radius: 12px;
+  background: #212121;
+  box-shadow: 0 16px 44px #000b;
+  box-sizing: border-box;
+}
+.pom-models > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 6px 0 10px;
+  font-size: 13px;
+}
+.pom-models > header b {
+  flex: 1;
+  font-weight: 620;
+}
+.pom-models > header button {
+  padding: 4px 8px;
+  border-radius: 7px;
+  color: #aaaaaa;
+}
+.pom-models > header button:hover {
+  background: #ffffff17;
+  color: #f6f6f6;
+}
+.pom-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  box-sizing: border-box;
+  text-align: left;
+}
+button.pom-row:hover {
+  background: #ffffff12;
+}
+button.pom-row:focus-visible {
+  outline: 2px solid #ff2d55;
+  outline-offset: -2px;
+}
+.pom-row > span {
+  flex: none;
+  width: 52px;
+  color: #aaaaaa;
+  font-size: 12.5px;
+}
+.pom-row > div {
+  flex: 1;
+  min-width: 0;
+}
+.pom-row b {
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pom-row small {
+  display: block;
+  color: #aaaaaa;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.pom-row > svg {
+  flex: none;
+  color: #8c8c8c;
+}
+.pom-models > p {
+  margin: 4px 10px 8px;
+  padding-top: 8px;
+  border-top: 1px solid #ffffff14;
+  color: #aaaaaa;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.pom-menu [data-model]::after {
+  flex: none;
+  order: 1;
+  margin-left: 8px;
+  color: #aaaaaa;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.pom-menu [data-model] > svg {
+  order: 2;
+}
+.pom-menu > div {
+  width: 100%;
+  max-height: min(420px, 52vh);
+}
+.pom-other {
+  height: 28px;
+  max-width: 170px;
+  padding: 0 6px;
+  border: 1px solid #ffffff24;
+  border-radius: 7px;
+  background: #000000;
+  color: #f6f6f6;
+  font-size: 12px;
+}
+.pom-menu [data-model] svg {
+  width: 15px;
+  height: 15px;
+}
+.pom-redo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  max-width: 110px;
+}
+.pom-redo small {
+  color: #ffd58a;
+  font-size: 11.5px;
+}
+.pom-redo button {
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #ffffff17;
+  font-size: 12px;
+}
+.pom-redo button:hover {
+  background: #ffffff28;
+}
+
+/* on the board: somebody's card shows the face, the left half of their sheet */
+.is-card.pb-person.is-sheet .ps-thumb {
+  place-items: center start;
+}
+.is-card.pb-person.is-sheet .ps-thumb img {
+  width: 200%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0 40%;
+}
+.pb-person b em {
+  color: #7fd39b;
+  font-style: normal;
+  font-weight: 500;
+}
+.pb-person > .pom-spin {
+  top: 36%;
+  width: 60px;
+  height: 60px;
+  margin: -30px;
+  border-width: 6px;
+}
+.ps-panel-body > .pom-person {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #ffffff14;
+}
+.pom-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 10px 0;
+  color: #aaaaaa;
+  font-size: 12.5px;
+}
+
+/* what one hears (voices.tsx) */
+.pom-seat {
+  position: relative;
+  min-width: 0;
+}
+.pom-seat > .pom-face {
+  width: 100%;
+}
+.pom-seat > .pom-hear {
+  position: absolute;
+  right: 4px;
+  bottom: 23px;
+}
+.pom-seat > .pom-spin.is-voice {
+  top: auto;
+  right: 9px;
+  bottom: 28px;
+  left: auto;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+.pom-hear {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 4px 12px 4px 5px;
+  border-radius: 10px;
+  background: #ffffff17;
+  color: #f6f6f6;
+  font-size: 13px;
+  text-align: left;
+}
+.pom-hear:hover {
+  background: #ffffff28;
+}
+.pom-hear i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #e02a4c;
+  color: #ffffff;
+  font-size: 9px;
+  font-style: normal;
+}
+.pom-hear span {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.4;
+}
+.pom-hear.is-small {
+  flex: none;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+}
+.pom-hear.is-small i {
+  width: 22px;
+  height: 22px;
+  background: #000c;
+  border: 1px solid #ffffff5c;
+  box-sizing: border-box;
+  font-size: 8px;
+}
+.pom-hear.is-small:hover i,
+.pom-hear.is-small[aria-pressed="true"] i {
+  background: #ff2d55;
+  border-color: #ff2d55;
+}
+.pom-hear:focus-visible {
+  outline: 2px solid #ff2d55;
+  outline-offset: 2px;
+}
+.pom-voice {
+  margin-top: 11px;
+}
+.pom-voice > div + div {
+  margin-top: 12px;
+}
+.pom-voice p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #aaaaaa;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.pom-voice .pom-spin {
+  position: static;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+.pom-voice .pom-by {
+  margin-top: 6px;
+}
+.pom-by em {
+  color: #7fd39b;
+  font-style: normal;
+}
+.pom-voice p.is-note {
+  display: block;
+  margin-top: 6px;
+  color: #ffd58a;
+}
+.pom-voice footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+.pom-voice footer button {
+  min-height: 28px;
+  padding: 0 11px;
+  border-radius: 8px;
+  background: #ffffff17;
+  color: #f6f6f6;
+  font-size: 12.5px;
+  font-weight: 540;
+  white-space: nowrap;
+}
+.pom-voice footer button:hover,
+.pom-pieces li > button:last-child:hover {
+  background: #ffffff28;
+}
+.pom-voice footer button:disabled {
+  opacity: 0.5;
+}
+.pom-voice footer .is-yes {
+  background: #e02a4c;
+}
+.pom-voices {
+  overflow: auto;
+  max-height: 214px;
+  margin-top: 8px;
+  border: 1px solid #ffffff1f;
+  border-radius: 10px;
+  background: #000000;
+}
+.pom-voices > button {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 0 8px;
+  width: 100%;
+  padding: 6px 10px;
+  text-align: left;
+  font-size: 12.5px;
+}
+.pom-voices > button + button {
+  border-top: 1px solid #ffffff0f;
+}
+.pom-voices > button:hover:not(:disabled) {
+  background: #ffffff14;
+}
+.pom-voices b {
+  font-weight: 560;
+}
+.pom-voices small {
+  grid-column: 1 / 3;
+  overflow: hidden;
+  color: #aaaaaa;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pom-voices > button[aria-selected="true"] b {
+  color: #7fd39b;
+}
+.pom-voices p {
+  padding: 8px 10px;
+}
+.pom-voice form {
+  margin-top: 7px;
+}
+.pom-voice form input {
+  width: 100%;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid #ffffff24;
+  border-radius: 9px;
+  background: #000000;
+  color: #f6f6f6;
+  font-size: 12.5px;
+  box-sizing: border-box;
+}
+.pom-next > .pom-only {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 10px;
+}
+.pom-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px 2px 3px;
+  border-radius: 12px;
+  background: #ffffff12;
+}
+.pom-chip[data-state="empty"],
+.pom-chip[data-state="failed"],
+.pom-chip[data-state="making"] {
+  padding-left: 9px;
+}
+.pom-chip > button:last-child {
+  color: #f6f6f6;
+  font-size: 12px;
+}
+.pom-chip > button:last-child:hover {
+  text-decoration: underline;
+}
+.pom-chip[data-state="failed"] > button:last-child {
+  color: #ffd58a;
+}
+.pom-line-sound {
+  gap: 6px;
+}
+.pom-line-sound .pom-spin {
+  position: static;
+  width: 11px;
+  height: 11px;
+  margin: 0;
+}
+.pom-line-sound.is-failed {
+  color: #ffd58a;
+}
+.pom-line-sound button {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #ffffff1c;
+  color: #f6f6f6;
+  font-size: 11.5px;
+}
+.pom-line-sound button:hover {
+  background: #ffffff30;
+}
+.pom-pieces h3 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+  font-weight: 620;
+}
+.pom-pieces ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pom-pieces li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+}
+.pom-pieces li + li {
+  border-top: 1px solid #ffffff0f;
+}
+.pom-pieces li > div {
+  flex: 1;
+  min-width: 0;
+}
+.pom-pieces b {
+  display: block;
+  font-size: 13px;
+  font-weight: 560;
+}
+.pom-pieces li > div small {
+  display: block;
+  overflow: hidden;
+  color: #aaaaaa;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pom-pieces .pom-none {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1px dashed #ffffff40;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.pom-pieces .pom-spin {
+  position: static;
+  flex: none;
+  margin: 2px;
+}
+.pom-pieces li[data-state="failed"] small {
+  color: #ffd58a;
+}
+.pom-pieces p {
+  margin: 8px 0 0;
+  color: #aaaaaa;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.pom-pieces .is-note button {
+  color: #ff9aab;
+  text-decoration: underline;
+}
+.pom-pieces li {
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+.pom-pieces li > div {
+  flex: 1 1 calc(100% - 44px);
+  min-width: 0;
+}
+.pom-pieces li footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 0 32px;
+}
+.pom-pieces li footer button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: #ffffff17;
+  color: #f6f6f6;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.pom-pieces li footer .pm-cost {
+  margin-inline-start: 5px;
+}
+.pom-pieces li button .pom-spin,
+.pom-other-sound .pom-spin {
+  position: static;
+  width: 11px;
+  height: 11px;
+  margin: 0 5px 0 0;
+}
+.pom-other-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* how the whole story looks, before anybody is drawn: leads to OpenFilm's window of styles */
+.pom-style {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin: 2px 0 10px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #ffffff0f;
+  text-align: left;
+}
+.pom-style:hover {
+  background: #ffffff1c;
+}
+.pom-style span {
+  flex: none;
+  color: #aaaaaa;
+}
+.pom-style b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pom-style > svg {
+  color: #aaaaaa;
+}
+/* movements that are there already, and a picture whose line has changed */
+.pom-films {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.pom-films video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 6px;
+}
+.ps-versions-row button .ps-pic-moves {
+  top: auto;
+  left: 4px;
+  bottom: 4px;
+}
+.ps-versions-row button .ps-pic-moves svg {
+  position: static;
+  padding: 0;
+  background: none;
+}
+.pom-state.is-old.is-unfit {
+  top: 6px;
+  bottom: auto;
+}
+.pom-unfit.pb-under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin-bottom: 0;
+  color: #f6f6f6;
+  line-height: 1.5;
+}
+/* who has another face or voice since: what still has the one before, and one press */
+.pom-former {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin: 8px 0;
+}
+.pom-former p {
+  margin: 0;
+}

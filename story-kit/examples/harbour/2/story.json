@@ -1,0 +1,29 @@
+{
+  "format": "interactive-story", "formatVersion": 1, "storyId": "harbour2",
+  "series": { "id": "k3v9w2qd", "title": { "en": "The Harbour", "zh": "港湾" } },
+  "episode": { "title": { "en": "The Morning", "zh": "早晨" }, "aspect": "9:16", "number": 2, "genre": { "en": "An example", "zh": "示例" }, "synopsis": { "en": "What the night has left behind.", "zh": "这一夜留下了什么。" } },
+  "languages": { "default": "en", "text": ["en", "zh"] },
+  "credits": { "author": "Pominis", "remix": true, "license": "CC-BY-4.0", "ai": "assisted" },
+  "cover": "images/dawn.jpg",
+  "people": [ { "name": { "en": "THE PILOT", "zh": "领航员" } } ],
+  "variables": {
+    "trust": { "type": "int", "initial": 1, "min": 0, "max": 5, "carry": "in" },
+    "jon": { "type": "enum", "initial": "out", "values": ["out", "home"], "carry": "in" }
+  },
+  "start": "how",
+  "nodes": {
+    "how": { "kind": "branch", "cases": [ { "if": { "var": "jon", "is": "==", "value": "home" }, "to": "two" } ], "else": "one" },
+    "two": { "kind": "scene", "title": { "en": "Two boats", "zh": "两条船" }, "text": { "en": "Two boats at the quay, where last night there was one.\nTHE PILOT: He sleeps. He talked of your light all the way up the hill.", "zh": "昨晚只有一条船的码头，今天有两条。\n领航员：他睡着了。上山的路上，他一直在说你的灯。" }, "next": "ask" },
+    "one": { "kind": "scene", "title": { "en": "The water", "zh": "海面" }, "text": { "en": "The fog is gone. The water is empty as far as you can see.\nTHE PILOT: He knows the islands. Give him until noon.", "zh": "雾散了。海面一眼望到头，什么也没有。\n领航员：那些岛他都认得。等到中午再说。" }, "next": "ask" },
+    "ask": {
+      "kind": "choice", "prompt": { "en": "He holds out his hand.", "zh": "他向你伸出手。" },
+      "options": [
+        { "id": "stay", "label": { "en": "Take it", "zh": "握住" }, "to": "keeper" },
+        { "id": "pilot", "label": { "en": "“Teach me to steer.”", "zh": "“教我掌舵。”" }, "to": "boat", "if": { "var": "trust", "is": ">=", "value": 3 }, "otherwise": "locked", "lockedText": { "en": "He does not know you well enough", "zh": "他对你还不够了解" } }
+      ]
+    },
+    "keeper": { "kind": "ending", "title": { "en": "The keeper", "zh": "守灯人" }, "summary": { "en": "At dusk you go up again.", "zh": "天黑时，你又上了楼。" } },
+    "boat": { "kind": "ending", "title": { "en": "The pilot's place", "zh": "领航员的位置" }, "summary": { "en": "Somebody else lights the lamp tonight. You steer by it.", "zh": "今晚由别人点灯，你看着灯掌舵。" } }
+  },
+  "pictures": { "two": [ { "file": "images/dawn.jpg", "alt": { "en": "Two boats in the morning light", "zh": "晨光里的两条船" } } ] }
+}

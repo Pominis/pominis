@@ -1,0 +1,928 @@
+.pominis {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-size: 13px;
+  color: #f6f6f6;
+  background: #000000;
+  color-scheme: dark;
+}
+.pof-main {
+  display: flex;
+  flex-direction: column;
+}
+.pof-main > header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 14px;
+  border-bottom: 1px solid #ffffff17;
+  font-size: 13px;
+}
+.pof-main > header > span:not([class]) {
+  flex: 1;
+}
+.pof-main > header > * {
+  flex: none;
+  white-space: nowrap;
+}
+.pof-main > header > span:not([class]) {
+  flex: 1;
+  min-width: 0;
+}
+.pof-main > header > b:not(.pof-badge) {
+  overflow: hidden;
+  flex: 0 1 auto;
+  text-overflow: ellipsis;
+}
+.pof-main > header > small {
+  overflow: hidden;
+  flex: 0 1 auto;
+  color: #8c8c8c;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+.pof-main > header button {
+  padding: 5px 9px;
+  border-radius: 7px;
+  color: #f6f6f6;
+}
+.pof-main > header button:hover {
+  background: #ffffff12;
+}
+.pof-main > .cw-workspace {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: auto;
+  height: auto;
+  overflow: hidden;
+}
+/* the frame does these: our bar at the left, the bar at the bottom and their floating look are not needed here */
+.pof-main .ps-story {
+  inset: 0;
+  background-image: none;
+}
+/* one column at the right, for the settings of what is chosen: it takes its room and covers nothing */
+.pof-main .ps-story {
+  --pof-side: 276px;
+}
+@container pof (max-width: 760px) {
+  .pof-main .ps-story {
+    --pof-side: 244px;
+  }
+}
+.pof-main {
+  container: pof / inline-size;
+}
+.pof-main .ps-story .cw-side-panel.ps-panel,
+.pof-main .ps-story .cw-side-panel {
+  inset: 0 0 0 auto;
+  width: var(--pof-side);
+  max-width: none;
+  max-height: none;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  border-width: 0 0 0 1px;
+  background: #0f0f0f;
+  box-shadow: none;
+}
+.pof-main .ps-story:not([data-right-panel="none"]) :is(.ps-map, .ps-room) {
+  right: var(--pof-side);
+}
+.pominis {
+  min-width: 0;
+}
+.pof-main .ps-room {
+  inset: 0;
+  padding: 14px 24px 40px;
+}
+.pof-main .ps-story:not([data-right-panel="none"]) .ps-room {
+  padding-right: 24px;
+}
+.pof-play {
+  display: flex;
+  height: 100%;
+}
+.pof-phone {
+  position: relative;
+  height: calc(100% - 48px);
+  margin: 24px auto;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000000;
+}
+.pof-play > aside {
+  flex: none;
+  width: 250px;
+  padding: 16px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff2e transparent;
+  border-left: 1px solid #ffffff17;
+}
+.pof-play > aside h2 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: #aaaaaa;
+}
+.pof-play aside button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-align: left;
+}
+.pof-play aside button:hover,
+.pof-play aside button[aria-current] {
+  background: #ffffff14;
+}
+/* our map is enlarged behind an open scene; cards measured in that moment get their lines wrong when one comes back */
+.pof-main .ps-map {
+  transform: none !important;
+}
+/* a line said again: the voice in a row of its own, so that its name can be read */
+.pominis .ps-pop-ask[data-testid="line-speak"] > div {
+  flex-wrap: wrap;
+}
+.pominis .ps-pop-ask[data-testid="line-speak"] select {
+  flex: 1 1 100%;
+  white-space: nowrap;
+}
+/* while an outline is thought of: in the middle of the empty board, which stays the board */
+.pof-over {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+/* the presses that answer an outline: at the foot of the board, where the tools are otherwise */
+.pof-main:has(.pof-answer, .pof-waiting) [data-canvas-tools] {
+  display: none;
+}
+.pominis.pof-answer {
+  position: absolute;
+  z-index: 30;
+  inset: auto auto 14px 50%;
+  display: grid;
+  gap: 10px;
+  box-sizing: border-box;
+  width: max-content;
+  height: max-content;
+  max-width: calc(100% - 28px);
+  padding: 12px;
+  border: 1px solid #ffffff2b;
+  border-radius: 14px;
+  background: #212121;
+  box-shadow: 0 14px 40px #000c;
+  transform: translateX(-50%);
+}
+/* the keys at its left and the view at its right would lie under it */
+.pof-main:has(.pof-answer) .pmc-corner {
+  display: none;
+}
+.pof-answer > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pof-answer .pof-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #aaaaaa;
+  font-size: 12.5px;
+}
+.pof-answer-about .pof-note:last-child,
+.pof-answer-presses .pof-note {
+  margin-inline-start: auto;
+}
+.pof-answer-presses button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 260px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 9px;
+  background: #ffffff17;
+  color: #f6f6f6;
+  font-size: 13.5px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.pof-answer-presses button:hover:not(:disabled) {
+  background: #ffffff28;
+}
+.pof-answer button:disabled {
+  opacity: 0.45;
+}
+.pof-answer-presses button.is-go,
+.pof-answer-presses button.is-go:hover:not(:disabled) {
+  padding: 0 18px;
+  background: #f6f6f6;
+  color: #0f0f0f;
+}
+.pof-answer button:focus-visible {
+  outline: 2px solid #ff8fa3;
+  outline-offset: 2px;
+}
+.pof-kinds {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: #0f0f0f;
+}
+.pof-kinds button {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 7px;
+  color: #aaaaaa;
+  font-size: 12.5px;
+}
+.pof-kinds button b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 550;
+}
+.pof-kinds button:not(:disabled):hover {
+  color: #f6f6f6;
+}
+.pof-kinds button[aria-pressed="true"] {
+  background: #ffffff1f;
+  color: #f6f6f6;
+}
+.pof-other span {
+  flex: none;
+  font-size: 12px;
+  color: #aaaaaa;
+}
+.pof-other button[aria-pressed="true"] {
+  background: #f6f6f6;
+  color: #0f0f0f;
+}
+.pof-other button > small {
+  margin-inline-start: 8px;
+  font-size: 12px;
+  opacity: 0.66;
+}
+.pof-waiting {
+  box-sizing: border-box;
+  width: min(420px, 100% - 40px);
+  padding: 20px 24px;
+  border: 1px solid #ffffff2b;
+  border-radius: 14px;
+  background: #212121;
+  box-shadow: 0 14px 40px #000c;
+  color: #aaaaaa;
+  font-size: 14px;
+  line-height: 1.7;
+}
+/* their hint for an empty board */
+.pof-main:has(.pof-waiting, .pof-answer) [data-canvas-hint] {
+  display: none;
+}
+.pof-waiting h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #f6f6f6;
+}
+:is(.pof-waiting h2, .pof-coming) i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff2d55;
+  animation: pof-think 1.4s ease-in-out infinite;
+}
+.pof-waiting p {
+  margin: 0;
+}
+.pominis .pof-waiting ol {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  list-style: decimal;
+}
+@keyframes pof-think {
+  50% {
+    opacity: 0.25;
+  }
+}
+/* below the scene that is chosen on the map */
+.ps-scene-bar {
+  position: relative;
+  display: flex;
+  gap: 1px;
+  padding: 3px;
+  border: 1px solid #ffffff2b;
+  border-radius: 10px;
+  background: #282828;
+  box-shadow: 0 10px 30px #000a;
+  color: #f6f6f6;
+  font: 560 12.5px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  white-space: nowrap;
+}
+.ps-scene-bar button {
+  height: 29px;
+  padding: 0 11px;
+  border-radius: 7px;
+}
+.ps-scene-bar button:hover {
+  background: #ffffff1c;
+}
+.ps-scene-bar .is-main {
+  background: #f6f6f6;
+  color: #0f0f0f;
+}
+.ps-scene-bar .is-main:hover {
+  background: #ffffff;
+}
+.ps-scene-bar > button:last-of-type:not(.is-main) {
+  display: grid;
+  place-items: center;
+  padding: 0 8px;
+}
+.ps-scene-bar input {
+  width: 190px;
+  height: 29px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  outline: 1px solid #ff2d55;
+  background: #000000;
+  color: inherit;
+  font: inherit;
+}
+.ps-scene-bar [role="menu"] {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  display: grid;
+  min-width: 148px;
+  padding: 4px;
+  border: 1px solid #ffffff2b;
+  border-radius: 10px;
+  background: #282828;
+  box-shadow: 0 10px 30px #000a;
+}
+.ps-scene-bar [role="menu"] button {
+  text-align: left;
+}
+.ps-scene-bar .is-gone {
+  color: #ff8296;
+}
+.ps-scene-bar button:focus-visible {
+  outline: 2px solid #ff2d55;
+  outline-offset: -2px;
+}
+/* undo, redo, how large: in the line above the page */
+.pof-main > header button:focus-visible {
+  outline: 2px solid #ff2d55;
+  outline-offset: -2px;
+}
+/* what is chosen inside a scene, at the right */
+.ps-room-side .ps-side-picture {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #000000;
+  aspect-ratio: 9 / 13;
+}
+.ps-side-picture[data-landscape] {
+  aspect-ratio: 16 / 9;
+}
+.ps-side-picture > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+}
+.ps-side-picture .ps-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ps-act-gone {
+  justify-self: start;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  color: #ff8296;
+  font-size: 12.5px;
+}
+.ps-act-gone:hover {
+  background: #ffffff0f;
+}
+.ps-act-ask {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid #ff2d5566;
+  border-radius: 9px;
+}
+.ps-act-ask p {
+  margin: 0;
+}
+.ps-room-side .ps-pop-ask {
+  padding: 0;
+}
+.ps-room-side .ps-pop-ask > div:not(.ps-pop-reach) {
+  display: grid;
+  gap: 8px;
+}
+.ps-room-side .ps-pop-ask .ps-input {
+  width: 100%;
+  min-width: 0;
+}
+.ps-room-side .ps-pop-ask textarea.ps-input {
+  height: auto;
+  min-height: 52px;
+  resize: vertical;
+}
+.ps-room-side .ps-small-button.is-filled {
+  height: 34px;
+  border-color: transparent;
+  border-radius: 9px;
+  background: #e02a4c;
+  color: #ffffff;
+  font-weight: 600;
+}
+.ps-room-side .ps-small-button.is-filled:hover:enabled {
+  background: #cc2343;
+}
+.ps-room-side .ps-pop-part {
+  padding: 4px 0;
+}
+.ps-room-side .ps-picker-list {
+  max-height: 300px;
+}
+.ps-act-gone:focus-visible,
+.ps-line-add:focus-visible {
+  outline: 2px solid #ff2d55;
+  outline-offset: -2px;
+}
+.ps-line-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin-top: 14px;
+  padding: 0 12px;
+  border: 1px dashed #ffffff2b;
+  border-radius: 8px;
+  color: #aaaaaa;
+}
+.ps-line-add:hover {
+  color: #f6f6f6;
+  border-color: #ffffff5c;
+}
+/* the line at the bottom of the window */
+.pominis.pof-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+  padding: 0 14px;
+  background: #0f0f0f;
+  color: #aaaaaa;
+  font-size: 12px;
+  white-space: nowrap;
+  container: status / inline-size;
+}
+.pof-status > b {
+  flex: 1;
+}
+.pof-status > span {
+  overflow: hidden;
+  min-width: 0;
+}
+.pof-status > span > button {
+  overflow: hidden;
+  max-width: 100%;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 5px;
+  text-overflow: ellipsis;
+}
+.pof-status > span > button:hover {
+  background: #ffffff14;
+}
+.pof-status > span > button:focus-visible {
+  outline: 2px solid #ff2d55;
+  outline-offset: -2px;
+}
+.pof-status > ol {
+  flex: none;
+}
+.pof-status .is-wait {
+  color: #ffd58a;
+}
+.pof-status .is-error {
+  color: #ff8296;
+}
+.pof-status ol {
+  display: flex;
+  gap: 13px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #8c8c8c;
+}
+.pof-status li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.pof-status li > i {
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #ffffff2b;
+  border-radius: 50%;
+  font-size: 8px;
+  font-style: normal;
+  line-height: 1;
+}
+.pof-status li.is-done {
+  color: #aaaaaa;
+}
+.pof-status li.is-done > i {
+  border-color: transparent;
+  background: #7fd39b33;
+  color: #7fd39b;
+}
+.pof-status li.is-now {
+  color: #f6f6f6;
+}
+.pof-status li.is-now > i {
+  border-color: #ff2d55;
+  box-shadow: inset 0 0 0 2.5px #0f0f0f, inset 0 0 0 9px #ff2d55;
+}
+.pof-status li small {
+  color: #aaaaaa;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.pof-play > aside p {
+  margin: 0 0 14px;
+  color: #aaaaaa;
+  line-height: 1.7;
+}
+.pof-play > aside p button {
+  display: inline;
+  width: auto;
+  padding: 0 4px;
+  color: #ff8296;
+}
+.pof-main .ps-panel-head {
+  padding: 10px 8px 8px 14px;
+}
+.pof-main .ps-panel-body {
+  gap: 12px;
+  padding: 2px 14px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff2e transparent;
+}
+.pof-main .ps-room-side .ps-panel-body {
+  display: block;
+}
+:is(.pof-main, .pb-pop) .ps-panel :is(.ps-pop-title) {
+  display: none;
+}
+/* a choice: the words of an option have a line of their own, where it leads below them */
+:is(.pof-main, .pb-pop) .ps-option-row:not(.ps-way-row) {
+  flex-wrap: wrap;
+  padding: 3px 5px 5px 8px;
+}
+:is(.pof-main, .pb-pop) .ps-option-row .ps-option-input.ps-input {
+  flex: 1 1 calc(100% - 62px);
+}
+:is(.pof-main, .pb-pop) .ps-option-row > .ps-chip {
+  flex: 1 1 0;
+  max-width: none;
+  margin-left: 46px;
+  justify-content: flex-start;
+}
+:is(.pof-main, .pb-pop) .ps-option-row > .ps-text-button {
+  margin: 0 auto 0 46px;
+}
+:is(.pof-main, .pb-pop) .ps-segmented {
+  flex-wrap: wrap;
+}
+:is(.pof-main, .pb-pop) .ps-segmented button {
+  flex: 1 0 auto;
+}
+:is(.pof-main, .pb-pop) .ps-spot-open {
+  width: 100%;
+  justify-content: center;
+}
+:is(.pof-main, .pb-pop) .ps-late {
+  width: 100%;
+}
+.pof-main .ps-pic-add {
+  opacity: 0;
+}
+.pof-main .ps-ln:is(:hover, :focus-within) .ps-pic-add,
+.pof-main .ps-pic-add:focus-visible {
+  opacity: 1;
+}
+.ps-room-side .ps-small-button.is-filled {
+  justify-content: center;
+}
+.ps-room-side .ps-add-row {
+  width: 100%;
+  margin-top: 8px;
+}
+.pof-cover {
+  color: #f6f6f6; /* it lies on a picture, in the light theme, too */
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  background: #000000;
+}
+.pof-cover > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pof-cover::before {
+  content: "";
+  position: absolute;
+  inset: 30% 0 0;
+  z-index: 1;
+  background: linear-gradient(transparent, #000000d9 62%);
+}
+.pof-cover > div {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 0 28px 34px;
+  box-sizing: border-box;
+}
+.pof-cover small {
+  color: #ffffffb3;
+  font-size: 12.5px;
+}
+.pof-cover h1 {
+  margin: 4px 0 8px;
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.pof-cover p {
+  margin: 0;
+  color: #ffffffd1;
+  line-height: 1.65;
+}
+.pof-cover button {
+  width: 100%;
+  height: 44px;
+  margin-top: 20px;
+  border-radius: 12px;
+  background: #e02a4c;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pof-cover button:hover:not(:disabled) {
+  background: #cc2343;
+}
+.pof-cover button:disabled {
+  opacity: 0.5;
+}
+.pof-cover button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+.pof-play aside button {
+  display: flex;
+  gap: 8px;
+}
+.pof-play > aside p button {
+  display: inline;
+}
+.pof-play aside button > i {
+  flex: none;
+  width: 12px;
+  color: #7fd39b;
+  font-style: normal;
+}
+.pof-play aside button > span {
+  min-width: 0;
+  line-height: 1.5;
+}
+.pof-play aside button small {
+  display: block;
+  color: #aaaaaa;
+}
+.pof-play > aside .pof-ways p {
+  margin: 0;
+  padding: 7px 10px 5px;
+  color: #f6f6f6;
+  line-height: 1.5;
+}
+.pof-ways .pof-ways {
+  margin: 0 0 8px 13px;
+  border-left: 1px solid #ffffff1f;
+}
+.pof-ways button > i:empty {
+  display: none;
+}
+.pof-main > header > small {
+  flex-shrink: 100;
+}
+.pof-main > header > b:not(.pof-badge) {
+  min-width: min(5em, max-content);
+}
+@container pof (max-width: 690px) {
+  .pof-main > header {
+    gap: 4px;
+    padding: 0 8px;
+  }
+  .pof-main > header button {
+    padding: 5px 7px;
+  }
+}
+.pof-canvas {
+  position: absolute;
+  inset: 0;
+}
+/* what other plugins say of the scene that is chosen (places.tsx) */
+.ps-scene-places {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+  max-width: 420px;
+  margin: 6px auto 0;
+  padding: 7px 11px;
+  border: 1px solid #ffffff1f;
+  border-radius: 9px;
+  background: #212121;
+  color: #f6f6f6;
+  font: 12px/1.3 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+}
+/* The button for one's own cut, on OpenFilm's bar in Cut: before its other tools, and in our colour while a viewer does not see the cut yet */
+[data-plugin-tool="story-use:use-cut"] {
+  order: -1;
+  margin-right: 6px;
+  border: 1px solid #ff2d5580;
+  color: #ff8a9d !important;
+}
+[data-plugin-tool="story-use:use-cut"][data-plugin-tool][aria-pressed="false"] {
+  border-color: #ffffff1f;
+  color: #aaaaaa !important;
+}
+[data-plugin-tool="story-aside:cut-aside"] {
+  order: -2;
+  margin-right: 6px;
+  border: 1px solid #ffffff1f;
+  color: #f6f6f6 !important;
+}
+.pof-play > aside .pof-tongues {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.pof-play > aside .pof-tongues button {
+  flex: none;
+  width: auto;
+  padding: 4px 11px;
+  border-radius: 7px;
+  color: #aaaaaa;
+}
+.pof-play > aside .pof-tongues button[aria-checked="true"] {
+  background: #ffffff1f;
+  color: #f6f6f6;
+}
+/* "What if…?" on the page of an ending (whatif.tsx) */
+.pof-whatif {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+  text-align: left;
+}
+.pof-whatif b {
+  font-size: 15px;
+}
+.pof-whatif p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.72);
+}
+.pof-whatif :is(input, select) {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.35);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+}
+.pof-whatif :is(input, select):focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
+}
+.pof-whatif .psp-button {
+  justify-self: stretch;
+}
+/* a version of the story, in OpenFilm's window of versions (version.tsx) */
+.pof-version {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  padding: 22px 26px;
+  background: #000000;
+  color: #f6f6f6;
+  font-size: 13px;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff2e transparent;
+}
+.pof-version > p {
+  margin: 0;
+  color: #aaaaaa;
+}
+.pof-version:not([data-state="ok"]) {
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.pof-version h3 {
+  margin: 0 0 3px;
+  font-size: 18px;
+  font-weight: 640;
+  color: #f6f6f6;
+}
+.pof-version ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pof-version li {
+  display: flex;
+  gap: 11px;
+  padding: 9px;
+  border-radius: 10px;
+  background: #0f0f0f;
+}
+.pof-version li > i {
+  flex: none;
+  width: 42px;
+  height: 62px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #212121;
+}
+.pof-version li img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pof-version li > div {
+  min-width: 0;
+}
+.pof-version li b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f6f6f6;
+}
+.pof-version li span {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 2px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #aaaaaa;
+  line-height: 1.5;
+}

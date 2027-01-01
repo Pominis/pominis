@@ -1,0 +1,40 @@
+{
+  "format": "interactive-story",
+  "formatVersion": 1,
+  "episode": { "title": "The door", "aspect": "9:16", "genre": "A ghost story", "synopsis": "Three slow knocks, long after midnight." },
+  "languages": { "default": "en" },
+  "credits": { "author": "Pominis", "remix": true, "license": "CC-BY-4.0", "ai": "generated" },
+  "people": [ { "name": "ADA" }, { "name": "VOICE" } ],
+  "variables": { "lamp": { "type": "bool", "initial": false } },
+  "start": "hall",
+  "nodes": {
+    "hall": {
+      "kind": "scene", "title": "The hall", "next": "ask",
+      "text": "Rain on the roof. The lamp is out.\nThree slow knocks.\nADA: Who is there?\nVOICE: You asked me to come back."
+    },
+    "ask": {
+      "kind": "choice", "prompt": "You never asked anybody.", "timer": 10, "default": "wait",
+      "options": [
+        { "id": "light", "label": "Light the lamp first", "to": "step", "do": [{ "set": "lamp", "to": true }] },
+        { "id": "open", "label": "Open the door", "to": "step" },
+        { "id": "wait", "label": "Stay quiet", "to": "quiet" }
+      ]
+    },
+    "step": {
+      "kind": "scene", "title": "The step", "next": "seen",
+      "text": "The door gives way, heavy with water.\nNobody. Wet footprints, coming in, not going out."
+    },
+    "quiet": {
+      "kind": "scene", "title": "The knocking stops", "next": "alone",
+      "text": "You hold your breath.\nVOICE: Then next year. As always."
+    },
+    "seen": {
+      "kind": "branch",
+      "cases": [{ "if": { "var": "lamp", "is": "==", "value": true }, "to": "face" }],
+      "else": "dark"
+    },
+    "face": { "kind": "ending", "title": "By lamplight", "summary": "The footprints end in front of the mirror. She has your face, and she is smiling." },
+    "dark": { "kind": "ending", "title": "In the dark", "summary": "Behind you the stairs creak, one after the other." },
+    "alone": { "kind": "ending", "title": "Next year", "summary": "In the morning there is a second cup on the table. It is still warm." }
+  }
+}

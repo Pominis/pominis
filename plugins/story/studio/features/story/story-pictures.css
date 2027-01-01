@@ -1,0 +1,97 @@
+/* this one moves */
+
+.ps-move .ps-hint {
+  margin: 0;
+}
+p.ps-move {
+  align-items: center;
+}
+p.ps-move .ps-spinner {
+  flex: none;
+}
+
+.ps-picker-row > svg {
+  flex: none;
+  color: var(--ps-muted);
+}
+
+/* the pictures that come while a line is read */
+.ps-line-add {
+  width: 24px;
+  height: 46px;
+  padding: 0;
+  border: 1px dashed var(--ps-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ps-muted);
+  opacity: 0;
+  cursor: pointer;
+}
+.ps-line-add:focus-visible {
+  opacity: 1;
+}
+.ps-line-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 0 4px;
+  font-size: 12.5px;
+}
+.ps-line-when {
+  gap: 6px 10px;
+}
+.ps-line-when label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ps-line-when .ps-input {
+  width: 56px;
+}
+.ps-line-when input[type="checkbox"] {
+  accent-color: var(--cw-control-accent);
+}
+.ps-line-when .ps-small-button[aria-pressed="true"] {
+  border-color: var(--cw-control-accent);
+  color: var(--cw-control-accent);
+}
+
+/* a picture with its line on it, sounds under a line (LineMedia.tsx) */
+.ps-line-preview {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.ps-line-preview .ps-hint {
+  margin: 0;
+  text-align: center;
+}
+.ps-line-sounds {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.ps-line-sound {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13px;
+}
+.ps-line-sound > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-line-sound-how {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+}
+
+.ps-line-sound > .ps-check-line {
+  grid-column: 1 / -1;
+}

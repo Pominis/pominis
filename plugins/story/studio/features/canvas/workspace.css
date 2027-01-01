@@ -1,0 +1,252 @@
+/* From OpenDirector (https://github.com/ThinkFlowLab/OpenDirector), Copyright (c) 2026 ThinkFlowLab and the OpenDirector contributors, Apache-2.0; changed for Pominis Studio. */
+.cw-workspace {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  background: #0d0d0d;
+  color: #ededee;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --cw-ui-font-size: 13px;
+  font-size: var(--cw-ui-font-size);
+  isolation: isolate;
+}
+.cw-workspace button,
+.cw-workspace input,
+.cw-workspace textarea,
+.cw-workspace select {
+  font: inherit;
+}
+.cw-workspace button {
+  transition: background 0.14s, color 0.14s;
+}
+.cw-workspace button:disabled {
+  opacity: 0.6;
+}
+.cw-workspace button:focus-visible {
+  outline: 2px solid #b7caba;
+  outline-offset: 2px;
+}
+.cw-workspace input,
+.cw-workspace textarea {
+  outline: none;
+  color: #eee;
+  border: 1px solid #ffffff15;
+  border-radius: 8px;
+  background: #151517;
+  padding: 10px 12px;
+}
+.cw-workspace input:focus,
+.cw-workspace textarea:focus {
+  border-color: #a8b7aa60;
+}
+.cw-workspace .react-flow {
+  position: absolute;
+  inset: 0;
+}
+/* The empty canvas selects on drag, so the arrow is the resting pointer.
+   React Flow marks an actual viewport drag (including the middle button) with
+   `dragging`, which is when the closed hand reports that the canvas is held. */
+.cw-workspace .react-flow__pane.selection:not(.draggable) {
+  cursor: default;
+}
+.cw-workspace .react-flow__pane.dragging,
+.cw-workspace .react-flow__pane.selection.dragging {
+  cursor: grabbing;
+}
+.cw-workspace .react-flow__node {
+  font-family: inherit;
+}
+/* The centre travels from 20 before the source to 20 past the target: offset = d / 2 - centre. */
+.cw-menu-popover button > span {
+  margin-left: auto;
+}
+.cw-workspace .react-flow__selection {
+  background: #b7c7bf10;
+  border: 1px solid #a2b2aa90;
+}
+.cw-workspace .react-flow__minimap {
+  /* Rendered outside ReactFlow's stacking context, above canvas toolbars. */
+  z-index: 20;
+  border: 1px solid #ffffff1a;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1d1d20 !important;
+}
+.cw-icon-button {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 8px;
+  color: #c0c0c5;
+  padding: 0;
+}
+.cw-icon-button:hover,
+.cw-icon-button.is-active {
+  background: #ffffff10;
+  color: #fff;
+}
+/* The check shares the trailing slot with the row actions button: hover and
+   focus raise that button over it instead of shifting the row's content. */
+.cw-project-dialog {
+  width: min(400px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid #ffffff18;
+  border-radius: 12px;
+  background: #262627;
+  color: #ededee;
+  box-shadow: 0 20px 70px #0008;
+  font: 13px Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+}
+.cw-project-dialog::backdrop {
+  background: #0009;
+}
+.cw-project-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.cw-project-dialog label {
+  display: block;
+  margin-bottom: 6px;
+}
+.cw-project-dialog input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  font: inherit;
+  border: 1px solid #ffffff20;
+  border-radius: 8px;
+  background: #19191b;
+  color: inherit;
+}
+.cw-project-dialog input:focus {
+  border-color: #a8a8b0;
+  outline: 1px solid #a8a8b0;
+  caret-color: #a8a8b0;
+}
+.cw-project-dialog p {
+  margin: 0 0 8px;
+  color: #9b9b9e;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.cw-project-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+.cw-project-dialog button {
+  padding: 7px 14px;
+  font: inherit;
+  border: 0;
+  border-radius: 8px;
+  background: #ffffff09;
+  color: inherit;
+  cursor: pointer;
+}
+.cw-project-dialog .cw-light-button {
+  background: #e9e9ed;
+  color: #17171a;
+}
+.cw-project-dialog .cw-danger-button {
+  background: #b3403f;
+  color: #fff;
+}
+.cw-project-dialog .cw-danger-button:hover {
+  background: #c94b4a;
+}
+.cw-project-dialog button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+/* CJK ink sits below the line-box centre; trim the leading to the glyph edges
+   so the flex centring produces the same visual gap above and below. */
+.cw-menu-popover {
+  position: absolute;
+  z-index: 35;
+  min-width: 218px;
+  padding: 6px;
+  background: #262628;
+  border: 1px solid #ffffff10;
+  border-radius: 11px;
+  box-shadow: 0 12px 50px #0007;
+}
+.cw-menu-popover button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 35px;
+  padding: 0 10px;
+  text-align: left;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.cw-menu-popover button:hover {
+  background: #ffffff0c;
+}
+.cw-menu-popover button kbd {
+  margin-left: auto;
+  color: #747479;
+  font-family: inherit;
+  font-size: 10px;
+}
+.cw-menu-popover hr {
+  height: 1px;
+  border: 0;
+  background: #ffffff0a;
+  margin: 5px 4px;
+}
+.cw-menu-caption {
+  padding: 8px 10px;
+  color: #84848a;
+  font-size: 10px;
+}
+.cw-side-panel {
+  position: absolute;
+  z-index: 18;
+  top: 78px;
+  right: 20px;
+  bottom: 76px;
+  width: 320px;
+  padding: 18px;
+  background: #1c1c1eef;
+  border: 1px solid #ffffff0e;
+  border-radius: 14px;
+  box-shadow: 0 16px 50px #0005;
+  backdrop-filter: blur(16px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+.cw-side-panel h3 {
+  font-size: 12px;
+  font-weight: 500;
+  color: #b4b4b8;
+  margin: 22px 0 12px;
+}
+
+.cw-light-button {
+  background: #d3ddd5;
+  color: #242b26;
+}
+@media (max-width: 1050px) {
+  .cw-side-panel {
+    z-index: 25;
+  }
+}
+@media (max-width: 700px) {
+  .cw-side-panel {
+    left: 58px;
+    right: 10px;
+    top: 66px;
+    bottom: 62px;
+    width: auto;
+    max-width: 340px;
+  }
+}

@@ -1,0 +1,27 @@
+Pominis Studio
+Copyright 2026 Pominis LLC
+https://pominis.com
+
+This product includes software developed at Pominis LLC (https://pominis.com) and by the contributors to Pominis Studio.
+
+Pominis Studio is free software under the GNU Affero General Public License, version 3, with two additional permissions; the story kit, the
+player and what they are built from are under the Apache License 2.0. LICENSING.md says it in full. It comes without any warranty.
+
+It is built on the works of others, each under its own licence. The whole texts are in LICENSES/, the list with every
+place is in pominis/NOTICE.md, and REUSE.toml says it file by file:
+
+- OpenFilm, https://github.com/openfilm/openfilm
+  Copyright (c) 2026 OpenFilm contributors, MIT License. Its files were changed; pominis/CHANGES.md says where.
+- OpenDirector, https://github.com/ThinkFlowLab/OpenDirector
+  Copyright (c) 2026 ThinkFlowLab and the OpenDirector contributors, Apache License 2.0. Changed; each file says so.
+- OpenFMV, https://github.com/Sheldon23357/OpenFMV
+  Copyright (c) 2026 Sheldon23357, MIT License.
+- OpenFMV, https://github.com/Comedian1926/OpenFMV
+  Copyright (c) 2026 OpenFMV contributors, MIT License.
+- galforge, https://github.com/lyra-planet/galforge
+  Copyright (c) 2026 lyra-planet, MIT License.
+- Material Symbols, https://github.com/google/material-design-icons
+  Copyright Google LLC, Apache License 2.0.
+- Moving pictures in pominis/pictures show Charge as an interactive film: (c) Blender Foundation | studio.blender.org, CC BY 4.0, adapted.
+
+"Pominis", "Pominis Studio" and their sign are names and marks of Pominis LLC; the licence does not give them (TRADEMARK.md).

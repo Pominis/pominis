@@ -1,0 +1,64 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "play",
+  "version": "0.1.0",
+  "description": "Plays the interactive story of a project.",
+  "license": "AGPL-3.0-only",
+  "author": {
+    "name": "Pominis"
+  },
+  "extensions": {
+    "dev.openfilm": {
+      "title": {
+        "en": "Play",
+        "zh-CN": "试玩",
+        "ja": "プレイ",
+        "ko": "플레이",
+        "es": "Jugar"
+      },
+      "summary": {
+        "en": "The story as viewers see it.",
+        "zh-CN": "观众视角的故事预览。",
+        "ja": "視聴者が見るとおりのストーリー。",
+        "ko": "시청자가 보는 그대로의 스토리.",
+        "es": "La historia tal como la reciben sus espectadores."
+      },
+      "icon": "projector",
+      "category": "edit",
+      "workbench": "play",
+      "fixedLayout": true,
+      "web": true,
+      "blocks": [
+        {
+          "id": "main",
+          "title": {
+            "en": "Play",
+            "zh-CN": "试玩",
+            "ja": "プレイ",
+            "ko": "플레이",
+            "es": "Jugar"
+          },
+          "edge": "center",
+          "min": [
+            360,
+            480
+          ]
+        }
+      ],
+      "permissions": {
+        "project": {
+          "why": {
+            "en": "Reads the story of this project.",
+            "zh-CN": "读取此项目的故事。",
+            "ja": "このプロジェクトのストーリーを読みます。",
+            "ko": "이 프로젝트의 스토리를 읽습니다.",
+            "es": "Lee la historia de este proyecto."
+          }
+        }
+      },
+      "order": 3,
+      "on": true,
+      "about": "plays the interactive story as its viewers get it"
+    }
+  }
+}

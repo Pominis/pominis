@@ -1,0 +1,49 @@
+# A plugin of your own
+Pominis Studio is built on OpenFilm, and a plugin for one is a plugin for the other: a folder with a `plugin.json`, as [`plugins/README.md`](../plugins/README.md) describes. It can bring an editor of its own, a skill for the assistant, commands, a service that makes media, or a connection to an app. This page covers what is new here: **how a plugin builds on a story.** The example, [`examples/story-numbers`](examples/story-numbers), uses everything on this page. It is a handful of small files without a build step, and one copied from the [story-kit](../story-kit); start by copying the folder.
+
+**To install one**, for example this one (start the Studio with `pominis demo`, which needs no key):
+1. Click **Library** in the bar at the left, then **Editors** (under Plugins & Skills; the Import of "All files" is for media).
+2. Click **Import…**, choose the folder `pominis/examples/story-numbers`, and click **Import**. You can also paste an address on GitHub or GitLab, of a repository or of a folder in one.
+3. Its tab appears next to Story, Cut and Play at once, but its code does not run yet: click its row under Editors, scroll down to **What it may do**, and switch on "Allow it to run on this computer".
+
+After you change its files, **Import…** the folder again, choose **Replace and add**, and reload the page; the permission stays. In a terminal: `pominis skill add <address or folder>`. To check yours: `pominis publish <folder>`. In spite of its name it publishes nothing: it checks the manifest, the texts and the code.
+
+## The story
+A project's story is one file, `story/story.json`, in the [open format](../story-kit/FORMAT.md): `episode` (title, shape), `languages.default`, `start`, and `nodes` by id. A node's `kind` is `scene` (`title`; `text`, one line each: `NAME: words`, or words in brackets for what one sees; `next`), `choice` (`prompt`, `options` with `label` and `to`, perhaps `timeout`), `branch` (`cases` with `to`, `else`) or `ending` (`title`, `summary`). A text is a string, or an object with one string per language. What only the Studio needs is in `x.studio`: there `clips` names the pictures and voices of each scene by their files. Read what you know and leave the rest alone.
+
+**Do not write the rules a second time.** Which paths a story has, what a condition allows, how a text is read line by line: [`story-kit/core.mjs`](../story-kit/GUIDE.md#use-it-in-a-program) knows, the same way the Studio does. Copy that one file next to yours and import it, as the example does (`enumerateRoutes`, `linesOf`, `pickText`). It takes the story just as you read it.
+
+| To | Do |
+|---|---|
+| read it | `pluginApi('story', { project }).get('projects/<id>/story')` → `{ revision, story }`; `story` is null if there is none |
+| hear that it changed | `projectEvents(project, (event) => event.type === 'files' && …)`, then read it again |
+| change it | `pluginApi('story', { project }).post('projects/<id>/story/apply', { expectedRevision, operations })` → the same as reading, or `{ refused: { code, message } }` |
+| take somebody to a scene, a line or a picture | `open('story/story.json#scene=s2')`, `#line=s2.4`, `#picture=s2.1` |
+| have the assistant do something with it | add a skill of your own; it can use `pominis story show`, `check` and the rest (`pominis story --help`) |
+
+All of these come from `openfilm/studio`; `<id>` is the element's `project-id`.
+
+**Changes** go through the same check as every edit in the Studio. A change that would break the story is refused, all of its operations or none. If somebody else was faster, the answer is `revision_conflict`: read again and try again. Useful operations: `setField` (`node`, `field`: `title`, `text`, `prompt`, `next` …, `value`), `addScene`, `addChoice`, `addEnding`, `connect` (`from`, `option`, `to`), `addOption`, `removeNode`. Your edit is in the project's history like any other, but ⌘Z on the board does not undo it.
+Never write `story.json` yourself while the Studio is running: the page would not know which of the two versions counts.
+
+## Places on the page
+- **A tab.** One main block under `blocks` in the manifest, and a custom element as the default export of the module that `package.json` names under `browser`. It draws into `blocks.slot(owner, 'main')`.
+- **A row at a scene.** Put `"extends": ["story"]` in the manifest and fill the place `story.scene` in the module's `activate`:
+  `provideParts(plugin, { 'story.scene': ({ projectId, scene, story }) => … })`, with a React component (import `react` by that name). It appears under the bar of the selected scene. If it throws, a line says so and the board goes on working.
+
+For the language of the window, read `document.documentElement.lang` (`en`, `zh-CN`, …). For colors, use the page's variables: `var(--text)`, `var(--border)` and so on.
+
+## What it can reach
+An editor's code runs in the Studio's window and can do whatever the window can: read and change the project, call the Studio. A `server.mjs` or a script runs like any program you install: it can do whatever you can on this computer. That is why the Studio asks once before the first run and shows what the manifest says under `permissions` (`network`, `files`, `spend`). Only `network` and `files` of a plain web page (`index.html`) are enforced.
+
+## Being listed
+[`plugins.json`](plugins.json) is the list that the Plugins window shows. Seven works of OpenFilm's community stand in it, and lie whole in [`shelf`](shelf/README.md). To add yours, open a pull request with one entry:
+`{ "name": "story-numbers", "kind": "workbench", "repo": "https://github.com/you/your-repository", "path": "folder/in/it", "version": "1.0.0", "commit": "<the full commit>" }`. People get exactly that commit.
+
+## Not possible yet: a new kind of interaction (a lock with a code, a chat, a small game)
+The story format is ready for it: a node of a kind of your own, `"kind": "you.lock"`, with `version`, `config`, named `outcomes` that lead on, and a `fallback` for players that do not know it. It passes the check, and the player takes its fallback. What is missing:
+1. in the player, a place where a plugin's code draws such a node and reports its outcome: in Play, and in the file that leaves the Studio;
+2. in the packer, taking that code along, sandboxed, because strangers open the file;
+3. on the board, a card for it that a plugin fills (its settings, its name in the toolbar);
+4. in the check, what a valid `config` is, so that a lock without a code is found before a viewer stands in front of it;
+5. for the assistant, a skill that says when to use it. A plugin can already bring this one.

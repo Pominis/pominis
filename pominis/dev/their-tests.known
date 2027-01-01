@@ -1,0 +1,17 @@
+✖ a plugin reaches the kernel, and the other plugins, only by their public names (its tests too)
+✖ a skill of OpenFilm's own has no switch of its own: the plugin it goes with turns it, and one that goes with none is there while needed
+✖ an agent is given the skills the plugins on bring and require, each after those it builds on
+✖ an official plugin is one folder: each skill it names is in its skills/<name>/, and the canvas's is nowhere else
+✖ Cut, Canvas, Avatar and Screening are on by default and each plugin keeps its own setting
+✖ each plugin of OpenFilm's own is in one category, and one made is rated, for whom and at what cost, in every language
+✖ every plugin can be off at once: no workbench is shown then
+✖ every service is the person's, as Settings › Services lists them: none is installed or uninstalled
+✖ OpenFilm comes with Cut, Canvas, Avatar, Sound, Browser, the connectors, the services, and the two libraries they build on
+✖ OpenFilm's film library is on while a plugin that builds on it is, and cannot be turned or removed by itself
+✖ OpenFilm's own skills are written as the rules say: English, nothing to put right
+✖ Studio lists OpenFilm's own skills first, in their order, installed, and only turned off
+✖ the default startup editor is Cut until the person picks one; 无 (none) once picked stays none
+✖ the kernel knows no plugin: it reaches none of their files, names none of their files, folders, routes or workbenches, imports none of their packages
+✖ the own-key providers, then Local services and ComfyUI, in the order Settings lists them
+✖ the person puts the workbenches in their own order; what the order leaves out keeps its place after it
+✖ what the top bar and the layout menu do with a workbench is what its manifest says: Cut has the project's history, the canvas's layout is fixed and Cut's is r

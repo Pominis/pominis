@@ -1,0 +1,1086 @@
+{
+ "about": "Two whole stories, one the next episode of the other, in the same form as cases.json, written to try everything the format has.",
+ "cases": [
+  {
+   "name": "lighthouse1",
+   "why": "7.2: from every trust, ledger and side handed in, the lamp is always a way out, and every ending has a way to it",
+   "story": {
+    "format": "interactive-story",
+    "formatVersion": 1,
+    "series": {
+     "id": "lighthouse",
+     "title": "The Keeper's Light"
+    },
+    "episode": {
+     "id": "lh_1",
+     "number": 1,
+     "title": "Low Tide",
+     "aspect": "9:16",
+     "next": "lighthouse2"
+    },
+    "languages": {
+     "default": "en",
+     "text": [
+      "en"
+     ]
+    },
+    "credits": {
+     "author": "test story",
+     "license": "CC0-1.0",
+     "ai": "generated"
+    },
+    "variables": {
+     "trust": {
+      "type": "int",
+      "initial": 20,
+      "min": 0,
+      "max": 100,
+      "carry": "both"
+     },
+     "fear": {
+      "type": "int",
+      "initial": 10,
+      "min": 0,
+      "max": 100
+     },
+     "ledger": {
+      "type": "bool",
+      "initial": false,
+      "carry": "both"
+     },
+     "side": {
+      "type": "enum",
+      "values": [
+       "none",
+       "ada",
+       "keeper"
+      ],
+      "initial": "none",
+      "carry": "both"
+     }
+    },
+    "start": "s_boat",
+    "nodes": {
+     "s_boat": {
+      "kind": "scene",
+      "next": "c_door"
+     },
+     "c_door": {
+      "kind": "choice",
+      "prompt": "Somebody knocks. Nobody lives here.",
+      "timer": 5,
+      "timeout": {
+       "to": "s_storm",
+       "do": [
+        {
+         "add": "fear",
+         "by": 20
+        }
+       ]
+      },
+      "options": [
+       {
+        "id": "open",
+        "label": "Open the door",
+        "to": "s_hall",
+        "do": [
+         {
+          "add": "trust",
+          "by": 10
+         }
+        ],
+        "notice": "Ada saw that."
+       }
+      ]
+     },
+     "s_storm": {
+      "kind": "scene",
+      "next": "s_hall"
+     },
+     "s_hall": {
+      "kind": "scene",
+      "next": "c_hall",
+      "choiceAt": "end"
+     },
+     "c_hall": {
+      "kind": "choice",
+      "prompt": "What do you do?",
+      "options": [
+       {
+        "id": "talk",
+        "label": "Talk to Ada",
+        "to": "s_talk",
+        "do": [
+         {
+          "add": "trust",
+          "by": 25,
+          "once": true
+         },
+         {
+          "set": "side",
+          "to": "ada"
+         }
+        ]
+       },
+       {
+        "id": "desk",
+        "label": "Search the desk",
+        "to": "s_desk",
+        "if": {
+         "not": {
+          "picked": "c_hall.desk"
+         }
+        }
+       },
+       {
+        "id": "name",
+        "label": "Say the name in the ledger",
+        "to": "s_name",
+        "if": {
+         "var": "ledger",
+         "is": "==",
+         "value": true
+        },
+        "otherwise": "locked",
+        "lockedText": "You do not know a name yet."
+       },
+       {
+        "id": "up",
+        "label": "Climb to the lamp",
+        "to": "s_stairs"
+       }
+      ]
+     },
+     "s_talk": {
+      "kind": "scene",
+      "next": "s_hall"
+     },
+     "s_desk": {
+      "kind": "scene",
+      "do": [
+       {
+        "set": "ledger",
+        "to": true
+       },
+       {
+        "add": "fear",
+        "by": 15
+       }
+      ],
+      "next": "s_hall"
+     },
+     "s_stairs": {
+      "kind": "scene",
+      "next": "t_hand"
+     },
+     "t_hand": {
+      "kind": "std.tap",
+      "version": 1,
+      "config": {
+       "times": 8,
+       "seconds": 3
+      },
+      "outcomes": {
+       "success": {
+        "to": "b_end"
+       },
+       "fail": {
+        "to": "b_end",
+        "do": [
+         {
+          "add": "fear",
+          "by": 30
+         }
+        ]
+       }
+      },
+      "fallback": {
+       "outcome": "success",
+       "text": "She caught your hand."
+      }
+     },
+     "b_end": {
+      "kind": "branch",
+      "cases": [
+       {
+        "if": {
+         "var": "trust",
+         "is": ">",
+         "other": "fear"
+        },
+        "to": "s_dawn"
+       }
+      ],
+      "else": "s_dark"
+     },
+     "s_dawn": {
+      "kind": "scene",
+      "next": "e_dawn"
+     },
+     "s_dark": {
+      "kind": "scene",
+      "next": "e_dark"
+     },
+     "s_name": {
+      "kind": "scene",
+      "next": "e_name"
+     },
+     "e_dawn": {
+      "kind": "ending",
+      "title": "Dawn",
+      "after": "m_ada"
+     },
+     "e_dark": {
+      "kind": "ending",
+      "title": "The lamp goes out"
+     },
+     "e_name": {
+      "kind": "ending",
+      "title": "Her name was on the wall",
+      "hidden": true,
+      "after": "m_ada"
+     },
+     "m_ada": {
+      "kind": "std.message",
+      "version": 1,
+      "config": {
+       "character": "Ada",
+       "message": "You held on. Come back tomorrow.",
+       "replies": [
+        {
+         "id": "yes",
+         "label": "I will.",
+         "answer": "Tomorrow."
+        },
+        {
+         "id": "who",
+         "label": "Who are you?",
+         "answer": "Tomorrow."
+        }
+       ]
+      },
+      "outcomes": {
+       "yes": {
+        "do": [
+         {
+          "add": "trust",
+          "by": 10
+         }
+        ]
+       },
+       "who": {
+        "do": [
+         {
+          "add": "trust",
+          "by": -10
+         }
+        ]
+       }
+      },
+      "fallback": {
+       "outcome": "yes",
+       "text": "You held on. Come back tomorrow."
+      }
+     }
+    }
+   },
+   "seconds": {
+    "s_boat": 12,
+    "s_storm": 6,
+    "s_hall": 9,
+    "c_hall": 4,
+    "s_talk": 14,
+    "s_desk": 11,
+    "s_stairs": 8,
+    "s_dawn": 15,
+    "s_dark": 13,
+    "s_name": 20
+   },
+   "findings": [],
+   "plays": [
+    {
+     "about": "the desk can be searched once; then its name is known",
+     "input": [
+      {
+       "at": 9,
+       "pick": "open"
+      },
+      {
+       "at": 20,
+       "pick": "desk"
+      },
+      {
+       "at": 41,
+       "pick": "desk"
+      },
+      {
+       "at": 42,
+       "pick": "name"
+      },
+      {
+       "at": 63,
+       "open": true
+      },
+      {
+       "at": 65,
+       "continue": true
+      }
+     ],
+     "events": [
+      [
+       0,
+       "node",
+       "s_boat"
+      ],
+      [
+       7,
+       "node",
+       "c_door"
+      ],
+      [
+       7,
+       "choice",
+       "c_door"
+      ],
+      [
+       9,
+       "pick",
+       "c_door",
+       "open",
+       "viewer",
+       2000
+      ],
+      [
+       9,
+       "node",
+       "s_hall"
+      ],
+      [
+       18,
+       "node",
+       "c_hall"
+      ],
+      [
+       18,
+       "choice",
+       "c_hall"
+      ],
+      [
+       20,
+       "pick",
+       "c_hall",
+       "desk",
+       "viewer",
+       2000
+      ],
+      [
+       20,
+       "node",
+       "s_desk"
+      ],
+      [
+       31,
+       "node",
+       "s_hall"
+      ],
+      [
+       40,
+       "node",
+       "c_hall"
+      ],
+      [
+       40,
+       "choice",
+       "c_hall"
+      ],
+      [
+       42,
+       "pick",
+       "c_hall",
+       "name",
+       "viewer",
+       2000
+      ],
+      [
+       42,
+       "node",
+       "s_name"
+      ],
+      [
+       62,
+       "node",
+       "e_name"
+      ],
+      [
+       62,
+       "end",
+       "e_name",
+       {
+        "c_door": "open",
+        "c_hall": "name"
+       },
+       {
+        "trust": 30,
+        "ledger": true,
+        "side": "none"
+       },
+       62000
+      ],
+      [
+       63,
+       "node",
+       "m_ada"
+      ],
+      [
+       65,
+       "outcome",
+       "m_ada",
+       "yes",
+       true,
+       {
+        "trust": 40,
+        "ledger": true,
+        "side": "none"
+       }
+      ]
+     ]
+    },
+    {
+     "about": "the time-out, a locked option that cannot be taken, a change that counts once, the fallback of the tap; the message is not opened",
+     "input": [
+      {
+       "at": 28,
+       "pick": "name"
+      },
+      {
+       "at": 30,
+       "pick": "talk"
+      },
+      {
+       "at": 55,
+       "pick": "talk"
+      },
+      {
+       "at": 80,
+       "pick": "up"
+      },
+      {
+       "at": 90,
+       "continue": true
+      }
+     ],
+     "events": [
+      [
+       0,
+       "node",
+       "s_boat"
+      ],
+      [
+       7,
+       "node",
+       "c_door"
+      ],
+      [
+       7,
+       "choice",
+       "c_door"
+      ],
+      [
+       12,
+       "pick",
+       "c_door",
+       "timeout",
+       "time",
+       5000
+      ],
+      [
+       12,
+       "node",
+       "s_storm"
+      ],
+      [
+       18,
+       "node",
+       "s_hall"
+      ],
+      [
+       27,
+       "node",
+       "c_hall"
+      ],
+      [
+       27,
+       "choice",
+       "c_hall"
+      ],
+      [
+       30,
+       "pick",
+       "c_hall",
+       "talk",
+       "viewer",
+       3000
+      ],
+      [
+       30,
+       "node",
+       "s_talk"
+      ],
+      [
+       44,
+       "node",
+       "s_hall"
+      ],
+      [
+       53,
+       "node",
+       "c_hall"
+      ],
+      [
+       53,
+       "choice",
+       "c_hall"
+      ],
+      [
+       55,
+       "pick",
+       "c_hall",
+       "talk",
+       "viewer",
+       2000
+      ],
+      [
+       55,
+       "node",
+       "s_talk"
+      ],
+      [
+       69,
+       "node",
+       "s_hall"
+      ],
+      [
+       78,
+       "node",
+       "c_hall"
+      ],
+      [
+       78,
+       "choice",
+       "c_hall"
+      ],
+      [
+       80,
+       "pick",
+       "c_hall",
+       "up",
+       "viewer",
+       2000
+      ],
+      [
+       80,
+       "node",
+       "s_stairs"
+      ],
+      [
+       88,
+       "node",
+       "t_hand"
+      ],
+      [
+       90,
+       "outcome",
+       "t_hand",
+       "success",
+       true,
+       {
+        "trust": 45,
+        "ledger": false,
+        "side": "ada"
+       }
+      ],
+      [
+       90,
+       "node",
+       "b_end"
+      ],
+      [
+       90,
+       "node",
+       "s_dawn"
+      ],
+      [
+       105,
+       "node",
+       "e_dawn"
+      ],
+      [
+       105,
+       "end",
+       "e_dawn",
+       {
+        "c_door": "timeout",
+        "c_hall": "up"
+       },
+       {
+        "trust": 45,
+        "ledger": false,
+        "side": "ada"
+       },
+       105000
+      ]
+     ]
+    },
+    {
+     "about": "the same, and the tap fails: fear 60 is more than trust 45",
+     "known": {
+      "std.tap": 1
+     },
+     "input": [
+      {
+       "at": 28,
+       "pick": "name"
+      },
+      {
+       "at": 30,
+       "pick": "talk"
+      },
+      {
+       "at": 55,
+       "pick": "talk"
+      },
+      {
+       "at": 80,
+       "pick": "up"
+      },
+      {
+       "at": 90,
+       "outcome": "fail"
+      }
+     ],
+     "events": [
+      [
+       0,
+       "node",
+       "s_boat"
+      ],
+      [
+       7,
+       "node",
+       "c_door"
+      ],
+      [
+       7,
+       "choice",
+       "c_door"
+      ],
+      [
+       12,
+       "pick",
+       "c_door",
+       "timeout",
+       "time",
+       5000
+      ],
+      [
+       12,
+       "node",
+       "s_storm"
+      ],
+      [
+       18,
+       "node",
+       "s_hall"
+      ],
+      [
+       27,
+       "node",
+       "c_hall"
+      ],
+      [
+       27,
+       "choice",
+       "c_hall"
+      ],
+      [
+       30,
+       "pick",
+       "c_hall",
+       "talk",
+       "viewer",
+       3000
+      ],
+      [
+       30,
+       "node",
+       "s_talk"
+      ],
+      [
+       44,
+       "node",
+       "s_hall"
+      ],
+      [
+       53,
+       "node",
+       "c_hall"
+      ],
+      [
+       53,
+       "choice",
+       "c_hall"
+      ],
+      [
+       55,
+       "pick",
+       "c_hall",
+       "talk",
+       "viewer",
+       2000
+      ],
+      [
+       55,
+       "node",
+       "s_talk"
+      ],
+      [
+       69,
+       "node",
+       "s_hall"
+      ],
+      [
+       78,
+       "node",
+       "c_hall"
+      ],
+      [
+       78,
+       "choice",
+       "c_hall"
+      ],
+      [
+       80,
+       "pick",
+       "c_hall",
+       "up",
+       "viewer",
+       2000
+      ],
+      [
+       80,
+       "node",
+       "s_stairs"
+      ],
+      [
+       88,
+       "node",
+       "t_hand"
+      ],
+      [
+       90,
+       "outcome",
+       "t_hand",
+       "fail",
+       false,
+       {
+        "trust": 45,
+        "ledger": false,
+        "side": "ada"
+       }
+      ],
+      [
+       90,
+       "node",
+       "b_end"
+      ],
+      [
+       90,
+       "node",
+       "s_dark"
+      ],
+      [
+       103,
+       "node",
+       "e_dark"
+      ],
+      [
+       103,
+       "end",
+       "e_dark",
+       {
+        "c_door": "timeout",
+        "c_hall": "up"
+       },
+       {
+        "trust": 45,
+        "ledger": false,
+        "side": "ada"
+       },
+       103000
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lighthouse2",
+   "why": "7.2: fine from initial, but side = keeper can be handed in, and the cell has no way out: lost before the first scene",
+   "story": {
+    "format": "interactive-story",
+    "formatVersion": 1,
+    "series": {
+     "id": "lighthouse",
+     "title": "The Keeper's Light"
+    },
+    "episode": {
+     "id": "lh_2",
+     "number": 2,
+     "title": "High Water",
+     "aspect": "9:16"
+    },
+    "languages": {
+     "default": "en",
+     "text": [
+      "en"
+     ]
+    },
+    "credits": {
+     "author": "test story",
+     "license": "CC0-1.0",
+     "ai": "generated"
+    },
+    "variables": {
+     "trust": {
+      "type": "int",
+      "initial": 20,
+      "min": 0,
+      "max": 100,
+      "carry": "both"
+     },
+     "ledger": {
+      "type": "bool",
+      "initial": false,
+      "carry": "both"
+     },
+     "side": {
+      "type": "enum",
+      "values": [
+       "none",
+       "ada",
+       "keeper"
+      ],
+      "initial": "none",
+      "carry": "both"
+     }
+    },
+    "start": "s_back",
+    "nodes": {
+     "s_back": {
+      "kind": "scene",
+      "next": "b_side"
+     },
+     "b_side": {
+      "kind": "branch",
+      "cases": [
+       {
+        "if": {
+         "var": "side",
+         "is": "==",
+         "value": "keeper"
+        },
+        "to": "s_cell"
+       },
+       {
+        "if": {
+         "var": "trust",
+         "is": ">=",
+         "value": 50
+        },
+        "to": "s_boat"
+       }
+      ],
+      "else": "c_pier"
+     },
+     "s_cell": {
+      "kind": "scene",
+      "next": "c_cell"
+     },
+     "c_cell": {
+      "kind": "choice",
+      "prompt": "The door is locked.",
+      "timer": 10,
+      "default": "wait",
+      "options": [
+       {
+        "id": "wait",
+        "label": "Wait",
+        "to": "s_cell"
+       },
+       {
+        "id": "shout",
+        "label": "Shout",
+        "to": "s_cell"
+       }
+      ]
+     },
+     "c_pier": {
+      "kind": "choice",
+      "prompt": "The boat is leaving.",
+      "timer": 10,
+      "default": "run",
+      "options": [
+       {
+        "id": "run",
+        "label": "Run",
+        "to": "s_boat"
+       },
+       {
+        "id": "stay",
+        "label": "Stay",
+        "to": "s_stay"
+       }
+      ]
+     },
+     "s_boat": {
+      "kind": "scene",
+      "next": "e_out"
+     },
+     "s_stay": {
+      "kind": "scene",
+      "next": "e_stay"
+     },
+     "e_out": {
+      "kind": "ending",
+      "title": "Out"
+     },
+     "e_stay": {
+      "kind": "ending",
+      "title": "The new keeper"
+     }
+    }
+   },
+   "seconds": {
+    "s_back": 10,
+    "s_cell": 9,
+    "s_boat": 12,
+    "s_stay": 12
+   },
+   "findings": [
+    [
+     "dead_end",
+     "/start"
+    ],
+    [
+     "never_ends",
+     "/nodes/s_cell"
+    ],
+    [
+     "same_either_way",
+     "/nodes/c_cell"
+    ]
+   ],
+   "plays": [
+    {
+     "about": "a timer as long as the scene opens with it",
+     "input": [],
+     "events": [
+      [
+       0,
+       "node",
+       "s_back"
+      ],
+      [
+       0,
+       "node",
+       "b_side"
+      ],
+      [
+       0,
+       "node",
+       "c_pier"
+      ],
+      [
+       0,
+       "choice",
+       "c_pier"
+      ],
+      [
+       10,
+       "pick",
+       "c_pier",
+       "run",
+       "time",
+       10000
+      ],
+      [
+       10,
+       "node",
+       "s_boat"
+      ],
+      [
+       22,
+       "node",
+       "e_out"
+      ],
+      [
+       22,
+       "end",
+       "e_out",
+       {
+        "c_pier": "run"
+       },
+       {
+        "trust": 20,
+        "ledger": false,
+        "side": "none"
+       },
+       22000
+      ]
+     ]
+    },
+    {
+     "about": "trust from the episode before",
+     "handed": {
+      "trust": 60,
+      "side": "ada"
+     },
+     "input": [],
+     "events": [
+      [
+       0,
+       "node",
+       "s_back"
+      ],
+      [
+       10,
+       "node",
+       "b_side"
+      ],
+      [
+       10,
+       "node",
+       "s_boat"
+      ],
+      [
+       22,
+       "node",
+       "e_out"
+      ],
+      [
+       22,
+       "end",
+       "e_out",
+       {},
+       {
+        "trust": 60,
+        "ledger": false,
+        "side": "ada"
+       },
+       22000
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

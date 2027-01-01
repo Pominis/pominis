@@ -1,0 +1,551 @@
+{
+ "about": "Who says a line, in fourteen languages, worked out from section 3 of the format, never from what a program prints. `text` is the text of the one scene of a story in `language`. `said`: with these `people`, `lines` are the lines as [who, words], \"\" for nobody, and `unknown` the names a checker asks about (`speaker_unknown`), in order. `guessed`: the same for the story without `people`, as every player has always read it.",
+ "cases": [
+  {
+   "name": "English: a title with a full stop, a name with an apostrophe, a name without capitals",
+   "why": "3: a line that begins with a name of `people` is theirs; without `people` such names have not the form of one, and the checker asks",
+   "language": "en",
+   "text": "Rain.\nMr. Lee: Sit down.\nDr. O'Neil: Yes.\nthe woman in grey: No.\nADA: Who is there?",
+   "said": {
+    "people": [
+     { "name": "Mr. Lee" },
+     { "name": "Dr. O'Neil" },
+     { "name": "the woman in grey" },
+     { "name": "ADA" }
+    ],
+    "lines": [
+     ["", "Rain."],
+     ["Mr. Lee", "Sit down."],
+     ["Dr. O'Neil", "Yes."],
+     ["the woman in grey", "No."],
+     ["ADA", "Who is there?"]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["", "Rain."],
+     ["", "Mr. Lee: Sit down."],
+     ["", "Dr. O'Neil: Yes."],
+     ["", "the woman in grey: No."],
+     ["ADA", "Who is there?"]
+    ],
+    "unknown": [
+     "Mr. Lee",
+     "Dr. O'Neil",
+     "the woman in grey"
+    ]
+   }
+  },
+  {
+   "name": "French: a small article, a blank before the colon, also one that does not break",
+   "why": "3: a line that begins with a name of `people` is theirs, whatever blanks stand around the colon",
+   "language": "fr",
+   "text": "Le père\u00a0: Assieds-toi.\nLa mère : Où étais-tu ?\nLe père (tout bas) : Tais-toi.",
+   "said": {
+    "people": [
+     { "name": "Le père" },
+     { "name": "La mère" }
+    ],
+    "lines": [
+     ["Le père", "Assieds-toi."],
+     ["La mère", "Où étais-tu ?"],
+     ["Le père (tout bas)", "Tais-toi."]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["", "Le père\u00a0: Assieds-toi."],
+     ["", "La mère : Où étais-tu ?"],
+     ["", "Le père (tout bas) : Tais-toi."]
+    ],
+    "unknown": ["Le père", "La mère"]
+   }
+  },
+  {
+   "name": "Spanish",
+   "why": "3: a line that begins with a name of `people` is theirs",
+   "language": "es",
+   "text": "El padre: Siéntate.\nla mujer de gris: Me dijeron que habría sopa.",
+   "said": {
+    "people": [
+     { "name": "El padre" },
+     { "name": "la mujer de gris" }
+    ],
+    "lines": [
+     ["El padre", "Siéntate."],
+     ["la mujer de gris", "Me dijeron que habría sopa."]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["", "El padre: Siéntate."],
+     ["", "la mujer de gris: Me dijeron que habría sopa."]
+    ],
+    "unknown": ["El padre", "la mujer de gris"]
+   }
+  },
+  {
+   "name": "Portuguese",
+   "why": "3: a line that begins with a name of `people` is theirs",
+   "language": "pt-BR",
+   "text": "O pai: Senta-te.\nDona Inês: Já vou.",
+   "said": {
+    "people": [
+     { "name": "O pai" },
+     { "name": "Dona Inês" }
+    ],
+    "lines": [
+     ["O pai", "Senta-te."],
+     ["Dona Inês", "Já vou."]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["", "O pai: Senta-te."],
+     ["Dona Inês", "Já vou."]
+    ],
+    "unknown": [
+     "O pai"
+    ]
+   }
+  },
+  {
+   "name": "Vietnamese",
+   "why": "3: a line that begins with a name of `people` is theirs",
+   "language": "vi",
+   "text": "Người cha: Ngồi xuống.\nông Lee (nói khẽ): Không ai cả.",
+   "said": {
+    "people": [
+     { "name": "Người cha" },
+     { "name": "ông Lee" }
+    ],
+    "lines": [
+     ["Người cha", "Ngồi xuống."],
+     ["ông Lee (nói khẽ)", "Không ai cả."]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["", "Người cha: Ngồi xuống."],
+     ["", "ông Lee (nói khẽ): Không ai cả."]
+    ],
+    "unknown": ["Người cha", "ông Lee"]
+   }
+  },
+  {
+   "name": "German: a noun behind a small article",
+   "why": "3: a line that begins with a name of `people` is theirs",
+   "language": "de",
+   "text": "der Mann im Mantel: Setzen Sie sich.\nFrau Weiß: Danke.",
+   "said": {
+    "people": [
+     { "name": "der Mann im Mantel" },
+     { "name": "Frau Weiß" }
+    ],
+    "lines": [
+     ["der Mann im Mantel", "Setzen Sie sich."],
+     ["Frau Weiß", "Danke."]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["", "der Mann im Mantel: Setzen Sie sich."],
+     ["Frau Weiß", "Danke."]
+    ],
+    "unknown": [
+     "der Mann im Mantel"
+    ]
+   }
+  },
+  {
+   "name": "Russian",
+   "why": "3: a line that begins with a name of `people` is theirs",
+   "language": "ru",
+   "text": "г-н Ли: Садитесь.\nженщина в сером: Спасибо.\nОтец: Кто там?",
+   "said": {
+    "people": [
+     { "name": "г-н Ли" },
+     { "name": "женщина в сером" },
+     { "name": "Отец" }
+    ],
+    "lines": [
+     ["г-н Ли", "Садитесь."],
+     ["женщина в сером", "Спасибо."],
+     ["Отец", "Кто там?"]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["", "г-н Ли: Садитесь."],
+     ["", "женщина в сером: Спасибо."],
+     ["Отец", "Кто там?"]
+    ],
+    "unknown": ["г-н Ли", "женщина в сером"]
+   }
+  },
+  {
+   "name": "Chinese in simplified signs: a wide colon, a narrow one without a blank, and what stands on a wall",
+   "why": "3: a line that begins with a name of `people` is theirs, with either colon; nobody else speaks, so a sentence with a colon stays one",
+   "language": "zh-Hans",
+   "text": "李先生：坐下。\n李先生（小声）:走吧。\n墙上写着：别回头。",
+   "said": {
+    "people": [
+     { "name": "李先生" }
+    ],
+    "lines": [
+     ["李先生", "坐下。"],
+     ["李先生（小声）", "走吧。"],
+     ["", "墙上写着：别回头。"]
+    ],
+    "unknown": [
+     "墙上写着"
+    ]
+   },
+   "guessed": {
+    "lines": [
+     ["李先生", "坐下。"],
+     ["", "李先生（小声）:走吧。"],
+     ["墙上写着", "别回头。"]
+    ],
+    "unknown": [
+     "李先生"
+    ]
+   }
+  },
+  {
+   "name": "Chinese in traditional signs",
+   "why": "3: a line that begins with a name of `people` is theirs",
+   "language": "zh-Hant",
+   "text": "灰衣女人：有人告訴我，今晚有湯喝。\n父親:誰請她來的？",
+   "said": {
+    "people": [
+     { "name": "灰衣女人" },
+     { "name": "父親" }
+    ],
+    "lines": [
+     ["灰衣女人", "有人告訴我，今晚有湯喝。"],
+     ["父親", "誰請她來的？"]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["灰衣女人", "有人告訴我，今晚有湯喝。"],
+     ["", "父親:誰請她來的？"]
+    ],
+    "unknown": [
+     "父親"
+    ]
+   }
+  },
+  {
+   "name": "Japanese",
+   "why": "3: a line that begins with a name of `people` is theirs",
+   "language": "ja",
+   "text": "李さん（小声で）：誰も。\n灰色の服の女:スープは？",
+   "said": {
+    "people": [
+     { "name": "李さん" },
+     { "name": "灰色の服の女" }
+    ],
+    "lines": [
+     ["李さん（小声で）", "誰も。"],
+     ["灰色の服の女", "スープは？"]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["李さん（小声で）", "誰も。"],
+     ["", "灰色の服の女:スープは？"]
+    ],
+    "unknown": [
+     "灰色の服の女"
+    ]
+   }
+  },
+  {
+   "name": "Korean",
+   "why": "3: a line that begins with a name of `people` is theirs",
+   "language": "ko",
+   "text": "이 선생님 (조용히): 아무도요.\n아버지: 앉아라.",
+   "said": {
+    "people": [
+     { "name": "이 선생님" },
+     { "name": "아버지" }
+    ],
+    "lines": [
+     ["이 선생님 (조용히)", "아무도요."],
+     ["아버지", "앉아라."]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["이 선생님 (조용히)", "아무도요."],
+     ["아버지", "앉아라."]
+    ],
+    "unknown": []
+   }
+  },
+  {
+   "name": "Arabic, with a mark that turns the direction of writing before the name",
+   "why": "3: a line that begins with a name of `people` is theirs, and marks of direction do not count",
+   "language": "ar",
+   "text": "\u200fالأب: من دعاها؟\nالمرأة ذات الرداء الرمادي: قيل لي إن هناك حساءً الساعة 9:30.",
+   "said": {
+    "people": [
+     { "name": "الأب" },
+     { "name": "المرأة ذات الرداء الرمادي" }
+    ],
+    "lines": [
+     ["\u200fالأب", "من دعاها؟"],
+     ["المرأة ذات الرداء الرمادي", "قيل لي إن هناك حساءً الساعة 9:30."]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["\u200fالأب", "من دعاها؟"],
+     ["", "المرأة ذات الرداء الرمادي: قيل لي إن هناك حساءً الساعة 9:30."]
+    ],
+    "unknown": [
+     "المرأة ذات الرداء الرمادي"
+    ]
+   }
+  },
+  {
+   "name": "Hindi",
+   "why": "3: a line that begins with a name of `people` is theirs",
+   "language": "hi",
+   "text": "पिताजी: बैठो।\nसलेटी साड़ी वाली औरत: मुझे बताया गया था।",
+   "said": {
+    "people": [
+     { "name": "पिताजी" },
+     { "name": "सलेटी साड़ी वाली औरत" }
+    ],
+    "lines": [
+     ["पिताजी", "बैठो।"],
+     ["सलेटी साड़ी वाली औरत", "मुझे बताया गया था।"]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["पिताजी", "बैठो।"],
+     ["सलेटी साड़ी वाली औरत", "मुझे बताया गया था।"]
+    ],
+    "unknown": []
+   }
+  },
+  {
+   "name": "Thai, written without blanks between words",
+   "why": "3: a line that begins with a name of `people` is theirs",
+   "language": "th",
+   "text": "คุณลี (เบา ๆ): ไม่มีใครครับ\nผู้หญิงในชุดสีเทา: มีซุปไหม",
+   "said": {
+    "people": [
+     { "name": "คุณลี" },
+     { "name": "ผู้หญิงในชุดสีเทา" }
+    ],
+    "lines": [
+     ["คุณลี (เบา ๆ)", "ไม่มีใครครับ"],
+     ["ผู้หญิงในชุดสีเทา", "มีซุปไหม"]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["คุณลี (เบา ๆ)", "ไม่มีใครครับ"],
+     ["ผู้หญิงในชุดสีเทา", "มีซุปไหม"]
+    ],
+    "unknown": []
+   }
+  },
+  {
+   "name": "the same letters in two forms of Unicode",
+   "why": "3: names are compared in the form NFC",
+   "language": "vi",
+   "text": "Ngu\u031bo\u031b\u0300i cha: Ngồi xuống.",
+   "said": {
+    "people": [
+     { "name": "Người cha" }
+    ],
+    "lines": [
+     ["Ngu\u031bo\u031b\u0300i cha", "Ngồi xuống."]
+    ],
+    "unknown": []
+   }
+  },
+  {
+   "name": "a name in every language of the story counts in each of its texts",
+   "why": "3: \"one of these names, in whichever language\"",
+   "language": "en",
+   "text": "Mr. Lee: Sit down.\nM. Lee : Assieds-toi.",
+   "said": {
+    "people": [
+     {
+      "name": {
+       "en": "Mr. Lee",
+       "fr": "M. Lee"
+      }
+     }
+    ],
+    "lines": [
+     ["Mr. Lee", "Sit down."],
+     ["M. Lee", "Assieds-toi."]
+    ],
+    "unknown": []
+   }
+  },
+  {
+   "name": "somebody who is not among them",
+   "why": "3: nobody else speaks. 7: a player that does not know `people` would name her, so the checker asks",
+   "language": "en",
+   "text": "Mr. Lee: Sit down.\nADA: No.",
+   "said": {
+    "people": [
+     { "name": "Mr. Lee" }
+    ],
+    "lines": [
+     ["Mr. Lee", "Sit down."],
+     ["", "ADA: No."]
+    ],
+    "unknown": [
+     "ADA"
+    ]
+   },
+   "guessed": {
+    "lines": [
+     ["", "Mr. Lee: Sit down."],
+     ["ADA", "No."]
+    ],
+    "unknown": [
+     "Mr. Lee"
+    ]
+   }
+  },
+  {
+   "name": "nobody speaks",
+   "why": "3: an empty list says so",
+   "language": "en",
+   "text": "Warning: Keep out.\nHe read it twice.",
+   "said": {
+    "people": [],
+    "lines": [
+     ["", "Warning: Keep out."],
+     ["", "He read it twice."]
+    ],
+    "unknown": [
+     "Warning"
+    ]
+   },
+   "guessed": {
+    "lines": [
+     ["Warning", "Keep out."],
+     ["", "He read it twice."]
+    ],
+    "unknown": []
+   }
+  },
+  {
+   "name": "words in quotation marks",
+   "why": "3: whoever is said to speak speaks, in quotation marks, too. 7: behind a colon they are read, not said, unless `people` says so",
+   "language": "en",
+   "text": "Mr. Lee: \"Sit down.\"\nThe note says: “Come home.”",
+   "said": {
+    "people": [
+     { "name": "Mr. Lee" }
+    ],
+    "lines": [
+     ["Mr. Lee", "\"Sit down.\""],
+     ["", "The note says: “Come home.”"]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["", "Mr. Lee: \"Sit down.\""],
+     ["", "The note says: “Come home.”"]
+    ],
+    "unknown": []
+   }
+  },
+  {
+   "name": "how it is said may hold a colon; a name may hold brackets",
+   "why": "3: `(how)` stands between the name and the colon",
+   "language": "en",
+   "text": "Mr. Lee (at 9:30): Late again.\nMr. Lee (senior): So what?",
+   "said": {
+    "people": [
+     { "name": "Mr. Lee" },
+     { "name": "Mr. Lee (senior)" }
+    ],
+    "lines": [
+     ["Mr. Lee (at 9:30)", "Late again."],
+     ["Mr. Lee (senior)", "So what?"]
+    ],
+    "unknown": []
+   }
+  },
+  {
+   "name": "colons that open no words of anybody",
+   "why": "7: a time, an address, and a beginning that is as long as a sentence are not asked about",
+   "language": "en",
+   "text": "It was 9:30. At 9:30 he left.\nSee https://example.org/door/ for the rest.\nHe knew only one thing about her: she lied.\nMr. Lee:",
+   "said": {
+    "people": [
+     { "name": "Mr. Lee" }
+    ],
+    "lines": [
+     ["", "It was 9:30. At 9:30 he left."],
+     ["", "See https://example.org/door/ for the rest."],
+     ["", "He knew only one thing about her: she lied."],
+     ["", "Mr. Lee:"]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["", "It was 9:30. At 9:30 he left."],
+     ["", "See https://example.org/door/ for the rest."],
+     ["", "He knew only one thing about her: she lied."],
+     ["", "Mr. Lee:"]
+    ],
+    "unknown": []
+   }
+  },
+  {
+   "name": "a long name that comes again",
+   "why": "7: what begins more than one line is asked about, however long it is",
+   "language": "en",
+   "text": "the old man at the back door: Wait.\nthe old man at the back door: Please.",
+   "said": {
+    "people": [
+     { "name": "the old man at the back door" }
+    ],
+    "lines": [
+     ["the old man at the back door", "Wait."],
+     ["the old man at the back door", "Please."]
+    ],
+    "unknown": []
+   },
+   "guessed": {
+    "lines": [
+     ["", "the old man at the back door: Wait."],
+     ["", "the old man at the back door: Please."]
+    ],
+    "unknown": [
+     "the old man at the back door"
+    ]
+   }
+  }
+ ]
+}

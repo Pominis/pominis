@@ -1,0 +1,826 @@
+[
+ {
+  "id": "type.slam.quick",
+  "cat": "type",
+  "name": "砸落·快",
+  "zh": "砸落",
+  "params": {
+   "kind": "slam",
+   "dur": 0.45,
+   "stagger": 0.028
+  },
+  "tags": [
+   "slam",
+   "字效",
+   "快"
+  ]
+ },
+ {
+  "id": "type.slam.steady",
+  "cat": "type",
+  "name": "砸落·稳",
+  "zh": "砸落",
+  "params": {
+   "kind": "slam",
+   "dur": 0.62,
+   "stagger": 0.045
+  },
+  "tags": [
+   "slam",
+   "字效",
+   "稳"
+  ]
+ },
+ {
+  "id": "type.slam.cinema",
+  "cat": "type",
+  "name": "砸落·电影",
+  "zh": "砸落",
+  "params": {
+   "kind": "slam",
+   "dur": 0.9,
+   "stagger": 0.07,
+   "ease": "outQuint"
+  },
+  "tags": [
+   "slam",
+   "字效",
+   "电影"
+  ]
+ },
+ {
+  "id": "type.slam.gentle",
+  "cat": "type",
+  "name": "砸落·轻",
+  "zh": "砸落",
+  "params": {
+   "kind": "slam",
+   "dur": 0.72,
+   "stagger": 0.05,
+   "ease": "outCubic"
+  },
+  "tags": [
+   "slam",
+   "字效",
+   "轻"
+  ]
+ },
+ {
+  "id": "type.maskUp.quick",
+  "cat": "type",
+  "name": "遮罩上推·快",
+  "zh": "遮罩上推",
+  "params": {
+   "kind": "maskUp",
+   "dur": 0.45,
+   "stagger": 0.028
+  },
+  "tags": [
+   "maskUp",
+   "字效",
+   "快"
+  ]
+ },
+ {
+  "id": "type.maskUp.steady",
+  "cat": "type",
+  "name": "遮罩上推·稳",
+  "zh": "遮罩上推",
+  "params": {
+   "kind": "maskUp",
+   "dur": 0.62,
+   "stagger": 0.045
+  },
+  "tags": [
+   "maskUp",
+   "字效",
+   "稳"
+  ]
+ },
+ {
+  "id": "type.maskUp.cinema",
+  "cat": "type",
+  "name": "遮罩上推·电影",
+  "zh": "遮罩上推",
+  "params": {
+   "kind": "maskUp",
+   "dur": 0.9,
+   "stagger": 0.07,
+   "ease": "outQuint"
+  },
+  "tags": [
+   "maskUp",
+   "字效",
+   "电影"
+  ]
+ },
+ {
+  "id": "type.maskUp.gentle",
+  "cat": "type",
+  "name": "遮罩上推·轻",
+  "zh": "遮罩上推",
+  "params": {
+   "kind": "maskUp",
+   "dur": 0.72,
+   "stagger": 0.05,
+   "ease": "outCubic"
+  },
+  "tags": [
+   "maskUp",
+   "字效",
+   "轻"
+  ]
+ },
+ {
+  "id": "type.rise.quick",
+  "cat": "type",
+  "name": "上浮·快",
+  "zh": "上浮",
+  "params": {
+   "kind": "rise",
+   "dur": 0.45,
+   "stagger": 0.028
+  },
+  "tags": [
+   "rise",
+   "字效",
+   "快"
+  ]
+ },
+ {
+  "id": "type.rise.steady",
+  "cat": "type",
+  "name": "上浮·稳",
+  "zh": "上浮",
+  "params": {
+   "kind": "rise",
+   "dur": 0.62,
+   "stagger": 0.045
+  },
+  "tags": [
+   "rise",
+   "字效",
+   "稳"
+  ]
+ },
+ {
+  "id": "type.rise.cinema",
+  "cat": "type",
+  "name": "上浮·电影",
+  "zh": "上浮",
+  "params": {
+   "kind": "rise",
+   "dur": 0.9,
+   "stagger": 0.07,
+   "ease": "outQuint"
+  },
+  "tags": [
+   "rise",
+   "字效",
+   "电影"
+  ]
+ },
+ {
+  "id": "type.rise.gentle",
+  "cat": "type",
+  "name": "上浮·轻",
+  "zh": "上浮",
+  "params": {
+   "kind": "rise",
+   "dur": 0.72,
+   "stagger": 0.05,
+   "ease": "outCubic"
+  },
+  "tags": [
+   "rise",
+   "字效",
+   "轻"
+  ]
+ },
+ {
+  "id": "type.typewriter.quick",
+  "cat": "type",
+  "name": "打字机·快",
+  "zh": "打字机",
+  "params": {
+   "kind": "typewriter",
+   "dur": 0.45,
+   "stagger": 0.028
+  },
+  "tags": [
+   "typewriter",
+   "字效",
+   "快"
+  ]
+ },
+ {
+  "id": "type.typewriter.steady",
+  "cat": "type",
+  "name": "打字机·稳",
+  "zh": "打字机",
+  "params": {
+   "kind": "typewriter",
+   "dur": 0.62,
+   "stagger": 0.045
+  },
+  "tags": [
+   "typewriter",
+   "字效",
+   "稳"
+  ]
+ },
+ {
+  "id": "type.typewriter.cinema",
+  "cat": "type",
+  "name": "打字机·电影",
+  "zh": "打字机",
+  "params": {
+   "kind": "typewriter",
+   "dur": 0.9,
+   "stagger": 0.07,
+   "ease": "outQuint"
+  },
+  "tags": [
+   "typewriter",
+   "字效",
+   "电影"
+  ]
+ },
+ {
+  "id": "type.typewriter.gentle",
+  "cat": "type",
+  "name": "打字机·轻",
+  "zh": "打字机",
+  "params": {
+   "kind": "typewriter",
+   "dur": 0.72,
+   "stagger": 0.05,
+   "ease": "outCubic"
+  },
+  "tags": [
+   "typewriter",
+   "字效",
+   "轻"
+  ]
+ },
+ {
+  "id": "type.tracking.quick",
+  "cat": "type",
+  "name": "字距收紧·快",
+  "zh": "字距收紧",
+  "params": {
+   "kind": "tracking",
+   "dur": 0.45,
+   "stagger": 0.028
+  },
+  "tags": [
+   "tracking",
+   "字效",
+   "快"
+  ]
+ },
+ {
+  "id": "type.tracking.steady",
+  "cat": "type",
+  "name": "字距收紧·稳",
+  "zh": "字距收紧",
+  "params": {
+   "kind": "tracking",
+   "dur": 0.62,
+   "stagger": 0.045
+  },
+  "tags": [
+   "tracking",
+   "字效",
+   "稳"
+  ]
+ },
+ {
+  "id": "type.tracking.cinema",
+  "cat": "type",
+  "name": "字距收紧·电影",
+  "zh": "字距收紧",
+  "params": {
+   "kind": "tracking",
+   "dur": 0.9,
+   "stagger": 0.07,
+   "ease": "outQuint"
+  },
+  "tags": [
+   "tracking",
+   "字效",
+   "电影"
+  ]
+ },
+ {
+  "id": "type.tracking.gentle",
+  "cat": "type",
+  "name": "字距收紧·轻",
+  "zh": "字距收紧",
+  "params": {
+   "kind": "tracking",
+   "dur": 0.72,
+   "stagger": 0.05,
+   "ease": "outCubic"
+  },
+  "tags": [
+   "tracking",
+   "字效",
+   "轻"
+  ]
+ },
+ {
+  "id": "type.wipe.quick",
+  "cat": "type",
+  "name": "整块擦入·快",
+  "zh": "整块擦入",
+  "params": {
+   "kind": "wipe",
+   "dur": 0.45,
+   "stagger": 0.028
+  },
+  "tags": [
+   "wipe",
+   "字效",
+   "快"
+  ]
+ },
+ {
+  "id": "type.wipe.steady",
+  "cat": "type",
+  "name": "整块擦入·稳",
+  "zh": "整块擦入",
+  "params": {
+   "kind": "wipe",
+   "dur": 0.62,
+   "stagger": 0.045
+  },
+  "tags": [
+   "wipe",
+   "字效",
+   "稳"
+  ]
+ },
+ {
+  "id": "type.wipe.cinema",
+  "cat": "type",
+  "name": "整块擦入·电影",
+  "zh": "整块擦入",
+  "params": {
+   "kind": "wipe",
+   "dur": 0.9,
+   "stagger": 0.07,
+   "ease": "outQuint"
+  },
+  "tags": [
+   "wipe",
+   "字效",
+   "电影"
+  ]
+ },
+ {
+  "id": "type.wipe.gentle",
+  "cat": "type",
+  "name": "整块擦入·轻",
+  "zh": "整块擦入",
+  "params": {
+   "kind": "wipe",
+   "dur": 0.72,
+   "stagger": 0.05,
+   "ease": "outCubic"
+  },
+  "tags": [
+   "wipe",
+   "字效",
+   "轻"
+  ]
+ },
+ {
+  "id": "type.blur.quick",
+  "cat": "type",
+  "name": "模糊聚焦·快",
+  "zh": "模糊聚焦",
+  "params": {
+   "kind": "blur",
+   "dur": 0.45,
+   "stagger": 0.028
+  },
+  "tags": [
+   "blur",
+   "字效",
+   "快"
+  ]
+ },
+ {
+  "id": "type.blur.steady",
+  "cat": "type",
+  "name": "模糊聚焦·稳",
+  "zh": "模糊聚焦",
+  "params": {
+   "kind": "blur",
+   "dur": 0.62,
+   "stagger": 0.045
+  },
+  "tags": [
+   "blur",
+   "字效",
+   "稳"
+  ]
+ },
+ {
+  "id": "type.blur.cinema",
+  "cat": "type",
+  "name": "模糊聚焦·电影",
+  "zh": "模糊聚焦",
+  "params": {
+   "kind": "blur",
+   "dur": 0.9,
+   "stagger": 0.07,
+   "ease": "outQuint"
+  },
+  "tags": [
+   "blur",
+   "字效",
+   "电影"
+  ]
+ },
+ {
+  "id": "type.blur.gentle",
+  "cat": "type",
+  "name": "模糊聚焦·轻",
+  "zh": "模糊聚焦",
+  "params": {
+   "kind": "blur",
+   "dur": 0.72,
+   "stagger": 0.05,
+   "ease": "outCubic"
+  },
+  "tags": [
+   "blur",
+   "字效",
+   "轻"
+  ]
+ },
+ {
+  "id": "type.flip.quick",
+  "cat": "type",
+  "name": "3D 翻起·快",
+  "zh": "3D 翻起",
+  "params": {
+   "kind": "flip",
+   "dur": 0.45,
+   "stagger": 0.028
+  },
+  "tags": [
+   "flip",
+   "字效",
+   "快"
+  ]
+ },
+ {
+  "id": "type.flip.steady",
+  "cat": "type",
+  "name": "3D 翻起·稳",
+  "zh": "3D 翻起",
+  "params": {
+   "kind": "flip",
+   "dur": 0.62,
+   "stagger": 0.045
+  },
+  "tags": [
+   "flip",
+   "字效",
+   "稳"
+  ]
+ },
+ {
+  "id": "type.flip.cinema",
+  "cat": "type",
+  "name": "3D 翻起·电影",
+  "zh": "3D 翻起",
+  "params": {
+   "kind": "flip",
+   "dur": 0.9,
+   "stagger": 0.07,
+   "ease": "outQuint"
+  },
+  "tags": [
+   "flip",
+   "字效",
+   "电影"
+  ]
+ },
+ {
+  "id": "type.flip.gentle",
+  "cat": "type",
+  "name": "3D 翻起·轻",
+  "zh": "3D 翻起",
+  "params": {
+   "kind": "flip",
+   "dur": 0.72,
+   "stagger": 0.05,
+   "ease": "outCubic"
+  },
+  "tags": [
+   "flip",
+   "字效",
+   "轻"
+  ]
+ },
+ {
+  "id": "type.cascade.quick",
+  "cat": "type",
+  "name": "层次涌入·快",
+  "zh": "层次涌入",
+  "params": {
+   "kind": "cascade",
+   "dur": 0.45,
+   "stagger": 0.028
+  },
+  "tags": [
+   "cascade",
+   "字效",
+   "快"
+  ]
+ },
+ {
+  "id": "type.cascade.steady",
+  "cat": "type",
+  "name": "层次涌入·稳",
+  "zh": "层次涌入",
+  "params": {
+   "kind": "cascade",
+   "dur": 0.62,
+   "stagger": 0.045
+  },
+  "tags": [
+   "cascade",
+   "字效",
+   "稳"
+  ]
+ },
+ {
+  "id": "type.cascade.cinema",
+  "cat": "type",
+  "name": "层次涌入·电影",
+  "zh": "层次涌入",
+  "params": {
+   "kind": "cascade",
+   "dur": 0.9,
+   "stagger": 0.07,
+   "ease": "outQuint"
+  },
+  "tags": [
+   "cascade",
+   "字效",
+   "电影"
+  ]
+ },
+ {
+  "id": "type.cascade.gentle",
+  "cat": "type",
+  "name": "层次涌入·轻",
+  "zh": "层次涌入",
+  "params": {
+   "kind": "cascade",
+   "dur": 0.72,
+   "stagger": 0.05,
+   "ease": "outCubic"
+  },
+  "tags": [
+   "cascade",
+   "字效",
+   "轻"
+  ]
+ },
+ {
+  "id": "type.wave.quick",
+  "cat": "type",
+  "name": "波浪·快",
+  "zh": "波浪",
+  "params": {
+   "kind": "wave",
+   "dur": 0.45,
+   "stagger": 0.028
+  },
+  "tags": [
+   "wave",
+   "字效",
+   "快"
+  ]
+ },
+ {
+  "id": "type.wave.steady",
+  "cat": "type",
+  "name": "波浪·稳",
+  "zh": "波浪",
+  "params": {
+   "kind": "wave",
+   "dur": 0.62,
+   "stagger": 0.045
+  },
+  "tags": [
+   "wave",
+   "字效",
+   "稳"
+  ]
+ },
+ {
+  "id": "type.wave.cinema",
+  "cat": "type",
+  "name": "波浪·电影",
+  "zh": "波浪",
+  "params": {
+   "kind": "wave",
+   "dur": 0.9,
+   "stagger": 0.07,
+   "ease": "outQuint"
+  },
+  "tags": [
+   "wave",
+   "字效",
+   "电影"
+  ]
+ },
+ {
+  "id": "type.wave.gentle",
+  "cat": "type",
+  "name": "波浪·轻",
+  "zh": "波浪",
+  "params": {
+   "kind": "wave",
+   "dur": 0.72,
+   "stagger": 0.05,
+   "ease": "outCubic"
+  },
+  "tags": [
+   "wave",
+   "字效",
+   "轻"
+  ]
+ },
+ {
+  "id": "type.fade.quick",
+  "cat": "type",
+  "name": "淡入·快",
+  "zh": "淡入",
+  "params": {
+   "kind": "fade",
+   "dur": 0.45,
+   "stagger": 0.028
+  },
+  "tags": [
+   "fade",
+   "字效",
+   "快"
+  ]
+ },
+ {
+  "id": "type.fade.steady",
+  "cat": "type",
+  "name": "淡入·稳",
+  "zh": "淡入",
+  "params": {
+   "kind": "fade",
+   "dur": 0.62,
+   "stagger": 0.045
+  },
+  "tags": [
+   "fade",
+   "字效",
+   "稳"
+  ]
+ },
+ {
+  "id": "type.fade.cinema",
+  "cat": "type",
+  "name": "淡入·电影",
+  "zh": "淡入",
+  "params": {
+   "kind": "fade",
+   "dur": 0.9,
+   "stagger": 0.07,
+   "ease": "outQuint"
+  },
+  "tags": [
+   "fade",
+   "字效",
+   "电影"
+  ]
+ },
+ {
+  "id": "type.fade.gentle",
+  "cat": "type",
+  "name": "淡入·轻",
+  "zh": "淡入",
+  "params": {
+   "kind": "fade",
+   "dur": 0.72,
+   "stagger": 0.05,
+   "ease": "outCubic"
+  },
+  "tags": [
+   "fade",
+   "字效",
+   "轻"
+  ]
+ },
+ {
+  "id": "type.maskBlock.quick",
+  "cat": "type",
+  "name": "遮罩块·快",
+  "zh": "遮罩块",
+  "params": {
+   "kind": "maskBlock",
+   "dur": 0.45,
+   "stagger": 0.028
+  },
+  "tags": [
+   "maskBlock",
+   "字效",
+   "快"
+  ]
+ },
+ {
+  "id": "type.maskBlock.steady",
+  "cat": "type",
+  "name": "遮罩块·稳",
+  "zh": "遮罩块",
+  "params": {
+   "kind": "maskBlock",
+   "dur": 0.62,
+   "stagger": 0.045
+  },
+  "tags": [
+   "maskBlock",
+   "字效",
+   "稳"
+  ]
+ },
+ {
+  "id": "type.maskBlock.cinema",
+  "cat": "type",
+  "name": "遮罩块·电影",
+  "zh": "遮罩块",
+  "params": {
+   "kind": "maskBlock",
+   "dur": 0.9,
+   "stagger": 0.07,
+   "ease": "outQuint"
+  },
+  "tags": [
+   "maskBlock",
+   "字效",
+   "电影"
+  ]
+ },
+ {
+  "id": "type.maskBlock.gentle",
+  "cat": "type",
+  "name": "遮罩块·轻",
+  "zh": "遮罩块",
+  "params": {
+   "kind": "maskBlock",
+   "dur": 0.72,
+   "stagger": 0.05,
+   "ease": "outCubic"
+  },
+  "tags": [
+   "maskBlock",
+   "字效",
+   "轻"
+  ]
+ },
+ {
+  "id": "type.hero",
+  "cat": "type",
+  "name": "大标题·逐字",
+  "zh": "大标题",
+  "params": {
+   "kind": "maskUp",
+   "split": "chars",
+   "stagger": 0.025,
+   "dur": 1
+  },
+  "tags": [
+   "hero",
+   "标题"
+  ]
+ },
+ {
+  "id": "type.heroLines",
+  "cat": "type",
+  "name": "大标题·逐行",
+  "zh": "大标题",
+  "params": {
+   "kind": "maskUp",
+   "split": "lines",
+   "stagger": 0.12,
+   "dur": 0.8
+  },
+  "tags": [
+   "hero",
+   "标题"
+  ]
+ }
+]

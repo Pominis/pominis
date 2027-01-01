@@ -1,0 +1,26 @@
+{
+  "version": "2.1.0",
+  "kind": "workflow",
+  "order": 12,
+  "icon": "shapes",
+  "category": "tool",
+  "difficulty": 2,
+  "ease": 4,
+  "cost": "free",
+  "requires": [
+    "film"
+  ],
+  "title": {
+    "zh-CN": "原生动效组件 · 300 预设 + 20 场景",
+    "en": "Motion components · 300 presets + 20 scenes"
+  },
+  "summary": {
+    "zh-CN": "一个技能装齐 300 个零件：字效 50、版面卡 50、图表 50、表格 50、转场 50、质感 50；另加 20 个 5 秒场景配方（章节→图表、KPI 三连、折线故事、榜单表、片尾行动…），外带音乐卡点与音效索引。全由时间驱动，预览即导出。",
+    "en": "One skill, 300 parts: 50 type entrances, 50 layout cards, 50 charts, 50 tables, 50 transitions, 50 textures — plus 20 five-second scene recipes (chapter to chart, KPI trio, line story, ranked table, end card and more), beat sync and a sound index. All driven by time."
+  },
+  "details": {
+    "zh-CN": "适合：标题卡、章节卡、数据页、榜单、对比表、片尾；任何需要“看起来做过设计”的片子。\n怎么用：把 lib/ 拷进项目，零件写 mk.use('chart.barsV.accent', '#chart', 数据, {at:.8})；整段镜头写 mk.scene('scene.chart.line', '#stage', {title:'增长不是线性的', series:[…]})。不确定 id 就打开 gallery.html：六个零件页各 50 个，第七页是 20 个场景配方，均可实时预览。\n还带：beats.mjs 把音乐测成 BPM/拍点/小节/落点（±2ms），music.json 是实测曲库，demo/film 是 26 秒样片。",
+    "en": "Best for: title cards, chapters, data pages, rankings, comparison tables and end cards.\nHow: copy lib/ into the project. For one part, mk.use('chart.barsV.accent', '#chart', data, {at:.8}); for a whole beat, mk.scene('scene.chart.line', '#stage', {title:'Growth is not linear', series:[…]}). Browse all ids in gallery.html: six part tabs of 50, plus a seventh with the 20 scene recipes, all playing live.\nAlso: beats.mjs measures music into BPM, beats, bars and the drop (±2ms); music.json is a measured track index; demo/film is a 26s sample."
+  },
+  "cover": "cover.jpg"
+}

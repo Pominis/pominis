@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<title>MotionKit · 300 个零件 + 20 个场景</title>
+<link rel="stylesheet" href="lib/motion-kit.css">
+<style>
+  html,body{margin:0;height:100%;background:#0A0B0E;color:#F4F3EF;font-family:"PingFang SC",sans-serif;overflow:hidden}
+  #bar{height:96px;display:flex;align-items:center;gap:18px;padding:0 40px;border-bottom:1px solid #1E222A}
+  #bar h1{font-size:22px;font-weight:600;letter-spacing:.02em;margin:0 26px 0 0}
+  #bar .tab{padding:9px 16px;border-radius:999px;font-size:16px;color:#8B909A;cursor:pointer;border:1px solid transparent}
+  #bar .tab.on{color:#F4F3EF;border-color:#2A2F37;background:#14161B}
+  #bar .sp{flex:1}
+  #bar .nav{font-family:"Avenir Next",sans-serif;font-size:15px;color:#8B909A;cursor:pointer;padding:8px 12px;border:1px solid #242832;border-radius:8px}
+  #bar input{background:#11141A;border:1px solid #242832;border-radius:8px;color:#F4F3EF;padding:9px 14px;font-size:15px;width:200px;outline:none}
+  #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;padding:24px 40px}
+  .cell{display:flex;flex-direction:column;gap:8px;cursor:pointer}
+  .thumb{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #20242C;border-radius:10px;background:#0B0C0F}
+  .frame{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:top left}
+  .meta{display:flex;justify-content:space-between;font-size:13px;color:#7C828C;letter-spacing:.02em}
+  .meta b{font-weight:500;color:#C9CDD4}
+  #hint{position:absolute;left:40px;bottom:14px;font-size:12px;color:#5A6068}
+</style></head>
+<body>
+<div id="bar">
+  <h1>MotionKit</h1>
+  <div class="tab" data-cat="type">字效 50</div>
+  <div class="tab" data-cat="layout">版面 50</div>
+  <div class="tab" data-cat="chart">图表 50</div>
+  <div class="tab" data-cat="table">表格 50</div>
+  <div class="tab" data-cat="transition">转场 50</div>
+  <div class="tab" data-cat="texture">质感 50</div>
+  <div class="tab" data-cat="scene">场景 20</div>
+  <div class="sp"></div>
+  <input id="q" placeholder="搜索：砸落 / 柱状 / 遮罩">
+  <div class="nav" id="prev">‹</div><div class="nav" id="page">1 / 5</div><div class="nav" id="next">›</div>
+</div>
+<div id="grid"></div>
+<div id="hint">点缩略图重播 · 零件用 mk.use('id', '#目标', 数据)，场景用 mk.scene('id', '#目标', 数据)</div>
+<script src="lib/motion-kit.js"></script>
+<script src="lib/motion-data.js"></script>
+<script src="lib/motion-charts.js"></script>
+<script src="lib/presets.data.js"></script>
+<script src="lib/motion-presets.js"></script>
+<script>
+const FILM = /[#&]t=/.test(location.hash) || /film/.test(location.search);
+const PER = 12;
+const state = { cat: 'type', page: 0, items: [], scenes: [], t: 0 };
+const grid = document.getElementById('grid');
+
+window.film = {
+  duration: 6,
+  frame(t) {
+    state.rendered = true;                          // OpenFilm 每帧调这里：只按给定的 t 画
+    try { paint(t); } catch (e) { showErr(e); }
+  },
+  ready: Promise.resolve()
+};
+const TYPE_TEXT = '先把账算清楚';
+const DATA = {
+  title: () => ({ kicker: '2026 · 年度复盘', title: '先把账算清楚', lead: '不是总结做过什么，而是判断哪些事值得继续做。' }),
+  chapter: () => ({ n: '01', title: '注意力去了哪', sub: '一年里真正被看见的，只有三件事。' }),
+  quote: () => ({ text: '视频不是素材的集合，是时间的一串决定。', by: 'MOTION KIT' }),
+  bigNumber: () => ({ value: '68.4%', label: 'Top 10 拿走的声量' }),
+  kpiWall: () => ({ items: [{ value: '68.4%', label: '集中度' }, { value: '3.2×', label: '产出增速' }, { value: '11s', label: '决策时长' }], cap: '数据来源：平台公开榜单，2026 年 11 月。' }),
+  list: () => ({ title: '三件值得继续做的事', items: [{ title: '把判断写下来', body: '每周一次，不超过三百字。' }, { title: '只做能被复用的内容', body: '一次生产，三次分发。' }] }),
+  timeline: () => ({ items: [{ year: '2023', title: '起步' }, { year: '2025', title: '转向' }, { year: '2026', title: '定形' }] }),
+  compare: () => ({ left: { label: '过去', text: '追热点，拼产量' }, right: { label: '现在', text: '压数量，攒判断' } }),
+  endcard: () => ({ mark: 'OPENFILM', meta: 'MADE WITH MOTIONKIT' }),
+  lowerThird: () => ({ name: '羽灵同学', role: '剪辑 / 动效' })
+};
+const CHARTS = {
+  barsV: [{ label: 'A', value: 78, hot: true }, { label: 'B', value: 54 }, { label: 'C', value: 41 }, { label: 'D', value: 23 }],
+  barsH: [{ label: '平台 A', value: 78, hot: true }, { label: '平台 B', value: 54 }, { label: '平台 C', value: 41 }],
+  line: [{ label: '1月', value: 120 }, { label: '3月', value: 190 }, { label: '5月', value: 260 }, { label: '7月', value: 310 }, { label: '9月', value: 520 }, { label: '11月', value: 760 }],
+  area: [{ label: '1月', value: 120 }, { label: '3月', value: 190 }, { label: '5月', value: 260 }, { label: '7月', value: 310 }, { label: '9月', value: 520 }],
+  donut: 68, gauge: 68,
+  stacked: [{ label: '短视频', parts: [{ value: 38 }, { value: 24 }, { value: 12 }] }, { label: '直播', parts: [{ value: 31 }, { value: 18 }] }],
+  funnel: [{ label: '曝光', value: 1000 }, { label: '点击', value: 420 }, { label: '留资', value: 130 }],
+  heat: { rows: ['周一', '周二', '周三'], cols: ['早', '中', '晚'], data: [[2, 6, 9], [3, 4, 7], [1, 8, 5]] },
+  spark: [{ label: '', value: 12 }, { label: '', value: 19 }, { label: '', value: 16 }, { label: '', value: 28 }, { label: '', value: 34 }]
+};
+
+function sampleFor(p) {
+  if (p.cat === 'scene') return p.sample;
+  if (p.cat === 'layout') return (DATA[p.params.kind] || DATA.title)();
+  if (p.cat === 'chart') return CHARTS[p.params.kind] || CHARTS.barsV;
+  if (p.cat === 'table') return {
+    head: p.params.noHead ? [] : ['对象', '占比', '产出', '转化'],
+    rows: [['短视频', '38%', '420 条', '2.1%'], ['直播', '31%', '180 场', '3.4%'], ['搜索', '18%', '60 篇', '1.2%'], ['私域', '13%', '—', '5.6%']]
+  };
+  return null;
+}
+
+function buildCell(p, w) {
+  const cell = document.createElement('div');
+  cell.className = 'cell';
+  const scale = w / 1920;
+  cell.innerHTML =
+    '<div class="thumb" style="aspect-ratio:16/9"><div class="frame" style="transform:scale(' + scale + ')"></div></div>' +
+    '<div class="meta"><b>' + p.name + '</b><span>' + p.id + '</span></div>';
+  grid.appendChild(cell);
+  const frame = cell.querySelector('.frame');
+  frame.style.width = '1920px'; frame.style.height = '1080px';
+
+  // 背景
+  frame.style.background = 'var(--bg)';
+  const mk = new MotionKit(frame, { w: 1920, h: 1080 });
+  if (p.cat === 'transition' || p.cat === 'texture') {
+    const bg = document.createElement('div');
+    bg.style.cssText = 'position:absolute;inset:0;background:linear-gradient(135deg,#1b2433,#0b0c0f 60%),radial-gradient(60% 60% at 70% 30%,rgba(232,86,58,.35),transparent)';
+    bg.innerHTML = '<div style="position:absolute;left:96px;top:420px;font-size:120px;font-weight:700;letter-spacing:-.03em;color:#F4F3EF">画面 A</div>';
+    frame.appendChild(bg);
+  }
+  if (p.cat === 'scene') {
+    const el = document.createElement('div');
+    el.style.cssText = 'position:absolute;inset:0';
+    frame.appendChild(el);
+    mk.scene(p.id, el, p.sample, { at: .1 });
+  } else if (p.cat === 'type') {
+    const el = document.createElement('div');
+    el.textContent = TYPE_TEXT;
+    el.style.cssText = 'position:absolute;left:96px;top:380px;font-size:110px;font-weight:700;letter-spacing:-.03em;white-space:nowrap';
+    frame.appendChild(el);
+    mk.use(p.id, el, null, { at: .2 });
+  } else if (p.cat === 'layout') {
+    const el = document.createElement('div');
+    el.style.cssText = 'position:absolute;left:112px;right:112px;top:112px;bottom:112px';
+    frame.appendChild(el);
+    mk.use(p.id, el, sampleFor(p), { at: .1 });
+  } else if (p.cat === 'chart') {
+    const el = document.createElement('div');
+    const kind = p.params.kind;
+    const box = (kind === 'barsH') ? 'left:112px;top:260px;width:900px;height:520px' :
+      (kind === 'funnel') ? 'left:112px;top:300px;width:1100px;height:420px' :
+        (kind === 'heat') ? 'left:112px;top:300px;width:1000px;height:340px' :
+          (kind === 'stacked') ? 'left:112px;top:320px;width:1000px;height:320px' :
+            (kind === 'donut' || kind === 'gauge') ? 'left:112px;top:260px;width:460px;height:460px' :
+              'left:112px;top:300px;width:1000px;height:360px';
+    el.style.cssText = 'position:absolute;' + box;
+    frame.appendChild(el);
+    mk.use(p.id, el, sampleFor(p), { at: .15 });
+  } else if (p.cat === 'table') {
+    const el = document.createElement('div');
+    el.style.cssText = 'position:absolute;left:112px;top:260px;width:1180px';
+    frame.appendChild(el);
+    mk.use(p.id, el, sampleFor(p), { at: .15 });
+  } else if (p.cat === 'transition') {
+    mk.use(p.id, null, null, { at: .35, inDur: .3, hold: .06, outDur: .34 });
+  } else if (p.cat === 'texture') {
+    mk.use(p.id, null, null, {});
+  }
+  return { cell, mk, p };
+}
+
+function render() {
+  grid.innerHTML = '';
+  const all = (window.MK_PRESETS[state.cat] || []);
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const list = q ? all.filter(p => (p.id + p.name + (p.tags || []).join('')).toLowerCase().includes(q)) : all;
+  const pages = Math.max(1, Math.ceil(list.length / PER));
+  state.page = Math.min(state.page, pages - 1);
+  const slice = list.slice(state.page * PER, state.page * PER + PER);
+  state.scenes = [];
+  const w = grid.clientWidth ? (grid.clientWidth - 3 * 22 - 80) / 4 : 420;
+  slice.forEach(p => state.scenes.push(buildCell(p, w)));
+  document.getElementById('page').textContent = (state.page + 1) + ' / ' + pages;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.cat === state.cat));
+  paint(state.t);
+}
+
+function paint(t) {
+  state.t = t;
+  state.scenes.forEach(s => { try { s.mk.tick(t); } catch (e) {} });
+}
+
+function setupOnce() {
+  document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+    state.cat = tab.dataset.cat; state.page = 0; state.t = 0; render();
+  }));
+  document.getElementById('prev').addEventListener('click', () => { state.page = Math.max(0, state.page - 1); render(); });
+  document.getElementById('next').addEventListener('click', () => { state.page++; render(); });
+  document.getElementById('q').addEventListener('input', () => { state.page = 0; render(); });
+  window.addEventListener('resize', () => render());
+  render();
+}
+
+const QCAT = new URLSearchParams(location.search).get('cat');
+if (QCAT && window.MK_PRESETS[QCAT]) state.cat = QCAT;
+
+try { setupOnce(); } catch (e) { showErr(e); }
+const start = performance.now();
+(function loop() {
+  if (state.rendered) return;                       // 被当作影片页面渲染时停手，交给 frame(t)
+  paint(((performance.now() - start) / 1000) % 6.8);
+  requestAnimationFrame(loop);
+})();
+function showErr(e) {
+  grid.insertAdjacentHTML('beforeend', '<pre style="position:fixed;left:40px;top:160px;color:#ff6b6b;font:22px monospace;z-index:99;max-width:1800px;white-space:pre-wrap">' + (e && e.stack || e) + '</pre>');
+}
+</script></body></html>

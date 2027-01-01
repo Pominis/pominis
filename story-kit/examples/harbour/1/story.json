@@ -1,0 +1,117 @@
+{
+  "format": "interactive-story", "formatVersion": 1, "storyId": "harbour1",
+  "series": { "id": "k3v9w2qd", "title": { "en": "The Harbour", "zh": "港湾" } },
+  "episode": {
+    "title": { "en": "The Lamp", "zh": "灯" }, "aspect": "9:16", "number": 1, "next": "harbour2",
+    "genre": { "en": "An example", "zh": "示例" },
+    "synopsis": { "en": "A boat is out in the fog, and your lamp is dark.", "zh": "起雾了，海上还有一条船，你的灯却是黑的。" }
+  },
+  "languages": { "default": "en", "text": ["en", "zh"] },
+  "credits": { "author": "Pominis", "remix": true, "license": "CC-BY-4.0", "ai": "assisted" },
+  "cover": "images/quay.jpg",
+  "people": [ { "name": { "en": "THE PILOT", "zh": "领航员" } }, { "name": { "en": "JON", "zh": "阿远" } } ],
+  "variables": {
+    "trust": { "type": "int", "initial": 1, "min": 0, "max": 5, "carry": "out" },
+    "key": { "type": "bool", "initial": false },
+    "jon": { "type": "enum", "initial": "out", "values": ["out", "home"], "carry": "out" }
+  },
+  "start": "quay",
+  "nodes": {
+    "quay": {
+      "kind": "scene", "title": { "en": "The quay", "zh": "码头" }, "music": "night", "next": "first",
+      "text": {
+        "en": "An hour before midnight.\n(The boat at the quay carries no light.)\nTHE PILOT: You are late, keeper.\nTHE PILOT (quietly): Fog is coming. (He looks out to sea.) And somebody is still out there.",
+        "zh": "还有一个小时到午夜。\n（码头边的船没有点灯。）\n领航员：你来晚了，守灯人。\n领航员（压低声音）：要起雾了。（他望着海。）还有人没回来。"
+      }
+    },
+    "first": {
+      "kind": "choice", "prompt": { "en": "What do you do?", "zh": "你怎么做？" },
+      "options": [
+        { "id": "ask", "label": { "en": "Ask who it is", "zh": "问是谁" }, "to": "who", "do": [ { "add": "trust", "by": 1 } ], "notice": { "en": "He will remember that", "zh": "他会记得" }, "if": { "not": { "picked": "first.ask" } } },
+        { "id": "key", "label": { "en": "Take the key from his hand", "zh": "接过他手里的钥匙" }, "to": "lamp", "do": [ { "set": "key", "to": true } ], "if": { "visited": "who" }, "otherwise": "locked", "lockedText": { "en": "He does not hold it out yet", "zh": "他还没有递过来" } },
+        { "id": "up", "label": { "en": "Go up to the lamp", "zh": "上楼点灯" }, "to": "lamp" }
+      ]
+    },
+    "who": {
+      "kind": "scene", "title": { "en": "Jon", "zh": "阿远" }, "next": "first",
+      "text": { "en": "THE PILOT: Jon. Fourteen. He took the small boat.\nTHE PILOT: He steers by your light, not by the chart.", "zh": "领航员：阿远，十四岁。他划走了那条小船。\n领航员：他只认你的灯，不看海图。" }
+    },
+    "lamp": {
+      "kind": "scene", "title": { "en": "The lamp room", "zh": "灯室" }, "next": "strike",
+      "text": { "en": "The lamp is cold.\nMatches. Oil. And under the lamp a door nobody opens.", "zh": "灯是冷的。\n火柴，灯油。灯下面有一扇没人开过的门。" }
+    },
+    "strike": {
+      "kind": "choice", "prompt": { "en": "Tap what you reach for.", "zh": "点一下你要拿的东西。" }, "timer": 12, "default": "matches",
+      "options": [
+        { "id": "matches", "label": { "en": "The matches", "zh": "火柴" }, "place": [0.22, 0.6], "to": "flame" },
+        { "id": "oil", "label": { "en": "The oil", "zh": "灯油" }, "place": [0.8, 0.52], "to": "spilt" },
+        { "id": "door", "label": { "en": "The door", "zh": "那扇门" }, "place": [0.5, 0.86], "to": "safe", "if": { "var": "key", "is": "==", "value": true } }
+      ]
+    },
+    "safe": {
+      "kind": "com.example.lock", "version": 1, "config": { "turns": 3 },
+      "outcomes": { "open": { "to": "letter" }, "shut": { "to": "flame" } },
+      "fallback": { "outcome": "open", "text": { "en": "The key turns three times, and the door gives way.", "zh": "钥匙转了三圈，门开了。" } }
+    },
+    "letter": { "kind": "ending", "hidden": true, "title": { "en": "What lies under the lamp", "zh": "灯下的东西" }, "summary": { "en": "Forty letters, all to the sea, all in the hand of the keeper before you. When you look up it is morning, and nobody has lit the lamp.", "zh": "四十封信，都写给大海，都是上一任守灯人的字迹。你抬起头，天已经亮了，灯一夜没有点。" } },
+    "flame": {
+      "kind": "scene", "title": { "en": "The flame", "zh": "火苗" }, "next": "draught",
+      "text": { "en": "The first match breaks.\nThe second one burns.\n(A window flies open.)", "zh": "第一根火柴断了。\n第二根着了。\n（窗子被风吹开。）" }
+    },
+    "draught": {
+      "kind": "choice", "timer": 3, "timeout": { "to": "late" },
+      "options": [ { "id": "hand", "label": { "en": "Shield the flame", "zh": "护住火苗" }, "place": [0.5, 0.42], "to": "fog" } ]
+    },
+    "late": { "kind": "scene", "title": { "en": "The lamp goes out", "zh": "灯灭了" }, "text": { "en": "By the time the third match burns, the fog stands at the glass.", "zh": "第三根火柴点着时，雾已经贴上了玻璃。" }, "next": "fog" },
+    "spilt": { "kind": "ending", "setback": true, "title": { "en": "The can slips, and the oil runs over the matches", "zh": "油罐滑落，灯油浇湿了火柴" } },
+    "fog": { "kind": "scene", "title": { "en": "In the fog", "zh": "雾里" }, "text": { "en": "JON: Hello? Which side is the harbour?", "zh": "阿远：喂——港口在哪一边？" }, "next": "beam" },
+    "beam": {
+      "kind": "choice", "prompt": { "en": "The rocks are on the left.", "zh": "左边是礁石。" }, "timer": 5, "default": "still",
+      "options": [
+        { "id": "right", "label": { "en": "Turn the light to the right", "zh": "把光转向右边" }, "to": "count", "do": [ { "add": "trust", "by": 2, "once": true } ] },
+        { "id": "still", "label": { "en": "Hold the light still", "zh": "让光停着不动" }, "to": "count" }
+      ]
+    },
+    "count": { "kind": "branch", "cases": [ { "if": { "all": [ { "picked": "beam.right" }, { "any": [ { "visited": "who" }, { "var": "trust", "is": ">=", "value": 3 } ] } ] }, "to": "home" } ], "else": "near" },
+    "home": {
+      "kind": "ending", "continues": true, "title": { "en": "He is home", "zh": "他回来了" }, "do": [ { "set": "jon", "to": "home" } ],
+      "summary": { "en": "The small boat knocks against the quay.", "zh": "小船轻轻碰上了码头。" },
+      "remarks": [
+        { "by": { "en": "The pilot", "zh": "领航员" }, "text": { "en": "You asked for his name before you asked for the key.", "zh": "你先问了他的名字，才来拿钥匙。" }, "if": { "visited": "who" } },
+        { "by": { "en": "The pilot", "zh": "领航员" }, "text": { "en": "A steady hand.", "zh": "手很稳。" } }
+      ],
+      "after": "word"
+    },
+    "near": { "kind": "ending", "continues": true, "title": { "en": "A light, far out", "zh": "远处的一点光" }, "summary": { "en": "He is still out there. He has seen you, and you have seen him.", "zh": "他还在海上。他看见了你，你也看见了他。" } },
+    "word": {
+      "kind": "std.message", "version": 1,
+      "config": {
+        "character": { "en": "Jon", "zh": "阿远" }, "message": { "en": "I counted your turns. Will you be up there tomorrow?", "zh": "我数着你的灯转了几圈。明天你还在上面吗？" },
+        "replies": [
+          { "id": "yes", "label": { "en": "Every night", "zh": "每天晚上都在" }, "answer": { "en": "Then I will find the way.", "zh": "那我就找得到路。" } },
+          { "id": "no", "label": { "en": "Learn to read the chart", "zh": "去学看海图" } }
+        ]
+      },
+      "outcomes": { "yes": { "do": [ { "add": "trust", "by": 1 } ] }, "no": {} },
+      "fallback": { "outcome": "yes", "text": { "en": "Jon: Will you be up there tomorrow?", "zh": "阿远：明天你还在上面吗？" } }
+    }
+  },
+  "clips": { "fog": { "file": "clips/fog.mp4", "seconds": 9, "captions": { "en": "subs/fog.en.vtt", "zh": "subs/fog.zh.vtt" } } },
+  "pictures": {
+    "quay": [
+      { "file": "images/quay.jpg", "alt": { "en": "A harbour at night, the lighthouse dark", "zh": "夜里的港口，灯塔没有亮" } },
+      { "file": "images/pilot.jpg", "from": 3, "dissolve": true, "alt": { "en": "A man in a cap, with a lantern", "zh": "戴帽子的男人提着灯笼" } }
+    ],
+    "lamp": [ { "file": "images/lamp-dark.jpg", "alt": { "en": "A lamp room: matches on the left, oil on the right, a small door below", "zh": "灯室：左边是火柴，右边是灯油，下面有一扇小门" } } ],
+    "flame": [
+      { "file": "images/lamp-dark.jpg", "alt": { "en": "The dark lamp", "zh": "没有点亮的灯" } },
+      { "file": "images/lamp-lit.jpg", "from": 2, "at": 0.4, "dissolve": true, "alt": { "en": "The lamp burns, the room is gold", "zh": "灯亮了，满屋金色" } }
+    ],
+    "word": [ { "file": "images/quay.jpg" } ]
+  },
+  "music": { "night": { "file": "audio/night.m4a", "seconds": 16 } },
+  "sounds": {
+    "quay": [ { "file": "audio/sea.m4a", "loop": true, "seconds": 12 }, { "file": "audio/bell.m4a", "from": 1, "at": 0.3 } ],
+    "flame": [ { "file": "audio/match.m4a", "from": 1 }, { "file": "audio/match.m4a", "from": 2, "at": 0.1 } ]
+  }
+}

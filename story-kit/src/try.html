@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- All of it is in this file, and it asks nobody for anything: `connect-src` is not there, so the browser would refuse. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; frame-src 'self' blob:; base-uri 'none'; form-action 'none'" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0d0d0e" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="data:," />
+    <title>Pominis Story</title>
+    <style>
+      * { box-sizing: border-box; margin: 0 }
+      html, body { height: 100% }
+      body { display: flex; flex-direction: column; background: #0d0d0e; color: #f1f1f2; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif }
+      header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #242427 }
+      h1 { font-size: 15px; font-weight: 600; margin-right: 8px }
+      .gap { flex: 1 }
+      button, select, label.button { font: inherit; color: inherit; background: #1c1c1f; border: 1px solid #303034; border-radius: 8px; padding: 5px 12px; min-height: 34px; cursor: pointer }
+      button:hover, select:hover, label.button:hover { background: #26262a }
+      button:disabled { opacity: .45; cursor: default }
+      :focus-visible, input:focus-visible + label { outline: 2px solid #ff2d55; outline-offset: 1px }
+      #open { position: absolute; opacity: 0; width: 1px; height: 1px }
+      main { flex: 1; min-height: 0; display: flex }
+      #write { flex: 1; min-width: 0; display: flex; flex-direction: column; border-right: 1px solid #242427 }
+      #text { flex: 1; min-height: 0; display: flex; overflow: hidden; background: #111113 }
+      #lines, #story { font: 13px/20px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 12px 0; tab-size: 2 }
+      #lines { flex: none; width: 52px; overflow: hidden; text-align: right; color: #6d6d74; user-select: none; white-space: pre }
+      #lines b { font-weight: 600; color: #ffb340 } #lines b.error { color: #ff5470 }
+      #story { flex: 1; min-width: 0; resize: none; border: 0; outline: 0; background: none; color: #e6e6e8; padding: 12px 14px; white-space: pre; overflow: auto }
+      #says { flex: none; max-height: 36%; overflow: auto; border-top: 1px solid #242427; padding: 10px 14px; background: #0d0d0e }
+      #says p { color: #c9c9ce } #says ul { list-style: none; padding: 0 }
+      #says li button { all: unset; display: block; width: 100%; padding: 4px 0; cursor: pointer; color: #ffd08a } #says li button.error { color: #ff8da0 }
+      #says li button:hover { text-decoration: underline } #says li button:focus-visible { outline: 2px solid #ff2d55 }
+      #says i { font-style: normal; color: #8b8b92; display: inline-block; min-width: 58px }
+      #watch { flex: none; width: min(42%, 400px); display: flex; align-items: center; justify-content: center; padding: 14px; background: #0d0d0e }
+      #watch.wide { width: 54% }
+      iframe { width: 100%; max-height: 100%; aspect-ratio: 9/16; border: 0; border-radius: 12px; background: #000 } .wide iframe { aspect-ratio: 16/9 }
+      .drop #text { box-shadow: inset 0 0 0 2px #ff2d55 }
+      @media (max-width: 760px) { body { height: auto } main { flex-direction: column } #write { border: 0; min-height: 70vh } #text { height: 46vh; flex: none } #says { max-height: none } #watch, #watch.wide { width: 100%; order: -1 } #watch:not(.wide) iframe { width: min(100%, 340px) } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 data-say="name"></h1>
+      <select id="begin"></select>
+      <input id="open" type="file" accept=".json,.html,.htm,application/json,text/html" /><label class="button" for="open" data-say="open"></label>
+      <span class="gap"></span>
+      <button id="json" data-say="json"></button>
+      <button id="page" data-say="page"></button>
+      <button id="tongue"></button>
+    </header>
+    <main>
+      <section id="write">
+        <div id="text"><div id="lines" aria-hidden="true"></div><textarea id="story" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div>
+        <div id="says" role="status" aria-live="polite"></div>
+      </section>
+      <section id="watch"><iframe id="player" allow="autoplay; fullscreen; screen-wake-lock"></iframe></section>
+    </main>
+    <noscript>This page needs JavaScript.</noscript>
+    <script type="application/json" id="given">/* given */</script>
+    <script>/* script */</script>
+  </body>
+</html>

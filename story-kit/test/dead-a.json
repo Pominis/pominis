@@ -1,0 +1,225 @@
+{
+ "title": "The Dead A",
+ "genre": "A chamber piece",
+ "language": "en",
+ "aspect": "9:16",
+ "length": "normal",
+ "premise": "A piano tuner finds what a girl has hidden from her father, and he is on his way home.",
+ "truth": "The mother is saving to leave with the girl. The money in the piano is two train tickets, two weeks short.",
+ "people": [
+  {
+   "name": "Rosa",
+   "you": true,
+   "about": "Tunes pianos, wants to be paid and gone. Once stayed too long in such a house. Dry, short sentences."
+  },
+  {
+   "name": "The Girl",
+   "about": "Ten. Wants two more weeks of silence. Hides whose money it is. Answers with something else."
+  },
+  {
+   "name": "The Father",
+   "about": "Wants to know what is said when he is out. Polite, exact, asks everything twice."
+  }
+ ],
+ "variables": {
+  "envelope": {
+   "type": "enum",
+   "initial": "piano",
+   "values": [
+    "piano",
+    "girl"
+   ]
+  }
+ },
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "kind": "scene",
+   "title": "Behind the hammer",
+   "what": "One note is dead. Rosa finds banknotes taped behind the hammer, and the girl standing in the door.",
+   "next": "c1"
+  },
+  "c1": {
+   "kind": "choice",
+   "title": "The envelope",
+   "prompt": "The girl is watching your hands.",
+   "options": [
+    {
+     "id": "a",
+     "label": "Press the tape flat again",
+     "then": "The money stays safe, and the note stays dead.",
+     "to": "s2"
+    },
+    {
+     "id": "b",
+     "label": "Hold it out to her",
+     "then": "The piano rings again. Now she has it on her.",
+     "to": "s3",
+     "do": [
+      {
+       "set": "envelope",
+       "to": "girl"
+      }
+     ]
+    }
+   ]
+  },
+  "s2": {
+   "kind": "scene",
+   "title": "Still dead",
+   "what": "The key knocks on wood. The girl asks whether it can be mended, and then asks her not to. Tyres on gravel.",
+   "next": "s4"
+  },
+  "s3": {
+   "kind": "scene",
+   "title": "Two tickets",
+   "what": "She counts without touching the notes: two more weeks, then it is two tickets. It goes under her jumper. Tyres on gravel.",
+   "next": "s4"
+  },
+  "s4": {
+   "kind": "scene",
+   "title": "Exact change",
+   "what": "The father pays coin by coin and lays a finger on the A without pressing it.",
+   "next": "c2"
+  },
+  "c2": {
+   "kind": "choice",
+   "title": "His question",
+   "prompt": "And what was wrong with it?",
+   "options": [
+    {
+     "id": "a",
+     "label": "\"A moth in the felt.\"",
+     "then": "He sits down to hear for himself. What he hears depends on where the money is.",
+     "to": "b1"
+    },
+    {
+     "id": "b",
+     "label": "\"Ask your daughter.\"",
+     "then": "You are out of it. She is not.",
+     "to": "s5"
+    }
+   ]
+  },
+  "b1": {
+   "kind": "branch",
+   "title": "Where the envelope is",
+   "cases": [
+    {
+     "if": {
+      "var": "envelope",
+      "is": "==",
+      "value": "girl"
+     },
+     "to": "s6"
+    }
+   ],
+   "else": "s7"
+  },
+  "s5": {
+   "kind": "scene",
+   "title": "She answers",
+   "what": "The girl tells him, in one breath, that she put a coin in there. He asks which coin. Rosa has her coat on.",
+   "next": "e1"
+  },
+  "s6": {
+   "kind": "scene",
+   "title": "It rings",
+   "what": "The A rings. He is pleased, and holds out a key to the house: come when nobody is in, and tell me what you find.",
+   "next": "c3"
+  },
+  "s7": {
+   "kind": "scene",
+   "title": "He takes the torch",
+   "what": "The A knocks. He takes the torch out of her hand, shines it inside, and lays the envelope beside the coins.",
+   "next": "c4"
+  },
+  "c3": {
+   "kind": "choice",
+   "title": "The key",
+   "prompt": "He waits with the key on his palm.",
+   "options": [
+    {
+     "id": "a",
+     "label": "Take it",
+     "then": "You can come back in two weeks. He will ask what you saw.",
+     "to": "s8"
+    },
+    {
+     "id": "b",
+     "label": "Leave it on the lid",
+     "then": "He counts what you did not say.",
+     "to": "s9"
+    }
+   ]
+  },
+  "c4": {
+   "kind": "choice",
+   "title": "Whose",
+   "prompt": "\"Whose is this?\"",
+   "timer": 8,
+   "options": [
+    {
+     "id": "a",
+     "label": "Put your hand on it",
+     "on": "the envelope",
+     "then": "It costs you the money, your name and this street.",
+     "to": "s10"
+    }
+   ],
+   "timeout": {
+    "to": "s11",
+    "then": "You have not moved. He looks past you, at the girl."
+   }
+  },
+  "s8": {
+   "kind": "scene",
+   "title": "In two weeks",
+   "what": "The house is empty. The girl's shoes are gone. He telephones and asks what she sees.",
+   "next": "e5"
+  },
+  "s9": {
+   "kind": "scene",
+   "title": "On the lid",
+   "what": "He writes Rosa's name on a card and strikes it out. The girl takes her to the door, her arms folded over her jumper.",
+   "next": "e2"
+  },
+  "s10": {
+   "kind": "scene",
+   "title": "How it came there",
+   "what": "Rosa's hand lies on the envelope. He asks how her money got into his piano, and asks it again. The girl opens her mouth. Rosa shakes her head.",
+   "next": "e3"
+  },
+  "s11": {
+   "kind": "scene",
+   "title": "Hands",
+   "what": "He has the girl hold out her hands and counts the notes into them, aloud. She looks at Rosa all the while.",
+   "next": "e4"
+  },
+  "e1": {
+   "kind": "ending",
+   "title": "Forty, exactly",
+   "what": "He thanks Rosa and shuts the door. From the street she hears the lid fall."
+  },
+  "e2": {
+   "kind": "ending",
+   "title": "A new tuner",
+   "what": "Next month somebody else tunes the piano. The girl had two weeks. It was enough."
+  },
+  "e3": {
+   "kind": "ending",
+   "title": "A thief",
+   "what": "He writes to every house she works for. In spring a postcard comes, two train tickets drawn on it."
+  },
+  "e4": {
+   "kind": "ending",
+   "title": "He counts it twice",
+   "what": "That night the piano is carried out. The girl holds the door open for the men."
+  },
+  "e5": {
+   "kind": "ending",
+   "title": "Nothing",
+   "what": "\"Nothing,\" says Rosa, and locks the door from outside."
+  }
+ }
+}

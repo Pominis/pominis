@@ -1,0 +1,39 @@
+name: Something went wrong · 出了问题
+description: English or Chinese. 中文、英文都可以。
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, what did you expect, what happened? · 你做了什么，本来应该怎样，结果怎样？
+      description: A screenshot helps. This page is public, so no keys and nothing private. 有截图最好；这里是公开的，不要贴密钥和隐私。
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where? · 在哪里？
+      options:
+        - Getting it to start · 安装和启动
+        - The Studio · Studio
+        - A finished story, the player · 做好的故事，播放器
+        - "story-kit: format, check, pack · 格式、检查、打包"
+        - The skill for a coding agent · 给编程助手的技能
+        - A plugin · 插件
+        - Something else · 其他
+    validations: { required: true }
+  - type: input
+    id: which
+    attributes:
+      label: Computer or phone, system, browser · 电脑或手机，系统，浏览器
+      placeholder: MacBook Air M2, macOS 27, Chrome 143
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version · 版本
+      description: "`git log -1 --format=%h`, or Settings, General, About. 或在“设置 → 通用 → 关于”里看。"
+  - type: textarea
+    id: log
+    attributes:
+      label: What the terminal said · 终端里的输出
+      render: text

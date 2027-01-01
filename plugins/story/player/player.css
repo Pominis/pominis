@@ -1,0 +1,881 @@
+/*
+ * The web player's own screens around StoryPlayer: loading, errors, cover,
+ * rotate hint, end card. Full viewport, inside the phone's safe areas, no
+ * page scroll or rubber-banding. Colours: black, white and the player's own
+ * accent variable (story-player.css); no web fonts.
+ */
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+#root {
+  height: 100%;
+}
+
+.pw-app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, var(--psp-han, "PingFang SC", "Hiragino Sans GB"), "SF Pro Text", "Helvetica Neue",
+    "Segoe UI", Roboto, "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pw-app *,
+.pw-app *::before,
+.pw-app *::after {
+  box-sizing: border-box;
+}
+
+/* The safe rectangle of the screen (notch, home indicator, rounded corners). */
+.pw-area {
+  position: absolute;
+  top: env(safe-area-inset-top, 0px);
+  right: env(safe-area-inset-right, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: env(safe-area-inset-left, 0px);
+}
+
+.pw-player-slot,
+.pw-player {
+  position: absolute;
+  inset: 0;
+}
+
+/* beside the picture, and under one that runs out, shows what the page has there */
+.pw-player,
+.pw-player .psp-stage[data-runs-out] {
+  background: none;
+}
+
+/* beside an upright film it is black, whatever colour the page has: a wide one has its page's */
+.pw-app.pw-app[data-aspect="9:16"] {
+  background: #000;
+}
+
+/* The title and the clock share their line with the buttons for captions and the map, where those stand in the picture (captions.ts buttonPlaces). */
+.pw-player .psp-header {
+  top: 8px;
+  align-items: center;
+  height: 44px;
+}
+.pw-app[data-buttons="1"] .psp-header {
+  right: 56px;
+}
+.pw-app[data-buttons="2"] .psp-header {
+  right: 96px;
+}
+/* a text card begins under them */
+.pw-app[data-buttons] .psp-card {
+  padding-top: max(12%, 60px);
+}
+/* a page that holds the player has none there, and a small picture no room to spare */
+.pw-app[data-host] .psp-stage[data-room] .psp-card {
+  padding-top: 14px;
+}
+
+/* The page that holds the player has its own buttons, at the top and the bottom of the picture (host.ts). */
+.pw-app[data-host] :is(.psp-header, .psp-line-turn > :not(.psp-line-on)) {
+  display: none;
+}
+/* beside a picture that does not fill it the page's own ground is seen */
+html:has(.pw-app[data-host]),
+body:has(.pw-app[data-host]),
+.pw-app[data-host] {
+  background: transparent;
+}
+
+/* The end card is the page's own (full screen), not the one inside the stage. */
+.pw-player .psp-end {
+  display: none !important;
+}
+
+.pw-center {
+  display: grid;
+  place-items: center;
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px))
+    max(24px, env(safe-area-inset-left, 0px));
+}
+
+/* ------------------------------------------------------------ buttons */
+
+.pw-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pw-button svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.pw-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.pw-button-primary,
+.pw-button-primary:hover {
+  border-color: var(--psp-accent, #e02a4c);
+  background: var(--psp-accent, #e02a4c);
+}
+
+.pw-button-primary:hover {
+  filter: brightness(1.08);
+}
+
+.pw-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.pw-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ captions on / off */
+
+.pw-cc {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  opacity: 0.86;
+  touch-action: manipulation;
+}
+
+.pw-cc svg {
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+}
+
+.pw-cc[data-on="false"] {
+  opacity: 0.55;
+}
+
+/* the map is a button, not a switch: it looks the same always */
+.pw-map svg {
+  width: 24px;
+  height: 24px;
+}
+
+.pw-cc:hover {
+  opacity: 1;
+}
+
+.pw-cc:focus-visible {
+  border-radius: 10px;
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+.pw-cc-list {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  min-width: 148px;
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(24, 24, 27, 0.94);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+
+.pw-cc-list button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding-block: 0;
+  padding-inline: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: rgba(255, 255, 255, 0.8);
+  font: inherit;
+  font-size: 15px;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pw-cc-list button::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.pw-cc-list button[aria-checked="true"] {
+  color: #fff;
+  font-weight: 600;
+}
+
+.pw-cc-list button[aria-checked="true"]::before {
+  background: currentColor;
+}
+
+.pw-cc-list button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pw-cc-list button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+/* ------------------------------------------------------------ loading, errors */
+
+.pw-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 14px;
+  opacity: 0;
+  animation: pw-fade-in 240ms ease-out 350ms forwards;
+}
+
+.pw-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: pw-spin 0.9s linear infinite;
+}
+
+.pw-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 360px;
+  text-align: center;
+  animation: pw-fade-in 200ms ease-out both;
+}
+
+.pw-error-icon {
+  width: 44px;
+  height: 44px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.pw-error h1 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.pw-error p {
+  margin: 0 0 10px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* ------------------------------------------------------------ cover */
+
+.pw-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: #000;
+  animation: pw-fade-in 220ms ease-out both;
+}
+
+.pw-cover-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.15);
+  filter: blur(36px) brightness(0.42) saturate(1.15);
+  pointer-events: none;
+}
+
+.pw-play-backdrop {
+  filter: blur(36px) brightness(0.45) saturate(1.1);
+}
+/* under a picture on a phone it goes on with it */
+@media (orientation: portrait) {
+  .pw-play-backdrop {
+    filter: blur(36px) brightness(0.6) saturate(1.1);
+  }
+}
+
+.pw-cover-frame {
+  position: absolute;
+  overflow: hidden;
+  background: #111;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+}
+
+.pw-cover-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pw-cover-info {
+  position: absolute;
+  display: flex;
+}
+
+.pw-cover[data-text="over"] .pw-cover-info {
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: clamp(18px, 4.5vmin, 56px);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.45) 38%, rgba(0, 0, 0, 0) 68%);
+}
+
+.pw-cover[data-text="below"] .pw-cover-info {
+  align-items: flex-start;
+  justify-content: center;
+  padding: 26px 24px 20px;
+}
+
+.pw-cover-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: min(640px, 100%);
+}
+
+.pw-cover[data-text="below"] .pw-cover-text {
+  align-items: center;
+  text-align: center;
+}
+
+/* a story in words alone, without a picture: its title is the picture */
+.pw-cover[data-words] {
+  background: radial-gradient(130% 75% at 50% 28%, hsl(var(--psp-hue) 38% 19%), hsl(var(--psp-hue) 32% 7%) 82%);
+}
+.pw-cover[data-words] .pw-cover-frame {
+  background: none;
+  box-shadow: none;
+}
+.pw-cover[data-words] .pw-cover-info {
+  align-items: center;
+  background: none;
+  padding-inline: clamp(28px, 8vmin, 72px);
+}
+.pw-cover[data-words] .pw-cover-text {
+  gap: 10px;
+}
+.pw-cover[data-words] .pw-cover-title {
+  font-size: clamp(42px, 12vmin, 84px);
+  line-height: 1.06;
+}
+.pw-cover[data-words] .pw-cover-synopsis {
+  margin: 8px 0 6px;
+  font-family: var(--psp-serif, "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif);
+  font-size: 19px;
+  color: rgba(255, 255, 255, 0.9);
+}
+.pw-cover[data-words] .pw-starts {
+  margin-top: 20px;
+}
+
+.pw-cover-tag {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.pw-cover-title {
+  margin: 0;
+  font-family: var(--psp-serif, "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif);
+  font-size: clamp(30px, 6.2vmin, 64px);
+  font-weight: 700;
+  line-height: 1.12;
+  text-wrap: balance;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+}
+
+.pw-cover-episode {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 15px;
+}
+
+.pw-cover-synopsis {
+  max-width: 34em;
+  margin: 2px 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+}
+
+.pw-cover-facts {
+  margin: 0;
+  text-wrap: balance;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 13px;
+}
+
+.pw-starts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 2px;
+}
+
+.pw-cover[data-text="below"] .pw-starts {
+  justify-content: center;
+}
+
+.pw-start-again {
+  min-height: 52px;
+}
+
+.pw-start {
+  min-height: 52px;
+  padding: 0 30px;
+  font-size: 17px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+.pw-start svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ------------------------------------------------------------ rotate hint */
+
+.pw-rotate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  animation: pw-fade-in 400ms ease-out 300ms both;
+}
+
+.pw-rotate[data-floating="true"] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin: 0;
+  pointer-events: none;
+}
+
+.pw-rotate svg {
+  width: 18px;
+  height: 18px;
+  animation: pw-tilt 3.2s ease-in-out 1s infinite;
+}
+
+/* A film of a scene often fades out, so its last frame alone would be black: the cover glows through its dark parts. */
+.pw-end-backdrop {
+  z-index: 14;
+  filter: blur(36px) brightness(0.75);
+  mix-blend-mode: lighten;
+  animation: pw-fade-in 600ms ease-out both;
+}
+
+.pw-end {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden auto;
+}
+
+/* the last picture lives on: the words stand at its foot, in a shade that begins above them, however many they are; what one can do next comes after them */
+.pw-end-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 460px;
+  margin: auto auto 0;
+  text-align: center;
+  isolation: isolate;
+  animation: pw-fade-in 700ms ease-out both;
+}
+.pw-end-body::before {
+  position: absolute;
+  z-index: -1;
+  inset: -130px -100vw -100vh;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6) 150px, rgba(0, 0, 0, 0.84) 340px);
+  content: "";
+}
+.pw-end .psp-end-rest > div {
+  gap: 10px;
+}
+
+.pw-app[data-words] .pw-end {
+  background: hsl(var(--psp-hue) 30% 6% / 0.72);
+}
+/* nothing is drawn there: the words are all there is to see */
+.pw-app[data-words] .pw-end-body {
+  margin: auto;
+}
+.pw-app[data-words] .pw-end-body::before {
+  content: none;
+}
+.pw-app[data-words] .pw-end-text {
+  font-family: var(--psp-serif, "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif);
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.pw-end-tag {
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.pw-end-title {
+  margin: 0;
+  font-family: var(--psp-serif, "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif);
+  font-size: clamp(28px, 6vmin, 46px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.pw-end-text {
+  margin: 2px 0 0;
+  max-height: 34vh;
+  overflow-y: auto;
+  color: rgba(255, 255, 255, 0.88);
+  text-wrap: balance;
+  font-size: 16px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.pw-end .psp-remarks {
+  max-width: 360px;
+  margin: 6px 0;
+}
+
+.pw-found {
+  margin: 2px 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 14px;
+}
+
+.pw-end-by {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 13px;
+}
+
+/* others may write on: one quiet line, and where that is */
+.pw-own {
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.pw-own a {
+  display: block;
+  padding: 2px 0 6px;
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+/* whose it is, what it was made from and where it can be played: quiet lines at the end */
+.pw-credits {
+  max-width: 100%;
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.pw-credits p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.pw-credits a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.pw-credits > a {
+  display: inline-block;
+  padding: 6px 0;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+/* whose sounds are in it: there for who wants to know, out of everybody else's way */
+
+.pw-sources {
+  max-width: 100%;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+}
+
+.pw-sources summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-underline-offset: 3px;
+}
+
+.pw-sources summary::-webkit-details-marker {
+  display: none;
+}
+
+.pw-sources ul {
+  margin: 0;
+  padding: 0 4px 12px;
+  max-height: 34vh;
+  overflow-y: auto;
+  list-style: none;
+  text-align: start;
+}
+
+.pw-sources li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 5px 0;
+}
+
+.pw-sources b {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.pw-sources span {
+  flex: none;
+}
+
+.pw-endings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pw-endings li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 13px;
+}
+
+.pw-endings li[data-found="false"] {
+  color: rgba(255, 255, 255, 0.5);
+  border-style: dashed;
+}
+
+.pw-endings li[data-current="true"] {
+  border-color: var(--psp-accent, #ff3a5e);
+}
+
+.pw-dot {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.pw-endings li[data-found="true"] .pw-dot {
+  border-color: var(--psp-accent, #ff3a5e);
+  background: var(--psp-accent, #ff3a5e);
+}
+
+/* The way to an ending nobody here has seen: what it is, and the words of the choice it leads to. */
+.pw-door {
+  flex: 1 0 100%;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 22px;
+  border-radius: 18px;
+  text-align: center;
+}
+
+.pw-door small {
+  font-size: 0.8em;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.pw-door span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.pw-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* An upright phone: the small ones side by side, in English too, so that what comes after them is seen without scrolling. */
+@media (max-width: 430px) {
+  .pw-end-actions {
+    gap: 8px;
+  }
+
+  .pw-end-actions .pw-button:not(.pw-door) {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  .pw-end-actions svg {
+    display: none;
+  }
+}
+
+/* A phone held sideways: little height. */
+@media (max-height: 430px) {
+  .pw-end-body {
+    gap: 7px;
+  }
+
+  .pw-end-actions {
+    margin-top: 4px;
+  }
+
+  .pw-start,
+  .pw-start-again {
+    min-height: 46px;
+  }
+
+  .pw-starts {
+    margin-top: 8px;
+  }
+
+  .pw-cover-title {
+    font-size: clamp(26px, 7vmin, 40px);
+  }
+}
+
+/* ------------------------------------------------------------ motion */
+
+@keyframes pw-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pw-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pw-tilt {
+  0%,
+  55%,
+  100% {
+    transform: rotate(0deg);
+  }
+  70%,
+  85% {
+    transform: rotate(-90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-cover,
+  .pw-end-body,
+  .pw-error,
+  .pw-rotate,
+  .pw-rotate svg,
+  .pw-loading {
+    animation: none !important;
+    opacity: 1;
+  }
+}

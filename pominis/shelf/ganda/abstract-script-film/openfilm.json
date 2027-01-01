@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "kind": "workflow",
+  "icon": "shapes",
+  "cover": "cover.jpg",
+  "requires": ["film"],
+  "title": { "en": "Abstract script film" },
+  "summary": { "en": "Turns a script into a strange, abstract film that follows it line by line." },
+  "details": { "en": "For poems, narration and monologues that want dreamlike visuals instead of literal ones.\nGive it a script. A voice track, music and a strangeness level from 1 to 5 are optional.\nEvery shot is a code-drawn page you can trim, reorder or replace in Studio." }
+}

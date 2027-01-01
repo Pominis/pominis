@@ -1,0 +1,714 @@
+/* The bar at the left (Bar.tsx). Its measures and colours are the website's, name by name: what
+   changes there changes here. OpenFilm's own bar is laid into them; folded, the bar is ours. */
+:root {
+  --side-pad: 12px;
+  --side-top: 64px;
+  --side-row: 40px;
+  --side-sign: 24px;
+  --side-gap: 14px;
+  --side-round: 10px;
+  --side-letters: 500 14px/20px var(--pmh-sans);
+  --side-ground: #000;
+  --side-field: #1f1f1f;
+  --side-hover: #171717;
+  --side-text: #f6f6f6;
+  --side-muted: #aaa;
+  --side-rule: #262626;
+  --side-red: #ff2d55;
+  --side-red-fill: #e02a4c; /* under white words */
+}
+:root:not([data-theme='dark']) {
+  --side-ground: #fff;
+  --side-field: #ececef;
+  --side-hover: #f3f3f5;
+  --side-text: #16181d;
+  --side-muted: #62636c;
+  --side-rule: #e2e2e6;
+  --side-red: #d91f45;
+}
+/* a laptop's window: 675 high and thereabouts */
+@media (max-height: 760px) {
+  :root {
+    --side-top: 60px;
+    --side-row: 36px;
+  }
+}
+[data-sign] > :last-child,
+[aria-current='page'] > [data-sign] > :first-child {
+  display: none;
+}
+[aria-current='page'] > [data-sign] > :last-child {
+  display: inline;
+}
+
+/* ---------- open: OpenFilm's, from above its search, its places, the projects, the foot */
+[data-project-sidebar] {
+  background: var(--side-ground) !important;
+  color: var(--side-text);
+  font-family: var(--pmh-sans);
+}
+[data-project-sidebar]:not([data-docked]) {
+  padding-top: 0 !important;
+  z-index: 3;
+  box-shadow: 0 0 0 1px var(--side-rule), 0 0 48px rgb(0 0 0 / 0.6);
+}
+[data-project-sidebar]:not([data-docked], [data-folds]) {
+  animation: none; /* theirs: folds.ts moves it */
+}
+header:has(> [data-project-sidebar]:not([data-docked])) {
+  z-index: 70;
+}
+/* the page behind it, darker */
+header:not([data-veils]):has(> [data-project-sidebar]:not([data-docked]))::before {
+  content: '';
+}
+:is(header:has(> [data-project-sidebar]:not([data-docked]))::before, .pmb-veil) {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  background: rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+[data-project-navigator][data-project-navigator] {
+  /* theirs, by name: the words, and the ground under what is pointed at and where one is */
+  --nav-label: var(--side-text);
+  --nav-secondary: var(--side-muted);
+  --nav-current: var(--side-text);
+  --nav-hover: var(--side-hover);
+  --nav-selected: var(--side-field);
+  --nav-selected-hover: var(--side-field);
+}
+[data-project-navigator] {
+  font: var(--side-letters);
+}
+.pmb-search {
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin: 0 var(--side-pad) 12px;
+  padding: 0 8px 0 12px;
+  border-radius: var(--side-round);
+  background: var(--side-field);
+  color: var(--side-muted);
+  font: var(--side-letters);
+}
+.pmb-search > span {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+}
+.pmb-search > svg {
+  flex: none;
+  color: var(--side-text);
+}
+.pmb-search > kbd {
+  padding: 0 4px;
+  color: var(--text-faint);
+  font: 500 11px/16px var(--pmh-sans);
+  letter-spacing: 0.02em;
+}
+.pmb-search:hover {
+  color: var(--side-text);
+}
+.pmb-search:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
+}
+[data-project-navigator] > nav {
+  gap: 2px;
+  padding: 0 var(--side-pad);
+}
+:is(
+    [data-project-navigator] > nav > :is(button, a),
+    [data-project-navigator] [data-navigation-page='library'],
+    [data-library-tools],
+    .pmb-place
+  ) {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--side-gap);
+  width: 100%;
+  height: var(--side-row);
+  padding: 0 12px;
+  border-radius: var(--side-round);
+  color: var(--side-text);
+  font: var(--side-letters);
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+}
+:is([data-project-navigator] > nav > :is(button, a), [data-project-navigator] [data-navigation-page='library'], .pmb-place) svg {
+  flex: none;
+  width: var(--side-sign);
+  height: var(--side-sign);
+  color: inherit;
+}
+[data-navigation-page='store'] svg {
+  box-sizing: border-box;
+  padding: 1px;
+}
+:is([data-project-navigator] > nav > :is(button, a), [data-library-tools], .pmb-place):is(:hover, [aria-expanded='true']) {
+  background: var(--side-hover);
+}
+/* the library and, beside it, what one works with: two in a row, each as high as the others */
+[data-library-tools][data-library-tools] {
+  flex: none;
+  gap: 3px;
+  width: auto;
+  padding: 0 8px;
+  color: var(--side-muted);
+}
+[data-library-tools][data-library-tools]:not([aria-current]):is(:hover, [aria-expanded='true']) {
+  color: var(--side-text);
+}
+[data-project-navigator] > nav > div > div {
+  border-radius: var(--side-round);
+}
+/* their list of what is in it: its lines hang from the middle of our signs, which are larger */
+[data-library-list][data-library-list] {
+  --hub-line: 23.5px;
+  --group-line: 47.5px;
+  --group: 34px;
+  --thing: 58px;
+}
+/* where one is: red, its sign and its word, and no ground, as on the website */
+[data-project-navigator] > nav :is(button, a)[aria-current] {
+  background: none;
+  color: var(--side-red);
+}
+[data-project-navigator] > nav > [aria-current]:hover {
+  background: var(--side-hover);
+}
+[data-project-navigator] > nav [data-lit] {
+  background: none;
+}
+[data-project-navigator] > nav [data-lit]:hover {
+  background: var(--side-hover);
+}
+[data-project-navigator] > [data-navigation-column] {
+  margin: 10px var(--side-pad) 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--side-rule);
+}
+[data-project-navigator] > [data-navigation-column]:not(:has([data-navigation-project-group], [data-library-list])) {
+  border-color: transparent;
+}
+[data-project-navigator] > [data-navigation-column]::before {
+  display: none; /* their line comes when something has gone under it: ours is always there */
+}
+[data-navigation-column] > :has(> [data-projects-heading]) {
+  background: var(--side-ground);
+}
+[data-navigation-column]:not(:has([data-library-list], [data-navigation-pinned])) > :has(> [data-projects-heading]) {
+  margin-top: 0;
+}
+[data-project-navigator] [data-navigation-project-group] > div:first-child {
+  min-height: 36px;
+}
+.pmb-cover {
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  width: 40px;
+  height: 24px;
+  border-radius: 5px;
+  background: var(--side-field);
+}
+.pmb-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+[data-navigation-footer] {
+  position: relative;
+  flex-wrap: wrap;
+  gap: 4px !important;
+  padding: 8px var(--side-pad) 14px !important;
+  border: 0 !important;
+}
+.pmb-last {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  width: 100%;
+}
+.pmb-in {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  margin-top: 4px;
+  border-radius: var(--side-round);
+  background: var(--side-red-fill);
+  color: #fff;
+  font: var(--side-letters);
+}
+.pmb-away {
+  margin: 0 2px 4px;
+  color: var(--side-words, var(--text));
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.pmb-in:hover {
+  background: #cc2343;
+}
+.pmb-in > svg {
+  display: none;
+}
+/* online there is no account of a computer: who is not signed in has one button, and nothing to be told of (../../web/ipc.js) */
+html[data-guest] :is([data-navigation-footer], .pmb-foot) > :not(.pmb-in, .pmb-early, .pmb-last) {
+  display: none;
+}
+
+/* ---------- over it, one row: the sign and the name, under which the other half of the house comes out, and what folds it */
+[data-project-sidebar][data-docked] {
+  padding-top: calc(var(--side-top) + var(--side-out)) !important;
+}
+header[data-side-page][data-sidebar-docked] {
+  height: var(--side-top) !important;
+}
+body:has(header[data-side-page][data-sidebar-docked]) [data-project-sidebar][data-docked] {
+  border-right: 0;
+}
+header[data-side-page][data-sidebar-docked] [data-side-steps] {
+  display: none;
+}
+:is([data-corner][data-docked], .pmb-top) {
+  display: flex;
+  bottom: auto;
+  flex: none;
+  box-sizing: border-box;
+  align-items: flex-start;
+  gap: 4px;
+  padding: calc((var(--side-top) - 36px) / 2) var(--side-pad);
+}
+[data-corner][data-docked] > div[aria-hidden] {
+  display: none;
+}
+.pmb-halves {
+  container: halves / inline-size;
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--side-round);
+}
+.pmb-house {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 7px 0 11px;
+  border-radius: var(--side-round);
+  background: var(--side-hover);
+  color: var(--side-text);
+}
+.pmb-house svg {
+  flex: none;
+}
+.pmb-house > [data-word] {
+  margin-inline-end: auto;
+}
+/* a bar that was made narrow, or stands in a small window */
+.pmb-house > [data-word] {
+  width: auto;
+  height: min(27px, (100cqw - 64px) * 0.295);
+}
+.pmb-arrows {
+  margin-inline: -4px 0;
+  color: var(--side-muted);
+}
+.pmb-arrows > path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+button.pmb-house:is(:hover, [aria-expanded='true']) {
+  background: var(--side-field);
+}
+[aria-expanded='true'] > .pmb-arrows > path {
+  transform: scaleY(-1);
+}
+.pmb-other {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.pmb-other > div {
+  overflow: hidden;
+  min-height: 0;
+}
+.pmb-other a {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 11px;
+  height: 36px;
+  margin-top: 2px;
+  padding-left: 14px;
+  border-radius: var(--side-round);
+  color: var(--side-muted);
+}
+.pmb-other svg {
+  flex: none;
+}
+.pmb-other a:not(:hover, :focus-visible) > [data-mark] {
+  opacity: 0.7;
+}
+.pmb-other a:is(:hover, :focus-visible) {
+  background: var(--side-field);
+  color: var(--side-text);
+}
+.pmb-halves[data-open] {
+  background: var(--side-hover);
+}
+.pmb-halves[data-open] > .pmb-other {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+/* how far it has come out: what stands below goes down as far, and at the same pace */
+:root {
+  --side-out: 0px;
+}
+:root:has(.pmb-halves[data-open]) {
+  --side-out: 38px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pmb-halves,
+  .pmb-other,
+  [data-project-sidebar][data-docked] {
+    transition: 180ms cubic-bezier(0, 0, 0.2, 1);
+    transition-property: background-color, grid-template-rows, opacity, padding-top;
+  }
+  .pmb-arrows > path {
+    transition: transform 180ms cubic-bezier(0.77, 0, 0.175, 1);
+  }
+}
+:is(.pmb-fold, [data-corner][data-docked] [data-project-sidebar-trigger]) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--side-round);
+  background: var(--side-hover);
+  color: var(--side-muted);
+}
+:is(.pmb-fold, [data-corner][data-docked] [data-project-sidebar-trigger]):hover {
+  background: var(--side-field);
+  color: var(--side-text);
+}
+/* in a project the steps back and on stand right of the open bar, before the tabs, or before the chat where that is at the left */
+header[data-sidebar-docked]:not([data-side-page]) [data-side-steps] {
+  bottom: auto;
+  height: 36px;
+}
+header[data-sidebar-docked][data-nav-first]:not([data-side-page]) > :has(> [data-workbench-tabs]) {
+  padding-left: 66px;
+}
+header[data-sidebar-docked]:not([data-nav-first], [data-side-page]) > [data-chat-header] > div {
+  inset-inline-start: 72px;
+}
+/* the buttons of a Mac's window have a line of their own above it, open and folded */
+[data-host-titlebar-inset='controls'] {
+  --side-lights: 28px;
+}
+[data-host-titlebar-inset='controls'] :is([data-corner][data-docked], .pmb-top) {
+  padding-top: calc((var(--side-top) - 36px) / 2 + var(--side-lights));
+}
+[data-host-titlebar-inset='controls'] [data-project-sidebar][data-docked] {
+  padding-top: calc(var(--side-top) + var(--side-lights) + var(--side-out)) !important;
+}
+
+/* ---------- folded: 72 wide, each sign with its name for whoever rests on it */
+.pmb-rail {
+  position: fixed;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 var(--side-pad) 14px;
+  background: var(--side-ground);
+  box-shadow: inset -1px 0 var(--side-rule);
+  color: var(--side-text);
+  -webkit-app-region: no-drag;
+}
+.pmb-rail :is(a, button) {
+  display: grid;
+  box-sizing: border-box;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: var(--side-row);
+  padding: 0;
+  border-radius: var(--side-round);
+  color: inherit;
+}
+.pmb-rail :is(a, button):hover {
+  background: var(--side-hover);
+}
+/* every sign stands where it stands in the open bar. Ours alone, under the hand or the keyboard, is the sign that opens it */
+.pmb-rail .pmb-mark {
+  height: 36px;
+  margin: calc((var(--side-top) - 36px) / 2) 0;
+}
+.pmb-rail > .pmb-mark + button {
+  height: 40px;
+  margin-bottom: 12px;
+}
+.pmb-mark > [data-sign],
+.pmb-mark:focus-visible > [data-mark] {
+  display: none;
+}
+.pmb-mark:focus-visible > [data-sign] {
+  display: block;
+}
+@media (hover: hover) {
+  .pmb-mark:hover > [data-mark] {
+    display: none;
+  }
+  .pmb-mark:hover > [data-sign] {
+    display: block;
+  }
+}
+[data-host-titlebar-inset='controls'] .pmb-rail {
+  padding-top: var(--side-lights);
+}
+.pmb-rail > nav {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 2px;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+.pmb-rail > nav svg {
+  width: var(--side-sign);
+  height: var(--side-sign);
+}
+.pmb-rail > nav > [aria-current] {
+  color: var(--side-red);
+}
+.pmb-rail :is(a, button) > span:not(:only-child, :first-child) {
+  display: none;
+}
+.pmb-foot {
+  display: grid;
+  flex: none;
+  gap: 4px;
+  justify-items: center;
+  padding-top: 8px;
+}
+/* the bell stands beside one's name in the open bar: here above the others, so that they stay where they are */
+.pmb-foot > :last-child:not([data-sidebar-account], .pmb-in, .pmb-last, :has([data-sidebar-account])) {
+  order: -1;
+}
+.pmb-foot .pmb-last {
+  width: 48px;
+}
+.pmb-rail .pmb-in {
+  height: 40px;
+  margin-top: 4px;
+  background: var(--side-red-fill);
+  color: #fff;
+}
+.pmb-rail .pmb-in > svg {
+  display: block;
+}
+.pmb-last > div {
+  width: 100%;
+}
+.pmb-rail :is([data-sidebar-account], .pmb-early) {
+  flex: none;
+  justify-content: center;
+  width: 48px;
+  padding: 0;
+}
+.pmb-rail :is([data-sidebar-account], .pmb-early) > span:last-child {
+  display: none;
+}
+@media (min-width: 761px) {
+  /* the bar has the sign and the name: beside it a page begins at its own edge, and a project says its own name alone */
+  header[data-side-page]:not([data-sidebar-docked]) > :has([data-project-sidebar-trigger]) {
+    visibility: hidden;
+  }
+  body:has(.pmb-rail) [data-side-page-bar] {
+    padding-left: 20px !important;
+  }
+  /* the library has no bar: its folders and the name of where one is leave no room for a corner either */
+  body:has(.pmb-rail) [data-library-desk] > div,
+  body:has(.pmb-rail) [data-library-desk] > div > * {
+    --tree-inset: 0px !important;
+    --head-start: 0px !important;
+  }
+  header:has(> .pmb-rail) .pominis-name > svg:first-child {
+    display: none;
+  }
+}
+
+/* ---------- it folds and unfolds: folds.ts says when, and moves the page beside it. The bar is as wide as ever and shown as far as its edge has come; so is every
+   row, up to 12 before the edge, so that no word is broken or pushed, and each sign stays where it is. `--edge`: where the bar ends as it begins; `--cut`, `--cut-end`: how much of it is not seen then, and in the end */
+.pmb-edge {
+  position: fixed;
+  z-index: 5;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--side-rule);
+  pointer-events: none;
+}
+[data-folds='out'] {
+  z-index: 4;
+}
+[data-folds] {
+  --fold: 300ms cubic-bezier(0.17, 0.17, 0.1, 1);
+  border-right-color: transparent !important;
+  --row: max(0px, 100% - var(--edge) + 24px);
+}
+[data-project-sidebar][data-folds][data-folds='in'] {
+  animation: pmb-in var(--fold) backwards;
+}
+[data-folds][data-folds][data-folds='out'] {
+  clip-path: inset(0 var(--cut) 0 0);
+  animation: pmb-out var(--fold) forwards;
+}
+[data-folds='in']
+  :is([data-navigation-search], [data-project-navigator] > nav > *, .pmb-place, .pmb-in, [data-sidebar-account], .pmb-halves) {
+  animation: pmb-row-in var(--fold) backwards;
+}
+[data-folds='out']
+  :is([data-navigation-search], [data-project-navigator] > nav > *, .pmb-place, .pmb-in, [data-sidebar-account], .pmb-halves) {
+  clip-path: inset(0 var(--row) 0 0 round 10px);
+  animation: pmb-row-out var(--fold) forwards;
+}
+/* the search and the name have a ground, their signs alone have none */
+[data-folds='in'][data-folds] :is([data-navigation-search], .pmb-halves) {
+  animation-name: pmb-row-in, pmb-bare-in;
+}
+[data-folds='out'][data-folds] :is([data-navigation-search], .pmb-halves) {
+  animation-name: pmb-row-out, pmb-bare-out;
+}
+[data-folds='in'] .pmb-house {
+  animation: pmb-bare-in var(--fold) backwards;
+}
+[data-folds='out'] .pmb-house {
+  animation: pmb-bare-out var(--fold) forwards;
+}
+[data-folds='in']
+  :is(
+    [data-navigation-search] > :not(svg),
+    [data-project-navigator] > :not(nav, [data-navigation-footer]),
+    [data-library-tools],
+    [data-navigation-page='library'] > span,
+    [data-project-navigator] > nav > * > span,
+    .pmb-place > span,
+    .pmb-in > span,
+    [data-sidebar-account] > span:last-child,
+    .pmb-house > :not([data-mark]),
+    .pmb-other,
+    .pmb-fold,
+    [data-project-sidebar-trigger],
+    [data-navigation-footer] > :last-child:not(.pmb-in, .pmb-last, :has([data-sidebar-account]))
+  ) {
+  animation: pmb-words-in 400ms 50ms cubic-bezier(0.17, 0.17, 0.1, 1) backwards;
+}
+[data-folds='out']
+  :is(
+    [data-navigation-search] > :not(svg),
+    [data-project-navigator] > :not(nav, [data-navigation-footer]),
+    [data-library-tools],
+    [data-navigation-page='library'] > span,
+    [data-project-navigator] > nav > * > span,
+    .pmb-place > span,
+    .pmb-in > span,
+    [data-sidebar-account] > span:last-child,
+    .pmb-house > :not([data-mark]),
+    .pmb-other,
+    .pmb-fold,
+    [data-navigation-footer] > :last-child:not(.pmb-in, .pmb-last, :has([data-sidebar-account]))
+  ) {
+  animation: pmb-words-out 60ms linear forwards; /* it is gone before the edge comes to it */
+}
+/* signing in is a word where there is room, and a sign where there is none */
+[data-folds] .pmb-in {
+  position: relative;
+}
+[data-folds] .pmb-in > svg {
+  position: absolute;
+  left: 12px;
+  display: block;
+  opacity: 0;
+}
+[data-folds='in'] .pmb-in > svg {
+  animation: pmb-sign-goes 400ms 50ms cubic-bezier(0.17, 0.17, 0.1, 1) backwards;
+}
+[data-folds='out'] .pmb-in > svg {
+  animation: pmb-sign-comes 60ms linear forwards;
+}
+@keyframes pmb-in {
+  from {
+    clip-path: inset(0 var(--cut) 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes pmb-out {
+  to {
+    clip-path: inset(0 var(--cut-end) 0 0);
+  }
+}
+@keyframes pmb-row-in {
+  from {
+    clip-path: inset(0 var(--row) 0 0 round 10px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 10px);
+  }
+}
+@keyframes pmb-row-out {
+  to {
+    clip-path: inset(0 calc(100% - 48px) 0 0 round 10px);
+  }
+}
+@keyframes pmb-bare-in {
+  from {
+    background-color: transparent;
+  }
+}
+@keyframes pmb-bare-out {
+  to {
+    background-color: transparent;
+  }
+}
+@keyframes pmb-words-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pmb-words-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pmb-sign-comes {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pmb-sign-goes {
+  from {
+    opacity: 1;
+  }
+}

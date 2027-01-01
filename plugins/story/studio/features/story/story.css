@@ -1,0 +1,1361 @@
+/*
+ * Story page. It lies in the workspace over the canvas, between the top bar, the chat and the edges (frame.css), and is built of the
+ * canvas's own classes (cw-rail, cw-side-panel, cw-bottom-controls, cw-menu-popover, cw-toast, cw-project-dialog); this file only adds
+ * what the canvas has no class for. Accent colours come from the theme variables, so a brand change follows automatically. Neutral
+ * greys repeat the canvas's own dark values.
+ */
+/* The red that carries white words: the accent alone gives them a contrast of 3.5, and small text needs 4.5. */
+:root {
+  --ps-fill: color-mix(in srgb, var(--cw-control-accent, #ff3a5e) 86%, black);
+}
+.ps-story {
+  --ps-beside: var(--chat-right-inset);
+  position: absolute;
+  z-index: 11;
+  inset: 0 var(--ps-beside) 0 var(--chat-left-inset);
+  outline: none;
+  background-color: #000000;
+  /* The canvas's dot grid, for the states drawn without the graph (empty, loading, error). */
+  background-image: radial-gradient(circle, #212121 1px, transparent 1.2px);
+  background-size: 18px 18px;
+  --ps-node-bg: #212121;
+  --ps-node-border: #ffffff1f;
+  --ps-line: #ffffff17;
+  --ps-muted: var(--settings-muted);
+  --ps-text: var(--settings-text);
+  --ps-input: var(--settings-input);
+  --ps-accent-soft: color-mix(in srgb, var(--cw-control-accent) 14%, transparent);
+  --ps-accent-line: color-mix(in srgb, var(--cw-control-accent) 45%, transparent);
+}
+.cw-workspace[data-story-chat="alone"] .ps-story {
+  inset: 0;
+}
+/* everything but the strip of the chat */
+.ps-story .react-flow {
+  position: absolute;
+  inset: 0;
+}
+/* the whole story: it comes closer when one goes into a scene, and is there again with the same view afterwards */
+.ps-map {
+  position: absolute;
+  inset: 0;
+  transition: opacity 180ms ease, transform 260ms cubic-bezier(0.2, 0.75, 0.25, 1), visibility 0s;
+}
+.ps-story[data-level="scene"] .ps-map,
+.ps-story[data-level="all"] .ps-map {
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s, 0s, 240ms;
+}
+.ps-story[data-level="scene"] .ps-map {
+  transform: scale(1.5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-map {
+    transition: none;
+  }
+}
+.ps-story[data-connecting="true"] .react-flow__pane,
+.ps-story[data-connecting="true"] .react-flow__node {
+  cursor: crosshair;
+}
+/* messages come under the checks chip, not over it */
+.ps-connect-hint {
+  position: absolute;
+  z-index: 30;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 5px 5px 12px;
+  border: 1px solid var(--ps-accent-line);
+  border-radius: 9px;
+  background: #282828;
+  color: #f6f6f6;
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: 0 6px 25px #0006;
+}
+.ps-connect-line {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 60;
+  pointer-events: none;
+}
+.ps-connect-line path {
+  fill: none;
+  stroke: var(--cw-control-accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+.ps-connect-line circle {
+  fill: var(--cw-control-accent);
+}
+.ps-story .ps-create-menu {
+  position: fixed;
+  z-index: 70;
+  min-width: 200px;
+}
+.ps-create-menu button svg {
+  color: #aaaaaa;
+}
+
+/* ---------------------------------------------------------------- nodes */
+.ps-node {
+  position: relative;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid var(--ps-node-border);
+  border-radius: 12px;
+  background: var(--ps-node-bg);
+  color: var(--ps-text);
+  font-size: 13px;
+  box-shadow: 0 10px 28px #0007;
+  transition: opacity 160ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.ps-node.is-lit {
+  border-color: #ffffff38;
+}
+.ps-node.is-dim {
+  opacity: 0.4;
+}
+.ps-node.has-problem {
+  border-color: var(--ps-accent-line);
+}
+.ps-node.is-selected {
+  border-color: var(--cw-control-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cw-control-accent) 12%, transparent), 0 10px 28px #0007;
+}
+/* the card the keyboard is on */
+.ps-story .react-flow__node:focus-visible {
+  outline: none;
+}
+.ps-story .react-flow__node:focus-visible > .ps-node {
+  outline: 2px solid #f6f6f6;
+  outline-offset: 3px;
+}
+/* changed by the assistant's last answer, until somebody has looked: the same quiet blue on the card and on its new words */
+.ps-story {
+  --ps-changed: #7cb0e8;
+}
+.ps-node.is-changed:not(.is-selected) {
+  border-color: color-mix(in srgb, var(--ps-changed) 75%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ps-changed) 14%, transparent), 0 10px 28px #0007;
+}
+.ps-changed-tag {
+  position: absolute;
+  top: -14px;
+  left: 10px;
+  padding: 1px 8px;
+  border-radius: 9px;
+  background: var(--ps-changed);
+  color: #0e1a26;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 18px;
+}
+.ps-changed {
+  padding: 11px 12px;
+  border: 1px solid color-mix(in srgb, var(--ps-changed) 40%, transparent);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--ps-changed) 7%, transparent);
+}
+.ps-changed > .ps-label {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--ps-changed);
+}
+.ps-changed .ps-text-button {
+  color: var(--ps-muted);
+}
+.ps-changed-text {
+  margin-top: 8px;
+}
+.ps-changed-text small {
+  color: var(--ps-muted);
+  font-size: 12px;
+}
+.ps-changed-text p {
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.ps-changed del {
+  margin-right: 2px;
+  color: #aaaaaa;
+  text-decoration-color: #d98a8a;
+}
+.ps-changed ins {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ps-changed) 26%, transparent);
+  color: #ffffff;
+  text-decoration: none;
+}
+.ps-choice {
+  border-width: 1.5px;
+  border-color: color-mix(in srgb, var(--cw-control-accent) 38%, transparent);
+  background: color-mix(in srgb, var(--cw-control-accent) 4%, var(--ps-node-bg));
+}
+.ps-rules {
+  border-style: dashed;
+}
+.ps-node-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 18px;
+  margin-bottom: 9px;
+}
+.ps-node-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+}
+.ps-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: #282828;
+  color: #f6f6f6;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ps-node-head .ps-badge {
+  display: block;
+  max-width: 72px;
+  overflow: hidden;
+  line-height: 18px;
+  text-overflow: ellipsis;
+}
+.ps-node-head .ps-badge svg {
+  display: inline-block;
+  margin-right: 3px;
+  vertical-align: -1px;
+}
+.ps-readonly-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--settings-hover);
+}
+.ps-badge.is-accent {
+  background: var(--ps-accent-soft);
+  color: var(--cw-control-accent-hover);
+}
+.ps-badge.is-positive {
+  background: var(--settings-positive-background);
+  color: var(--settings-positive);
+}
+.ps-start-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--settings-positive-background);
+  color: var(--settings-positive);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ps-start-tag svg {
+  fill: currentColor;
+}
+.ps-start-tag.is-compact {
+  padding: 2px 4px;
+}
+/* Pictures: drawn only once loaded, over the striped tile, so a slow or failed read never shows a broken image. */
+.ps-thumb {
+  position: relative;
+  overflow: hidden;
+  display: block;
+}
+.ps-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: ps-fade-in 180ms ease-out;
+}
+@keyframes ps-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+/* A scene that is only text: its name in up to two lines, then the text's first lines, on a card as large as the others. */
+.ps-scene[data-status="text"] {
+  height: 160px;
+}
+.ps-scene[data-status="text"] .ps-node-head {
+  align-items: flex-start;
+  height: auto;
+  min-height: 18px;
+  margin-bottom: 8px;
+}
+.ps-scene[data-status="text"] .ps-node-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 18px;
+  white-space: normal;
+}
+/* The one status chip of a scene: done in green, to-do in amber, unlinked in grey. */
+.ps-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 9px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: #282828;
+  color: #f6f6f6;
+  font-size: 13px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.ps-option.is-lit {
+  background: var(--ps-accent-soft);
+  color: #ffffff;
+}
+.ps-option.has-problem {
+  box-shadow: inset 0 0 0 1px var(--ps-accent-line);
+}
+.ps-letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: #343434;
+  color: #f6f6f6;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ps-option.is-lit .ps-letter,
+.ps-option-row.is-default .ps-letter {
+  background: var(--ps-fill);
+  color: #ffffff;
+}
+.ps-option-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ps-option-label.is-empty {
+  color: var(--ps-muted);
+  font-weight: 400;
+}
+.ps-default-tag {
+  margin-right: 8px;
+  padding: 1px 5px;
+  border: 1px solid #444444;
+  border-radius: 4px;
+  color: #aaaaaa;
+  font-size: 12px;
+  font-weight: 500;
+}
+.ps-rules .ps-option:last-of-type {
+  margin-bottom: 0;
+}
+.ps-ending {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0 12px;
+  border-color: color-mix(in srgb, var(--settings-positive) 32%, transparent);
+  background: var(--settings-positive-background);
+  color: var(--settings-positive);
+  font-weight: 650;
+}
+/* a dead end is no ending */
+.ps-ending.is-setback {
+  border-color: var(--ps-line);
+  background: #212121;
+  color: var(--ps-muted);
+}
+.ps-ending .ps-node-title {
+  font-size: 13px;
+}
+.ps-hidden-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+.ps-problem-badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #000000;
+  border-radius: 50%;
+  background: var(--ps-fill);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* zoomed out, a card says its name and its state large enough to read, over the same pictures; its size stays */
+.ps-story[data-far] .ps-scene :is(.ps-badge, .ps-start-tag, .ps-link-title, .ps-enter) {
+  display: none;
+}
+.ps-story[data-far] .ps-scene .ps-node-head {
+  height: 27px;
+  margin: 0;
+}
+.ps-story[data-far] .ps-scene .ps-node-title {
+  font-size: 21px;
+  line-height: 26px;
+}
+/* a text scene has room for its first words, larger too */
+.ps-story[data-far] .ps-scene[data-status="text"] {
+  padding-block: 10px;
+}
+.ps-story[data-far] .ps-scene[data-status="text"] .ps-node-head {
+  height: auto;
+  margin-bottom: 6px;
+}
+.ps-story[data-far] .ps-scene[data-status="text"] .ps-node-title {
+  font-size: 23px;
+}
+.ps-story[data-far] .ps-scene[data-status="text"] .ps-node-title {
+  line-height: 28px;
+}
+
+/* a choice, a branch and an ending too: what they are called and the ways on; the size of every row stays */
+.ps-story[data-far] :is(.ps-choice, .ps-rules, .ps-ending) .ps-node-title,
+.ps-story[data-far] .ps-option-label {
+  margin-block: -4px;
+  padding-block: 4px;
+  font-size: 18px;
+  line-height: 18px;
+}
+.ps-story[data-far] .ps-option-label {
+  font-size: 20px;
+}
+.ps-story[data-far] :is(.ps-choice, .ps-rules) .ps-badge,
+.ps-story[data-far] :is(.ps-default-tag, .ps-hidden-tag) {
+  display: none;
+}
+
+/* ports */
+.ps-story .react-flow__handle.ps-port {
+  width: 10px;
+  height: 10px;
+  min-width: 0;
+  min-height: 0;
+  border: 2px solid #676767;
+  border-radius: 50%;
+  background: #000000;
+}
+.ps-story .react-flow__handle.ps-port::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+.ps-story .react-flow__handle.ps-port.is-linked {
+  border-color: #aaaaaa;
+}
+.ps-story .react-flow__handle.ps-port.is-lit {
+  border-color: var(--cw-control-accent);
+  background: var(--cw-control-accent);
+}
+.ps-story .react-flow__handle.ps-port.connectingfrom {
+  border-color: var(--cw-control-accent);
+}
+.ps-story .react-flow__handle.ps-port-in {
+  opacity: 0;
+  pointer-events: none;
+}
+.ps-story .react-flow__handle.ps-port-head {
+  top: 23px;
+}
+.ps-story .react-flow__handle.ps-port-option {
+  right: -1px;
+}
+
+/* edges */
+.ps-story .react-flow__edge.ps-edge .react-flow__edge-path {
+  stroke: #565656;
+  stroke-width: 2;
+}
+.ps-story .react-flow__edge.ps-edge.is-lit .react-flow__edge-path {
+  stroke: var(--cw-control-accent);
+  stroke-width: 2.4;
+}
+.ps-story .react-flow__edge.ps-edge.is-dim {
+  opacity: 0.35;
+}
+.ps-story .react-flow__edge.ps-edge.selected .react-flow__edge-path {
+  stroke: var(--cw-control-highlight);
+}
+.ps-story .react-flow__connection-path {
+  stroke-dasharray: 6 5;
+}
+
+/* ---------------------------------------------------------------- right-hand panels */
+.ps-story .cw-side-panel.ps-panel {
+  width: 336px;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+.ps-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 14px 10px 10px 16px;
+}
+.ps-panel-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 650;
+}
+.ps-panel .ps-panel-close {
+  width: 28px;
+  height: 28px;
+  color: #8c8c8c;
+}
+.ps-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ps-panel > .ps-hint {
+  padding: 0 16px;
+  margin: -4px 0 10px;
+}
+.ps-panel section + section {
+  margin-top: 8px;
+}
+.ps-panel section h3 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #aaaaaa;
+}
+
+/* the player's choice screen (StoryInspector.tsx ChoicePreview) */
+.ps-preview.psp-root {
+  height: auto;
+  background: none;
+}
+.ps-preview .psp-stage {
+  border-radius: 12px;
+}
+.ps-preview :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* fields */
+.ps-inspector-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ps-field {
+  min-width: 0;
+}
+.ps-label {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--ps-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ps-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--ps-line);
+  border-radius: 8px;
+  background: var(--ps-input);
+  color: var(--ps-text);
+  font-size: 13px !important;
+}
+.ps-input:focus {
+  border-color: #aaaaaa;
+  outline: 1px solid #aaaaaa !important;
+}
+.ps-input:disabled {
+  opacity: 0.6;
+}
+.ps-input::placeholder {
+  color: #666666;
+}
+.ps-textarea {
+  padding: 8px 10px;
+  min-height: 58px;
+  line-height: 1.45;
+  resize: vertical;
+}
+/* a scene's text: as tall as what is written, from a few lines to about half the window */
+.ps-textarea.is-long {
+  min-height: 148px;
+  max-height: 46vh;
+  line-height: 1.6;
+  field-sizing: content;
+}
+.ps-hint {
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+  margin: 6px 0 0;
+  color: var(--ps-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.ps-hint.is-warning {
+  color: var(--settings-warning);
+}
+.ps-segmented {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--ps-line);
+  border-radius: 8px;
+  background: var(--ps-input);
+}
+.ps-segmented button {
+  flex: 1;
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #aaaaaa;
+  font-size: 13px !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ps-segmented button:hover:not(:disabled) {
+  color: var(--ps-text);
+}
+.ps-segmented button.is-active {
+  background: #414141;
+  color: #ffffff;
+  font-weight: 600;
+}
+.ps-segmented button:disabled {
+  cursor: default;
+}
+.ps-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ps-option-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 5px 3px 8px;
+  border: 1px solid var(--ps-line);
+  border-radius: 9px;
+  background: var(--ps-input);
+}
+.ps-way {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+/* what a case asks for and where it leads: beside each other while both fit */
+.ps-way-row.ps-option-row {
+  flex-wrap: wrap;
+  padding-right: 8px;
+}
+.ps-way-row.ps-option-row .ps-chip {
+  max-width: 100%;
+  margin-bottom: 4px;
+}
+.ps-way-label {
+  flex: 1 1 auto;
+  max-width: 100%;
+  padding: 5px 0;
+  overflow-wrap: anywhere;
+  color: var(--ps-text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+/* what the story says and no field changes */
+.ps-shown {
+  margin: 0;
+  padding-left: 9px;
+  border-left: 2px solid var(--ps-line);
+  color: #aaaaaa;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ps-field > .ps-shown + .ps-shown {
+  margin-top: 6px;
+}
+.ps-option-row.is-default {
+  border-color: var(--ps-accent-line);
+}
+.ps-option-row .ps-chip {
+  flex: none;
+  max-width: 38%;
+  font-weight: 600;
+}
+.ps-option-input.ps-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 28px;
+  height: 28px;
+  margin-left: 2px;
+  padding: 0 6px;
+  border-color: transparent;
+  background: transparent;
+}
+.ps-option-input.ps-input:hover:not(:disabled) {
+  border-color: var(--ps-line);
+}
+.ps-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #aaaaaa;
+  cursor: pointer;
+}
+.ps-icon-button:hover:not(:disabled) {
+  background: #ffffff10;
+  color: var(--ps-text);
+}
+.ps-radio {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  color: var(--ps-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.ps-radio input,
+.ps-toggle-row input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.ps-radio-dot {
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid #8c8c8c;
+  border-radius: 50%;
+}
+.ps-radio.is-checked {
+  color: var(--ps-text);
+}
+.ps-radio.is-checked .ps-radio-dot {
+  border: 4px solid var(--cw-control-accent);
+  background: #ffffff;
+}
+.ps-radio input:focus-visible + .ps-radio-dot,
+.ps-toggle-row input:focus-visible + .ps-switch {
+  outline: 2px solid #aaaaaa;
+  outline-offset: 2px;
+}
+.ps-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 62%;
+  height: 24px;
+  padding: 0 7px 0 5px;
+  border: 0;
+  border-radius: 6px;
+  background: #282828;
+  color: #aaaaaa;
+  font-size: 12px !important;
+  cursor: pointer;
+}
+.ps-chip:hover {
+  color: var(--ps-text);
+  background: #282828;
+}
+.ps-chip .ps-badge {
+  height: 16px;
+  font-size: 10px;
+}
+.ps-chip-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-unlinked {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--settings-warning);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ps-text-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cw-control-accent-hover);
+  font-size: 12px !important;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ps-text-button.is-warning {
+  flex: none;
+  color: var(--settings-warning);
+}
+.ps-text-button.is-quiet {
+  color: var(--ps-muted);
+  font-weight: 500;
+}
+.ps-text-button:hover {
+  text-decoration: underline;
+}
+.ps-add-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  border: 1px dashed #444444;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ps-muted);
+  font-size: 12px !important;
+  cursor: pointer;
+}
+.ps-add-row:hover:not(:disabled) {
+  border-color: #6b6b6b;
+  color: var(--ps-text);
+}
+.ps-add-row:disabled {
+  cursor: default;
+}
+.ps-readonly-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--ps-line);
+  border-radius: 8px;
+  background: var(--ps-input);
+  color: var(--ps-text);
+  font-size: 13px !important;
+  text-align: left;
+  cursor: pointer;
+}
+.ps-readonly-field:hover {
+  border-color: #ffffff2a;
+}
+.ps-next-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+.ps-next-row .ps-chip {
+  max-width: 80%;
+}
+.ps-ghost-button {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--ps-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ps-text);
+  font-size: 13px !important;
+  cursor: pointer;
+}
+.ps-ghost-button:hover {
+  background: var(--settings-hover);
+}
+.ps-ghost-button.is-danger {
+  color: var(--settings-negative);
+}
+.ps-delete {
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.ps-start-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: var(--settings-positive);
+  font-size: 12px;
+}
+.ps-start-note svg {
+  fill: currentColor;
+}
+.ps-toggle-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--ps-line);
+  border-radius: 9px;
+  background: var(--ps-input);
+  cursor: pointer;
+}
+.ps-toggle-title {
+  display: block;
+  color: var(--ps-text);
+  font-size: 13px;
+}
+.ps-toggle-row .ps-hint {
+  display: block;
+  margin-top: 3px;
+}
+.ps-switch {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 15px;
+  border-radius: 8px;
+  background: var(--cw-control-track);
+  transition: background 140ms ease;
+}
+.ps-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--cw-control-thumb);
+  transition: transform 140ms ease;
+}
+input:checked + .ps-switch {
+  background: var(--cw-control-accent);
+}
+input:checked + .ps-switch::after {
+  transform: translateX(11px);
+}
+
+/* checks and versions */
+.ps-check-list,
+.ps-passed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ps-check {
+  display: flex;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid #ffffff12;
+  border-radius: 11px;
+  background: #ffffff06;
+}
+.ps-check.is-error {
+  border-color: color-mix(in srgb, var(--cw-control-accent) 30%, transparent);
+  background: color-mix(in srgb, var(--cw-control-accent) 7%, transparent);
+}
+.ps-check-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--settings-warning);
+  font-size: 11px;
+  font-weight: 700;
+}
+.ps-check.is-error .ps-check-mark {
+  background: var(--ps-fill);
+  color: #ffffff;
+}
+.ps-check-body {
+  min-width: 0;
+}
+.ps-check-body p {
+  margin: 1px 0 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ps-check-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ps-small-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid #ffffff1c;
+  border-radius: 7px;
+  background: #ffffff08;
+  color: var(--ps-text);
+  font-size: 12px !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ps-small-button:hover:not(:disabled) {
+  background: #ffffff12;
+}
+.ps-small-button.is-primary {
+  border-color: var(--ps-accent-line);
+  color: var(--cw-control-highlight);
+}
+.ps-small-button:disabled {
+  cursor: default;
+}
+.ps-passed-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #f6f6f6;
+  font-size: 13px;
+}
+.ps-passed-list svg {
+  color: var(--settings-positive);
+}
+.ps-skeleton-graph i,
+.ps-skeleton-rail {
+  display: block;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #212121 0%, #282828 50%, #212121 100%);
+  background-size: 200% 100%;
+  animation: ps-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes ps-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-skeleton-graph i,
+  .ps-skeleton-rail {
+    animation: none;
+  }
+}
+.ps-empty-note {
+  margin: 0 0 10px;
+  color: var(--ps-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------- page states */
+.ps-state-card {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: min(600px, calc(100% - 48px));
+  padding: 32px 32px 28px;
+  border: 1px solid #ffffff15;
+  border-radius: 10px;
+  background: #212121;
+  box-shadow: 0 30px 100px #0007;
+  text-align: center;
+}
+.ps-story:not([data-right-panel="none"]) .ps-state-card {
+  left: calc((100% - 356px) / 2);
+  width: min(600px, calc(100% - 420px));
+}
+.ps-state-card h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 600;
+}
+.ps-state-card > p {
+  margin: 0 auto 4px;
+  max-width: 500px;
+  color: #aaaaaa;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.ps-state-card > .ps-hint {
+  justify-content: center;
+  margin-top: 14px;
+}
+.ps-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: var(--ps-accent-soft);
+  color: var(--cw-control-accent-hover);
+}
+.ps-state-icon.is-error {
+  background: var(--settings-negative-background);
+  color: var(--settings-negative);
+}
+.ps-state-icon.is-warning {
+  background: var(--settings-warning-background);
+  color: var(--settings-warning);
+}
+.ps-state-card .ps-primary-button {
+  margin-top: 18px;
+}
+.ps-primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ps-fill);
+  color: var(--cw-control-on-accent);
+  font-size: 13px !important;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ps-primary-button:hover {
+  background: color-mix(in srgb, var(--ps-fill) 88%, black);
+}
+.ps-story .ps-primary-button:disabled {
+  opacity: 1;
+  background: #282828;
+  color: #aaaaaa;
+  cursor: default;
+}
+.ps-skeleton {
+  position: absolute;
+  inset: 0;
+}
+.ps-skeleton-rail {
+  position: absolute;
+  left: 14px;
+  top: 82px;
+  width: 104px;
+  height: 238px;
+  border-radius: 12px;
+}
+.ps-skeleton-graph {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 900px;
+  height: 330px;
+  transform: translate(-50%, -50%);
+}
+.ps-skeleton-graph i {
+  position: absolute;
+  border-radius: 12px;
+}
+.ps-skeleton-graph .is-scene {
+  width: 196px;
+  height: 160px;
+  left: 0;
+  top: 85px;
+}
+.ps-skeleton-graph .is-choice {
+  width: 220px;
+  height: 180px;
+  left: 240px;
+  top: 75px;
+}
+.ps-skeleton-graph .is-scene.is-up {
+  left: 504px;
+  top: 0;
+}
+.ps-skeleton-graph .is-scene.is-down {
+  left: 504px;
+  top: 190px;
+}
+.ps-skeleton-graph .is-ending {
+  width: 140px;
+  height: 44px;
+  left: 760px;
+  top: 143px;
+}
+.ps-skeleton-label {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 200px);
+  transform: translateX(-50%);
+  color: #6c6c6c;
+  font-size: 12px;
+}
+
+/* ---------------------------------------------------------------- scene source (inspector) */
+.ps-picker-row > .ps-thumb {
+  flex-shrink: 0;
+  border-radius: 5px;
+  background: repeating-linear-gradient(135deg, #ffffff07 0 6px, transparent 6px 12px), #212121;
+}
+.ps-spinner {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  border: 2px solid #ffffff2e;
+  border-top-color: var(--cw-control-accent);
+  border-radius: 50%;
+  animation: ps-spin 0.8s linear infinite;
+}
+@keyframes ps-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ps-picker-list {
+  display: grid;
+  gap: 2px;
+  max-height: min(300px, 38vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ps-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ps-text);
+  text-align: left;
+  cursor: pointer;
+}
+.ps-picker-row:hover {
+  background: var(--settings-hover);
+}
+.ps-picker-row.is-current {
+  background: var(--ps-accent-soft);
+}
+.ps-picker-row:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #aaaaaa;
+}
+.ps-picker-row > .ps-thumb.is-landscape {
+  width: 48px;
+  height: 27px;
+}
+.ps-picker-row > .ps-thumb.is-portrait {
+  width: 27px;
+  height: 48px;
+}
+.ps-picker-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.ps-picker-text b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ps-picker-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--ps-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ps-picker-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  color: var(--cw-control-accent-hover);
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-spinner {
+    animation-duration: 2.4s;
+  }
+  .ps-thumb img {
+    animation: none;
+  }
+}
+
+.ps-check-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+}
+.ps-check-line input {
+  accent-color: var(--cw-control-accent);
+}

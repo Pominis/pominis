@@ -1,0 +1,2364 @@
+/*
+ * Story player (StoryPlayer.tsx). Sizes come from the v1_play mockup's phone
+ * (322 px wide = unit 1) and scale with --psp-u, set from the stage size.
+ * Text never goes below a readable floor (max(…px, …)) on small stages such
+ * as a landscape phone in a panel. Theme hooks (all optional, with fallbacks): --psp-accent, --psp-walked (what was played, on the bar), --psp-font,
+ * --psp-serif, --psp-backdrop, --psp-text, --psp-card-bg, --psp-focus.
+ * Nothing here depends on Studio class names.
+ */
+
+.psp-root {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--psp-backdrop, #000);
+  color: var(--psp-text, #fff);
+  font-family: var(
+    --psp-font,
+    -apple-system,
+    BlinkMacSystemFont,
+    var(--psp-han, "PingFang SC"),
+    "SF Pro Text",
+    "Helvetica Neue",
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+/* Chinese signs are drawn otherwise in Japan, in Korea and where the traditional ones are written; Korean keeps its words whole */
+:is(.psp-root, .pw-app):lang(ja) {
+  --psp-han: "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", "Noto Sans JP";
+  --psp-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Serif JP", serif;
+}
+:is(.psp-root, .pw-app):is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK), :lang(zh-MO)) {
+  --psp-han: "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", "Noto Sans TC";
+  --psp-serif: "Songti TC", "PMingLiU", "Noto Serif CJK TC", "Noto Serif TC", serif;
+}
+:is(.psp-root, .pw-app):lang(ko) {
+  --psp-han: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR";
+  --psp-serif: "AppleMyungjo", "Nanum Myeongjo", "Batang", "Noto Serif CJK KR", "Noto Serif KR", serif;
+  word-break: keep-all;
+}
+/* a word of the player that nobody has translated is English, and begins at its own side */
+[dir="rtl"] :is(.pw-found, .pw-rotate span, .psm-head p, .psm-hint, .psm-depends, .psm-tag, .psp-remarks h3, .psp-hint) {
+  unicode-bidi: plaintext;
+}
+/* signs that hang together or stand high (languages.ts): no space between them, and room between the lines */
+[data-script="tall"] :is([class^="psp-"], [class^="pw-"], [class^="psm-"]) {
+  letter-spacing: 0;
+}
+[data-script="tall"] :is(.psp-card-title, .psp-prompt, .psp-option, .psp-end-title, .psp-door, .pw-cover-title, .pw-end-title, .pw-door) {
+  line-height: 1.5;
+}
+
+/* for whoever comes to the player by the Tab key; not around a film somebody watches and stops with the space bar */
+.psp-root[data-tabbed]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--psp-focus, #fff);
+}
+
+.psp-root *,
+.psp-root *::before,
+.psp-root *::after {
+  box-sizing: border-box;
+}
+
+.psp-stage {
+  --psp-u: 1;
+  /* under white words: the accent alone gives them a contrast of 3.5 */
+  --psp-fill: var(--psp-accent-fill, var(--psp-accent, #e02a4c));
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  background: #000;
+  isolation: isolate;
+  cursor: default;
+}
+
+/* ---------------------------------------------------------------- media */
+
+.psp-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* on a long phone the picture is not as high as the page: it runs out into what lies behind it (layout.ts fillBox) */
+.psp-stage[data-runs-out] :is(.psp-media, .psp-pictures) {
+  bottom: auto;
+  height: var(--psp-picture);
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 64px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 64px), transparent);
+}
+
+.psp-media video,
+.psp-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+  pointer-events: none;
+}
+
+.psp-media video[data-role="front"] {
+  z-index: 2;
+  visibility: visible;
+}
+
+/* Rendered right behind the front picture until its first frame is ready. */
+.psp-media video[data-role="incoming"] {
+  z-index: 1;
+  visibility: visible;
+}
+
+.psp-media video[data-role="leaving"],
+.psp-media video[data-role="preload"],
+.psp-media video[data-role="free"] {
+  z-index: 0;
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------- card (a scene shown as text) */
+
+.psp-card {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--psp-u) * 20px);
+  padding: 12% calc(var(--psp-u) * 28px) 18%;
+  background: radial-gradient(120% 70% at 50% 35%, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 70%), var(--psp-card-bg, #141317);
+  text-align: center;
+}
+
+.psp-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--psp-u) * 12px);
+  min-height: 0;
+  max-width: calc(var(--psp-u) * 300px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transition: opacity 180ms ease;
+  /* a long scene scrolls: its last rows fade, so that one sees there is more */
+  padding-bottom: calc(var(--psp-u) * 22px);
+  mask-image: linear-gradient(#000 calc(100% - var(--psp-u) * 26px), transparent);
+}
+
+.psp-stage[data-orientation="landscape"] .psp-card-body {
+  max-width: calc(var(--psp-u) * 480px);
+}
+
+.psp-card-body[data-turned] {
+  mask-image: linear-gradient(transparent, #000 calc(var(--psp-u) * 20px), #000 calc(100% - var(--psp-u) * 26px), transparent);
+}
+
+/* the options of a choice are read now: text behind text helps nobody */
+.psp-card[data-behind="true"] .psp-card-body {
+  opacity: 0;
+}
+
+.psp-card-title {
+  margin: 0;
+  font-family: var(--psp-serif, "Songti SC", "STSong", Georgia, serif);
+  font-size: calc(var(--psp-u) * 22px);
+  font-weight: 600;
+  line-height: 1.3;
+  color: #fff;
+}
+
+.psp-card-text[data-long] {
+  align-self: stretch;
+  text-align: start;
+}
+
+.psp-card-text {
+  display: grid;
+  gap: calc(var(--psp-u) * 11px);
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: max(12px, calc(var(--psp-u) * 14.5px));
+  line-height: 1.65;
+}
+
+.psp-card-text p {
+  margin: 0;
+}
+
+.psp-card-text p[data-kind="said"] {
+  color: #fff;
+  line-height: 1.5;
+}
+
+/* a story in words alone: the words are what one looks at, so they are larger, what is told is as bright as what is said, and they come one line after the other */
+.psp-root[data-words] {
+  background: radial-gradient(130% 75% at 50% 28%, hsl(var(--psp-hue) 34% 17%), hsl(var(--psp-hue) 30% 7%) 82%);
+}
+/* one ground from edge to edge, also on a wide screen; there is no picture to darken */
+.psp-root[data-words] :is(.psp-stage, .psp-card) {
+  background: none;
+}
+.psp-root[data-words] .psp-shade {
+  display: none;
+}
+.psp-root[data-words] .psp-card-body {
+  max-width: calc(var(--psp-u) * 322px);
+}
+.psp-root[data-words] .psp-stage[data-orientation="landscape"] .psp-card-body {
+  max-width: calc(var(--psp-u) * 520px);
+}
+.psp-root[data-words] .psp-card-text {
+  font-size: max(13px, calc(var(--psp-u) * 16px));
+}
+.psp-root[data-words] .psp-card-text p:not([data-kind]) {
+  color: rgba(255, 255, 255, 0.9);
+}
+.psp-root[data-words] .psp-card-text b {
+  font-size: max(10px, calc(var(--psp-u) * 12px));
+}
+.psp-root[data-words]:not([data-reduced-motion]) .psp-card:not([data-behind]) .psp-card-text p {
+  animation: psp-word-in 480ms calc(min(var(--n), 9) * 110ms) ease-out backwards;
+}
+@keyframes psp-word-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* what is seen or told, as on the Studio's board */
+.psp-card-text p:not([data-kind]) {
+  font-family: var(--psp-serif, "Songti SC", "STSong", Georgia, serif);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.psp-card-text b {
+  display: block;
+  font-size: max(10px, calc(var(--psp-u) * 11px));
+  font-weight: 600;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--psp-accent, #ff3b5c) 62%, #fff);
+}
+
+/* ---------------------------------------------------------------- pictures, read line by line */
+
+.psp-pictures {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+/* it fills the stage: what does not fit its shape is cut off at both sides alike */
+.psp-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+/* slow moves (PictureLayer.tsx says which): 2 % of the width a second, and slower when a line stands for long */
+.psp-picture[data-move="in"] {
+  animation: psp-push 18s both;
+}
+.psp-picture[data-move="drift"] {
+  animation: psp-drift 12s both;
+}
+.psp-picture[data-move="out"] {
+  animation: psp-pull 12s both;
+}
+.psp-stage[data-paused="true"] .psp-picture {
+  animation-play-state: paused;
+}
+.psp-picture[data-dissolve="true"][data-move="in"] {
+  animation: psp-fade-in 400ms linear both, psp-push 18s both;
+}
+.psp-picture[data-dissolve="true"][data-move="drift"] {
+  animation: psp-fade-in 400ms linear both, psp-drift 12s both;
+}
+.psp-picture[data-dissolve="true"][data-move="out"] {
+  animation: psp-fade-in 400ms linear both, psp-pull 12s both;
+}
+
+/* a picture that moves: its first frame, and the video over it as soon as that has shown one */
+.psp-picture[data-moving] > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.psp-picture > video:not([data-seen]),
+.psp-picture[data-ahead] {
+  opacity: 0;
+}
+.psp-picture[data-moving][data-dissolve="true"] {
+  animation: psp-fade-in 400ms linear both;
+}
+.psp-picture[data-moving][data-over="true"] {
+  animation: psp-push 18s both;
+}
+
+.psp-line {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--psp-u) * 2px);
+  min-height: 0;
+  max-height: 100%;
+  margin: 0 calc(var(--psp-u) * 24px);
+}
+
+.psp-stage[data-orientation="landscape"] .psp-line {
+  width: min(calc(100% - var(--psp-u) * 48px), calc(var(--psp-u) * 520px));
+  margin: 0 auto;
+}
+
+/* the last words go before the cut to a clip (WORDS_GO_SECONDS) */
+.psp-line[data-state="leaving"] {
+  opacity: 0;
+  transition: opacity 360ms ease-out;
+}
+
+.psp-line-text {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  outline: none;
+}
+
+.psp-line-name,
+.psp-line-words {
+  margin: 0;
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+}
+
+.psp-line-name {
+  margin-bottom: calc(var(--psp-u) * 4px);
+  font-size: max(11px, calc(var(--psp-u) * 13px));
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  opacity: 0.74;
+}
+
+/* Chinese and Japanese (phrases.ts): a clause goes into the next row as a whole, and breaks only between words */
+.psp-words {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.psp-clause {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.psp-line-words {
+  overflow-wrap: anywhere;
+  /* no last character alone in a row of its own */
+  text-wrap: balance;
+  font-size: max(13px, calc(var(--psp-u) * 17px));
+  line-height: 1.6;
+}
+
+/* nobody says it: the voice of the book */
+.psp-line-words:first-child {
+  font-family: var(--psp-serif, "Songti SC", "STSong", Georgia, serif);
+}
+
+.psp-line-turn {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: calc(var(--psp-u) * 6px);
+  height: max(32px, calc(var(--psp-u) * 34px));
+  margin-inline-end: calc(var(--psp-u) * -8px);
+}
+
+.psp-line-turn button {
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.6)); /* also where no words darken the picture */
+  display: grid;
+  place-items: center;
+  width: max(36px, calc(var(--psp-u) * 38px));
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  font-size: calc(var(--psp-u) * 21px);
+  opacity: 0.5;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.psp-line-turn button:hover {
+  opacity: 0.9;
+}
+
+.psp-line-turn button:focus-visible {
+  outline: 2px solid var(--psp-focus, #fff);
+  outline-offset: -3px;
+  opacity: 1;
+}
+
+.psp-line-on:not([data-auto]) .psp-icon {
+  animation: psp-nod 1.8s ease-in-out infinite;
+}
+
+.psp-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: max(11px, calc(var(--psp-u) * 12px));
+  opacity: 0.5;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.psp-auto[aria-pressed="true"],
+.psp-auto:hover {
+  opacity: 1;
+}
+
+.psp-line-turn .psp-auto {
+  display: inline-flex;
+  width: auto;
+  margin-inline: calc(var(--psp-u) * -8px) auto;
+  padding: 0 8px;
+  font-size: max(11px, calc(var(--psp-u) * 12px));
+}
+
+.psp-line-turn .psp-auto[aria-pressed="true"] {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------- shade and header */
+
+.psp-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(rgba(0, 0, 0, 0.25) 0, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.86) 82%);
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+.psp-shade[data-on="true"] {
+  opacity: 1;
+  transition-duration: 240ms;
+}
+
+.psp-stage[data-orientation="landscape"] .psp-shade {
+  background: linear-gradient(rgba(0, 0, 0, 0.3) 0, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.82) 88%);
+}
+
+/* a question over a wide picture: its sentence stands higher than a line, so the dark begins higher, softly */
+.psp-stage[data-orientation="landscape"] .psp-shade[data-under="options"] {
+  background: linear-gradient(rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0.42) 46%, rgba(0, 0, 0, 0.72) 66%, rgba(0, 0, 0, 0.88));
+}
+
+/* under lines of text; it stays while the lines change */
+.psp-shade[data-under="line"] {
+  background: linear-gradient(rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0.62) 66%, rgba(0, 0, 0, 0.88) 88%);
+}
+
+/* options that stand on the picture: only the question below needs it */
+.psp-shade[data-under="question"] {
+  background: linear-gradient(rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.72) 84%);
+}
+
+.psp-header {
+  position: absolute;
+  z-index: 3;
+  /* under the band a phone app keeps for its own buttons */
+  top: calc(12% + var(--psp-u) * 8px);
+  left: calc(var(--psp-u) * 22px);
+  right: calc(var(--psp-u) * 22px);
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--psp-u) * 12px);
+  font-size: max(10px, calc(var(--psp-u) * 12.5px));
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  animation: psp-fade-in 180ms ease-out both;
+}
+
+.psp-header-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------------------------------------------------------------- zone between the safe bands */
+
+.psp-zone {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  top: 12%;
+  /* the bar has the foot, and what one reads and presses stands right above it */
+  bottom: max(9%, 60px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: calc(var(--psp-u) * 8px);
+  pointer-events: none;
+}
+
+.psp-stage[data-orientation="landscape"] .psp-zone {
+  bottom: max(7%, 60px);
+}
+
+.psp-zone > * {
+  pointer-events: auto;
+}
+
+.psp-choice-slot:empty {
+  display: none;
+}
+
+/* six long options are higher than a small phone: they scroll, under the header and under the question */
+.psp-choice-slot {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100% - var(--psp-u) * 48px);
+}
+
+/* ---------------------------------------------------------------- captions */
+
+.psp-caption {
+  flex: none;
+  margin: 0 calc(var(--psp-u) * 22px) calc(var(--psp-u) * 12px);
+  text-align: center;
+  text-wrap: balance;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.psp-caption > span {
+  padding: 0.12em 0.45em;
+  border-radius: calc(var(--psp-u) * 4px);
+  background: rgba(0, 0, 0, 0.58);
+  color: #fff;
+  font-size: max(11px, calc(var(--psp-u) * 15px));
+  line-height: 1.55;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.psp-caption[data-line="true"] {
+  margin: 0 calc(var(--psp-u) * 24px) calc(var(--psp-u) * 30px);
+  text-align: start;
+}
+
+.psp-caption[data-line="true"] > span {
+  padding: 0;
+  background: none;
+  font-size: max(13px, calc(var(--psp-u) * 17px));
+  line-height: 1.6;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+}
+
+/* where somebody has put it in Cut */
+.psp-caption[data-placed="true"] {
+  position: absolute;
+  z-index: 4;
+  margin: 0;
+  transition: bottom 160ms ease, transform 160ms ease;
+}
+/* the bar is there: the words are above its line and the knob on it, for as long */
+.psp-root:is([data-bar="on"], :has(.psp-bar:is([data-held], :focus-within))) .psp-stage {
+  --psp-clear: calc(var(--psp-foot, 0px) + 12px);
+}
+
+/* ---------------------------------------------------------------- choice overlay */
+
+.psp-choice {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  animation: psp-fade-in 180ms ease-out both;
+}
+
+.psp-choice[data-state="leaving"] {
+  animation: psp-fade-out 180ms ease-in both;
+  pointer-events: none;
+}
+
+.psp-prompt {
+  flex: none;
+  margin: 0 calc(var(--psp-u) * 22px) calc(var(--psp-u) * 16px);
+  font-family: var(--psp-serif, "Songti SC", "STSong", Georgia, serif);
+  font-size: max(13px, calc(var(--psp-u) * 21px));
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+
+.psp-stage[data-orientation="landscape"] .psp-prompt {
+  margin-inline: 6%;
+  font-size: max(19px, calc(var(--psp-picture) * 0.056));
+  font-weight: 600;
+}
+
+/* the format allows 200 characters */
+.psp-prompt[data-long="true"] {
+  font-size: max(12.5px, calc(var(--psp-u) * 16px));
+}
+.psp-stage[data-orientation="landscape"] .psp-prompt[data-long="true"] {
+  font-size: max(16px, calc(var(--psp-picture) * 0.042));
+}
+
+.psp-options {
+  display: grid;
+  grid-auto-rows: max-content;
+  gap: calc(var(--psp-u) * 12px);
+  min-height: 0;
+  /* room for the focus ring, which a scrolling box would cut */
+  margin: -6px calc(var(--psp-u) * 22px - 6px);
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.psp-options::-webkit-scrollbar {
+  display: none;
+}
+
+.psp-stage[data-orientation="landscape"] .psp-options:is([data-count="5"], [data-count="6"]) {
+  grid-template-rows: repeat(2, minmax(max-content, 1fr));
+}
+
+/* two answers stand apart, each a good third of the picture: the middle, where the hands and the faces are, stays free */
+.psp-stage[data-orientation="landscape"] .psp-options {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: calc(var(--psp-u) * 12px) 1.5%;
+  width: 94%;
+  margin: -6px auto;
+}
+.psp-stage[data-orientation="landscape"] .psp-options[data-count="1"] {
+  width: 38%;
+}
+.psp-stage[data-orientation="landscape"] .psp-options[data-count="2"] {
+  gap: 14%;
+  width: 86%;
+}
+.psp-stage[data-orientation="landscape"] .psp-option {
+  min-height: max(44px, calc(var(--psp-picture) * 0.13));
+  font-size: max(13px, calc(var(--psp-picture) * 0.036));
+}
+
+.psp-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(44px, calc(var(--psp-u) * 50px));
+  margin: 0;
+  padding: calc(var(--psp-u) * 6px) calc(var(--psp-u) * 40px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  font: inherit;
+  font-size: max(11.5px, calc(var(--psp-u) * 15.5px));
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+/* four and more in portrait: closer together, so that all of them are in sight; wherever a finger is used as high as one, also on a phone on its side */
+.psp-stage[data-orientation="portrait"] .psp-options:is([data-count="4"], [data-count="5"], [data-count="6"]) {
+  gap: calc(var(--psp-u) * 7px);
+}
+
+.psp-stage[data-orientation="portrait"] .psp-options:is([data-count="4"], [data-count="5"], [data-count="6"]) .psp-option {
+  min-height: calc(var(--psp-u) * 34px);
+  padding-block: calc(var(--psp-u) * 3px);
+  border-radius: 10px;
+  font-size: max(11.5px, calc(var(--psp-u) * 13.5px));
+}
+@media (pointer: coarse) {
+  .psp-stage[data-orientation="portrait"] .psp-options:is([data-count="4"], [data-count="5"], [data-count="6"]) .psp-option {
+    min-height: 44px;
+  }
+}
+
+.psp-option:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.psp-option:active {
+  transform: scale(0.985);
+}
+
+.psp-option:focus-visible {
+  outline: 2px solid var(--psp-focus, #fff);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.45);
+}
+
+.psp-option[data-picked="true"] {
+  background: var(--psp-fill);
+  border-color: var(--psp-fill);
+}
+
+/* the answer stands alone for its moment: the question and the others are over, and what they lay on is seen again */
+.psp-choice :is(.psp-prompt, .psp-option) {
+  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease, opacity 140ms ease;
+}
+.psp-choice:has(.psp-option[data-picked="true"]) :is(.psp-prompt, .psp-option:not([data-picked="true"])) {
+  opacity: 0;
+}
+
+/* the last seconds: this one will be taken when nobody takes another */
+.psp-option[data-soon="true"] {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.3);
+  animation: psp-soon 1s ease-in-out infinite;
+}
+
+/* which key takes it: only where there are keys */
+.psp-option-key {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .psp-option-key {
+    position: absolute;
+    inset-inline-start: calc(var(--psp-u) * 16px);
+    display: block;
+    font-size: 0.86em;
+    font-weight: 500;
+    opacity: 0.55;
+  }
+  .psp-option[data-place] .psp-option-key {
+    position: static;
+    margin-inline-end: 0.6em;
+  }
+}
+
+/* one line back, on, skip: they point to where one reads on */
+.psp-root[dir="rtl"] .psp-line-turn .psp-icon {
+  transform: scaleX(-1);
+}
+
+.psp-option-body {
+  position: relative;
+  min-width: 0;
+}
+
+.psp-option-label {
+  display: block;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* An option that stands on the picture: as large as its text, never smaller than a thumb. `left` and `top` are its middle
+   between the safe bands (views.ts); it is placed against .psp-zone, the box with a position around it. */
+.psp-choice:not([data-crowded]) .psp-option[data-place] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  min-width: 56px;
+  min-height: max(48px, calc(var(--psp-picture) * 0.085)) !important;
+  max-width: min(62%, calc(var(--psp-u) * 240px));
+  padding: calc(var(--psp-u) * 6px) calc(var(--psp-u) * 26px);
+  border-radius: 10px;
+  background: rgba(20, 19, 23, 0.62);
+  transform: translate(-50%, -50%);
+}
+.psp-stage[data-orientation="landscape"]:not([data-room]) .psp-choice:not([data-crowded]) .psp-option[data-place] {
+  font-size: max(15px, calc(var(--psp-picture) * 0.042));
+}
+.psp-choice:not([data-crowded]) .psp-option[data-place]:is(:hover, :active) {
+  background: rgba(20, 19, 23, 0.78);
+}
+.psp-choice:not([data-crowded]) .psp-option[data-place][data-picked="true"] {
+  background: var(--psp-fill);
+}
+.psp-choice[data-placed="all"]:not([data-crowded]) .psp-options {
+  height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.psp-option .psp-icon {
+  position: relative;
+  margin-inline-end: calc(var(--psp-u) * 7px);
+}
+
+.psp-option[data-locked="true"] {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.62);
+  cursor: default;
+}
+
+.psp-option[data-locked="true"]:active {
+  transform: none;
+}
+
+/* Picked in an earlier viewing: said, and no more than that. */
+.psp-option-before {
+  display: block;
+  margin-top: 0.1em;
+  font-size: 0.7em;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.psp-option-locked {
+  display: block;
+  margin-top: 0.15em;
+  font-size: 0.78em;
+  font-weight: 500;
+}
+
+/* the time for an answer: across the picture, from both ends to the middle */
+.psp-timer {
+  flex: none;
+  height: max(3px, calc(var(--psp-u) * 3px));
+  margin: 0 4% calc(var(--psp-u) * 14px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.26); /* all of the time there was */
+}
+.psp-timer > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+}
+
+/* what a pick has to say, for a moment */
+.psp-notice {
+  position: absolute;
+  z-index: 5;
+  top: calc(12% + var(--psp-u) * 34px);
+  left: 50%;
+  max-width: calc(100% - var(--psp-u) * 44px);
+  margin: 0;
+  padding: calc(var(--psp-u) * 7px) calc(var(--psp-u) * 14px);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: max(11px, calc(var(--psp-u) * 13px));
+  line-height: 1.4;
+  text-align: center;
+  transform: translateX(-50%);
+  width: max-content;
+  pointer-events: none;
+  animation: psp-fade-in 180ms ease-out both;
+}
+
+/* for those who hear the page */
+.psp-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.psp-hint {
+  margin: calc(var(--psp-u) * 12px) calc(var(--psp-u) * 22px) 0;
+  text-align: center;
+  font-size: max(10px, calc(var(--psp-u) * 12px));
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------------------------------------------------------------- safe-area guide */
+
+.psp-safe {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.psp-safe-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-linear-gradient(-45deg, rgba(255, 196, 0, 0.16) 0 8px, rgba(255, 196, 0, 0.08) 8px 16px);
+  color: rgba(255, 226, 140, 0.95);
+  font-size: max(9px, calc(var(--psp-u) * 10.5px));
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.psp-safe-top {
+  top: 0;
+  height: 12%;
+  border-bottom: 1px dashed rgba(255, 196, 0, 0.7);
+}
+
+.psp-safe-bottom {
+  bottom: 0;
+  height: 18%;
+  border-top: 1px dashed rgba(255, 196, 0, 0.7);
+}
+
+/* ---------------------------------------------------------------- status: buffering, sound, centre button */
+
+.psp-buffering {
+  position: absolute;
+  z-index: 6;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: psp-fade-in 180ms ease-out both;
+}
+
+.psp-spinner {
+  display: block;
+  width: calc(var(--psp-u) * 34px);
+  height: calc(var(--psp-u) * 34px);
+  border: calc(var(--psp-u) * 3px) solid rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: psp-spin 0.9s linear infinite;
+}
+
+.psp-sound {
+  position: absolute;
+  z-index: 7;
+  /* above the place where answers may stand (.psp-zone begins at 12 %): over one of them it would take the touch */
+  top: max(10px, env(safe-area-inset-top));
+  inset-inline-start: calc(var(--psp-u) * 14px);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--psp-u) * 6px);
+  min-height: max(32px, calc(var(--psp-u) * 32px));
+  padding: 0 calc(var(--psp-u) * 12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font: inherit;
+  font-size: max(11px, calc(var(--psp-u) * 12.5px));
+  font-weight: 600;
+  cursor: pointer;
+  /* a browser that allows it has said so by then */
+  animation: psp-fade-in 180ms ease-out 400ms both;
+}
+
+/* in the corner of the page, beside or over a wide picture */
+.psp-root > .psp-sound {
+  --psp-u: 1;
+  top: 8px;
+  inset-inline-start: max(8px, env(safe-area-inset-left));
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.psp-sound .psp-icon {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.psp-center {
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--psp-u) * 12px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  animation: psp-fade-in 180ms ease-out both;
+}
+
+.psp-center[data-kind="resume"] {
+  background: rgba(0, 0, 0, 0.18);
+}
+/* held at a question: the answers lie above the button that lets it go on, so one press answers, and it goes on */
+.psp-stage[data-paused] .psp-zone:has(.psp-choice[data-state="open"]) {
+  z-index: 8;
+}
+
+.psp-center-disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--psp-u) * 64px);
+  height: calc(var(--psp-u) * 64px);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.psp-center-disc .psp-icon {
+  width: 44%;
+  height: 44%;
+  margin-left: 6%;
+}
+
+.psp-center-label {
+  font-size: calc(var(--psp-u) * 14px);
+  font-weight: 650;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.psp-center:focus-visible .psp-center-disc,
+.psp-sound:focus-visible,
+.psp-button:focus-visible {
+  outline: 2px solid var(--psp-focus, #fff);
+  outline-offset: 3px;
+}
+
+.psp-icon {
+  display: block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+/* ---------------------------------------------------------------- end, error */
+
+.psp-end,
+.psp-error {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12% calc(var(--psp-u) * 24px) 18%;
+  text-align: center;
+  animation: psp-fade-in 180ms ease-out both;
+}
+
+/* the last picture lives on: the words stand at its foot, in a shade that begins above them, however many they are; what one can do next comes after them */
+.psp-end {
+  align-items: flex-end;
+  overflow: hidden auto; /* a low picture: what does not fit is scrolled to */
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.psp-end-body {
+  position: relative;
+  isolation: isolate;
+}
+/* nothing is drawn there: the words are all there is to see */
+.psp-root[data-words] .psp-end {
+  align-items: center;
+  background: rgba(0, 0, 0, 0.62);
+}
+.psp-root[data-words] .psp-end-body::before,
+.psp-root[data-words] .psp-end-body::after {
+  content: none !important;
+}
+.psp-end-body::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--psp-u) * -110px) -100vw 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6) calc(var(--psp-u) * 130px), rgba(0, 0, 0, 0.84) calc(var(--psp-u) * 300px));
+  content: "";
+}
+/* and on below the words: a shadow, as that gives nothing to scroll to */
+.psp-end-body::after {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 0;
+  box-shadow: 0 100vw 0 100vw rgba(0, 0, 0, 0.84);
+  content: "";
+}
+.psp-end-rest {
+  display: grid;
+  width: 100%;
+  animation: psp-open 700ms ease-in-out 2.4s both;
+}
+.psp-end-rest > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--psp-u) * 12px);
+  min-height: 0;
+  animation: psp-show 900ms ease-out 2.4s both;
+}
+@keyframes psp-open {
+  from {
+    grid-template-rows: 0fr;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+@keyframes psp-show {
+  from {
+    overflow: hidden;
+    opacity: 0;
+  }
+  99% {
+    overflow: hidden;
+  }
+  to {
+    overflow: visible;
+    opacity: 1;
+  }
+}
+
+.psp-error {
+  background: var(--psp-card-bg, #141317);
+}
+
+.psp-end-body,
+.psp-error-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--psp-u) * 12px);
+  max-width: calc(var(--psp-u) * 300px);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* a long text of an ending scrolls; the buttons under it stay in the picture */
+.psp-end-body {
+  max-height: 100%;
+}
+.psp-end-body > * {
+  flex-shrink: 0;
+}
+.psp-end-body > .psp-end-text {
+  flex-shrink: 1;
+  min-height: 3.2em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.psp-end-tag {
+  color: rgba(255, 255, 255, 0.66);
+  font-size: calc(var(--psp-u) * 11.5px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.psp-end-title {
+  margin: 0;
+  font-family: var(--psp-serif, "Songti SC", "STSong", Georgia, serif);
+  font-size: calc(var(--psp-u) * 28px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.psp-end-by {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: max(12px, calc(var(--psp-u) * 12.5px));
+}
+
+.psp-end-text {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: max(12px, calc(var(--psp-u) * 14px));
+  line-height: 1.6;
+}
+
+.psp-end-slot {
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------- after an ending: a quiet entry, and what it opens */
+
+.psp-after-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding-block: 5px;
+  padding-inline: 6px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.82);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.psp-after-entry > span:only-child {
+  padding-inline-start: 10px;
+}
+
+.psp-after-entry:hover {
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+}
+
+/* what characters think of the viewer: quiet, part of the card */
+.psp-remarks {
+  width: 100%;
+  margin: 2px 0 4px;
+  text-align: start;
+}
+.psp-remarks h3 {
+  margin: 0 0 6px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+.psp-remarks ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.psp-remarks ul :is(p, button) {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 1px 10px;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding-block: 7px;
+  padding-inline: 8px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.86);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: start;
+}
+.psp-remarks ul button {
+  background: rgba(255, 255, 255, 0.07);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.psp-remarks button:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+.psp-remarks b {
+  display: block;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  font-weight: 500;
+}
+.psp-remarks small {
+  grid-column: 2;
+  color: var(--psp-accent, #ff5a78);
+  font-size: 12px;
+}
+
+.psp-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-family: var(--psp-serif, "Songti SC", "STSong", Georgia, serif);
+  font-size: 16px;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+
+.psp-talk {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: start;
+  animation: psp-fade-in 160ms ease-out both;
+  container-type: size;
+}
+
+.psp-talk *,
+.psp-talk *::before {
+  box-sizing: border-box;
+}
+
+.psp-talk-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  max-height: 88%;
+  padding: 0 16px 20px;
+  border-radius: 20px 20px 0 0;
+  background: #1c1b20;
+  box-shadow: 0 -12px 48px rgba(0, 0, 0, 0.45);
+  outline: none;
+  transition: transform 200ms ease;
+  animation: psp-rise 220ms ease-out both;
+}
+
+.psp-talk-head {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 66px;
+  padding-top: 8px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.psp-talk-head::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.psp-talk-head h2 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 650;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.psp-talk-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  margin-inline: auto -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.psp-talk-words {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 72px;
+  padding: 4px 0 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.psp-talk-words p {
+  flex: none;
+  max-width: 82%;
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 18px;
+  border-end-start-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  animation: psp-rise-a-little 200ms ease-out both;
+}
+
+.psp-talk-words p[data-mine] {
+  align-self: flex-end;
+  border-radius: 18px;
+  border-end-end-radius: 6px;
+  background: var(--psp-accent, #e02a4c);
+}
+
+.psp-talk-words .psp-talk-text {
+  max-width: 100%;
+  padding: 0;
+  background: none;
+}
+
+.psp-talk-typing i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  animation: psp-type 1s ease-in-out infinite;
+}
+
+.psp-talk-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.psp-talk-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.psp-talk-replies {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.psp-talk-replies button {
+  max-width: 88%;
+  min-height: 44px;
+  padding: 9px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-align: end;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.psp-talk-replies button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.psp-after-entry:focus-visible,
+.psp-remarks button:focus-visible,
+.psp-talk-close:focus-visible,
+.psp-talk-replies button:focus-visible {
+  outline: 2px solid var(--psp-focus, #fff);
+  outline-offset: 2px;
+}
+
+@container (min-width: 640px) and (min-height: 480px) {
+  .psp-talk-sheet {
+    align-self: center;
+    border-radius: 20px;
+  }
+
+  .psp-talk-head::before {
+    display: none;
+  }
+}
+
+.psp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--psp-u) * 7px);
+  min-height: max(36px, calc(var(--psp-u) * 42px));
+  padding: 0 calc(var(--psp-u) * 20px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: inherit;
+  font-size: max(12px, calc(var(--psp-u) * 14.5px));
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.psp-button-primary {
+  border-color: var(--psp-fill);
+  background: var(--psp-fill);
+}
+
+.psp-door {
+  flex-direction: column;
+  gap: calc(var(--psp-u) * 3px);
+  padding-block: calc(var(--psp-u) * 9px);
+  border-radius: 10px;
+}
+
+.psp-door small {
+  font-size: 0.8em;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.psp-door span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.psp-button .psp-icon {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.psp-error-title {
+  margin: 0;
+  font-size: calc(var(--psp-u) * 17px);
+  font-weight: 650;
+}
+
+.psp-error-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--psp-u) * 6px);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: calc(var(--psp-u) * 13px);
+  line-height: 1.5;
+}
+
+.psp-error-more,
+.psp-error-text {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: calc(var(--psp-u) * 12.5px);
+}
+
+/* ---------------------------------------------------------------- motion */
+
+@keyframes psp-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes psp-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* 12 % in 6 s, then 4 % more in 12 s */
+@keyframes psp-push {
+  from {
+    transform: scale(1);
+    animation-timing-function: linear;
+  }
+  33.3% {
+    transform: scale(1.12);
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+  }
+  to {
+    transform: scale(1.16);
+  }
+}
+
+/* from 12 % down to 3 % in 4.5 s, then slowly to the whole picture */
+@keyframes psp-pull {
+  from {
+    transform: scale(1.12);
+    animation-timing-function: linear;
+  }
+  37.5% {
+    transform: scale(1.03);
+    animation-timing-function: cubic-bezier(0.1, 0.5, 0.5, 1);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* sideways, within what the enlarged picture has to spare */
+@keyframes psp-drift {
+  from {
+    transform: translateX(-5%) scale(1.12);
+    animation-timing-function: linear;
+  }
+  37.5% {
+    transform: translateX(4%) scale(1.12);
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.5, 1);
+  }
+  to {
+    transform: translateX(5.5%) scale(1.12);
+  }
+}
+
+@keyframes psp-nod {
+  0%,
+  100% {
+    transform: translateY(-8%);
+  }
+  50% {
+    transform: translateY(12%);
+  }
+}
+
+@keyframes psp-rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes psp-rise-a-little {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+}
+
+@keyframes psp-type {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes psp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes psp-soon {
+  50% {
+    background: rgba(255, 255, 255, 0.46);
+  }
+}
+
+/* ---------------------------------------------------------------- the bar at the foot (Bar.tsx) */
+
+.psp-bar {
+  container: psp-bar / inline-size;
+  position: absolute;
+  z-index: 8;
+  inset: auto 0 0;
+  padding: 26px 12px max(4px, env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.6));
+  color: #fff;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+.psp-root[data-bar="off"] .psp-bar:not([data-held], :focus-within) {
+  opacity: 0;
+}
+.psp-root[data-bar="off"]:not(:has(.psp-bar:focus-within)) {
+  cursor: none;
+}
+.psp-root:not([data-bar="off"]) .psp-bar > *,
+.psp-bar[data-held] > * {
+  pointer-events: auto;
+}
+
+.psp-track {
+  container-type: inline-size;
+  position: relative;
+  height: 16px;
+  outline: none;
+  cursor: pointer;
+  touch-action: none;
+}
+.psp-track-hand {
+  position: absolute;
+  inset: 0;
+  outline: none;
+}
+.psp-track-line {
+  position: absolute;
+  inset: 6px 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+  transition: inset 120ms ease;
+}
+.psp-track:is(:hover, :has(.psp-track-hand:focus-visible)) .psp-track-line,
+.psp-bar[data-held] .psp-track-line {
+  inset: 5px 0;
+}
+.psp-track-line > span {
+  display: block;
+  height: 100%;
+  will-change: transform;
+  background: var(--psp-walked, var(--psp-accent, #ff3b5c));
+  transform-origin: left center;
+}
+.psp-root[dir="rtl"] .psp-track-line > span {
+  transform-origin: right center;
+}
+.psp-knob {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border-radius: 50%;
+  background: var(--psp-walked, var(--psp-accent, #ff3b5c));
+  pointer-events: none;
+}
+.psp-track-hand:focus-visible ~ .psp-knob {
+  outline: 2px solid var(--psp-focus, #fff);
+}
+
+/* one line at a time: while a question runs against its clock, that clock is the only one. Paused, one may look back again */
+.psp-bar :is(.psp-track, .psp-time) {
+  transition: opacity 200ms ease;
+}
+.psp-bar[data-hurries]:not([data-held]) :is(.psp-track:not(:has(.psp-track-hand:focus-visible)), .psp-time) {
+  opacity: 0;
+  pointer-events: none !important;
+}
+
+/* it stood while a question was asked, and goes on from there */
+.psp-bar[data-glides] .psp-track-line > span {
+  transition: transform 380ms ease;
+}
+.psp-bar[data-glides] .psp-knob {
+  transition: inset-inline-start 380ms ease;
+}
+
+/* a question that was answered: a dot, and over it what it was */
+.psp-dot {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.psp-dot::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
+  transition: transform 120ms ease;
+}
+.psp-dot:is(:hover, :focus-visible)::before {
+  transform: scale(1.35);
+}
+/* one that is still to come: small, and it moves over when an answer changes what lies behind it */
+.psp-dot[data-comes] {
+  cursor: inherit;
+  transition: inset-inline-start 420ms ease;
+}
+.psp-dot[data-comes]::before {
+  inset: 9px;
+}
+.psp-dot[data-comes] .psp-dot-card {
+  width: max-content;
+  max-width: 220px;
+}
+.psp-dot[data-comes] .psp-dot-card b {
+  margin: 7px 10px 0;
+  font-weight: 500;
+}
+.psp-dot[data-comes] .psp-dot-card small {
+  margin: 0 10px 7px;
+  font-variant-numeric: tabular-nums;
+}
+.psp-dot:focus-visible {
+  outline: none;
+}
+.psp-dot-card {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  display: none;
+  width: 168px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(24, 24, 27, 0.94);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  text-align: start;
+  /* over the middle of its dot, and moved as far as it has to be so that it ends where the bar ends */
+  --x: calc(var(--psp-at) * 100cqi);
+  transform: translateX(clamp(-1 * var(--x), -50%, 100cqi - var(--x) - 100%));
+  pointer-events: none;
+}
+.psp-root[dir="rtl"] .psp-dot-card {
+  right: 50%;
+  left: auto;
+  transform: translateX(calc(-1 * clamp(-1 * var(--x), -50%, 100cqi - var(--x) - 100%)));
+}
+.psp-dot:is(:hover, :focus-visible, [data-open]) .psp-dot-card {
+  display: block;
+}
+/* under a finger the marks are larger, and so is the line one drags */
+@media (pointer: coarse) {
+  .psp-track {
+    height: 24px;
+  }
+  .psp-track-line,
+  .psp-track:is(:hover, :has(.psp-track-hand:focus-visible)) .psp-track-line {
+    inset: 10px 0;
+  }
+  .psp-bar[data-held] .psp-track-line {
+    inset: 9px 0;
+  }
+  .psp-dot {
+    width: 32px;
+    height: 32px;
+    margin: -16px;
+  }
+  .psp-dot::before {
+    inset: 10px;
+  }
+  .psp-dot[data-comes]::before {
+    inset: 12px;
+  }
+  .psp-dot-card {
+    bottom: 36px;
+  }
+  /* it would stay after a touch */
+  .psp-dot[data-comes]:hover .psp-dot-card {
+    display: none;
+  }
+}
+/* it stands where the words are: they step aside for as long */
+.psp-zone > * {
+  transition: opacity 120ms ease;
+}
+.psp-root:has(.psp-dot:is(:hover, :focus-visible, [data-open])) .psp-zone > * {
+  opacity: 0;
+}
+.psp-dot-card :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 94px;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.psp-dot-card :is(small, b) {
+  display: block;
+  margin: 7px 10px 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  opacity: 0.72;
+}
+.psp-dot-card b {
+  margin: 1px 10px 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  opacity: 1;
+}
+
+.psp-buttons {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  margin: 0 -6px;
+}
+.psp-buttons button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+.psp-buttons button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.psp-buttons button:focus-visible {
+  outline: 2px solid var(--psp-focus, #fff);
+  outline-offset: -2px;
+}
+.psp-buttons button[data-off] {
+  opacity: 0.55;
+}
+.psp-buttons .psp-speed {
+  width: auto;
+  min-width: 44px;
+  padding: 0 4px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+/* what people say of this moment, and how many of them */
+.psp-buttons .psp-crowd {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  min-width: 38px;
+  padding: 0 7px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.psp-buttons .psp-crowd[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.2);
+}
+.psp-buttons .psp-icon {
+  width: 24px;
+  height: 24px;
+}
+.psp-buttons .psp-auto {
+  display: inline-flex;
+  width: auto;
+  padding: 0 11px 0 8px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+/* How loud: beside the button for a mouse and for keys; a finger has the keys of its telephone. */
+.psp-loud {
+  display: flex;
+  align-items: center;
+}
+.psp-loud input {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .psp-loud input {
+    display: block;
+    appearance: none;
+    width: 0;
+    height: 38px;
+    margin: 0;
+    opacity: 0;
+    background: none;
+    cursor: pointer;
+    transition: width 0.15s, margin 0.15s, opacity 0.15s;
+  }
+  .psp-loud:hover input,
+  .psp-loud input:focus-visible,
+  .psp-loud input:active {
+    width: 60px;
+    margin: 0 8px 0 2px;
+    opacity: 1;
+  }
+  .psp-loud input:focus-visible {
+    outline: 2px solid var(--psp-focus, #fff);
+    outline-offset: -8px;
+    border-radius: 12px;
+  }
+  .psp-loud input::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(to right, #fff calc(var(--psp-loud) * 100%), rgba(255, 255, 255, 0.35) 0);
+  }
+  [dir="rtl"] .psp-loud input::-webkit-slider-runnable-track {
+    background: linear-gradient(to left, #fff calc(var(--psp-loud) * 100%), rgba(255, 255, 255, 0.35) 0);
+  }
+  .psp-loud input::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -4.5px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .psp-loud input::-moz-range-track {
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.35);
+  }
+  .psp-loud input::-moz-range-progress {
+    height: 3px;
+    border-radius: 2px;
+    background: #fff;
+  }
+  .psp-loud input::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+  }
+}
+.psp-time {
+  flex: 1;
+  text-align: start;
+  margin-inline-start: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* on a large picture the buttons are as large as elsewhere */
+@container psp-bar (min-width: 860px) {
+  .psp-buttons {
+    height: 44px;
+    gap: 6px;
+  }
+  .psp-buttons button {
+    width: 44px;
+    height: 44px;
+  }
+  .psp-buttons .psp-auto {
+    width: auto;
+    font-size: 14px;
+  }
+  .psp-buttons .psp-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .psp-time {
+    font-size: 15px;
+  }
+}
+
+/* ---------------------------------------------------------------- a wide picture with little room (layout.ts roomOf)
+   `low`: a phone on its side. `small`: in the page of an upright one, about 390 x 219. Words and answers are on it as on every other
+   picture: subtitles at its foot, off the faces, and no letter under 13 px. */
+
+.psp-stage[data-room] .psp-zone {
+  bottom: max(10px, var(--psp-foot));
+  padding-bottom: 0;
+}
+.psp-stage[data-room] .psp-shade[data-under="line"] {
+  background: linear-gradient(rgba(0, 0, 0, 0) 44%, rgba(0, 0, 0, 0.6) 74%, rgba(0, 0, 0, 0.86));
+}
+
+/* a line, and what turns it beside it: a row of its own under the words would lift them onto the faces */
+.psp-stage[data-room] :is(.psp-line, .psp-caption[data-line="true"]:not([data-placed])) {
+  width: min(calc(100% - 32px), 560px);
+  margin: 0 auto;
+}
+.psp-stage[data-room] .psp-line {
+  flex-direction: row;
+  align-items: flex-end;
+}
+.psp-stage[data-room] .psp-line-text {
+  flex: 1;
+  align-self: stretch;
+}
+.psp-stage[data-room] :is(.psp-line-words, .psp-caption > span) {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.psp-stage[data-room] .psp-line-name {
+  margin-bottom: 1px;
+  font-size: 13px;
+}
+.psp-stage[data-room] .psp-line-turn {
+  height: 32px;
+}
+.psp-stage[data-room] .psp-line-turn button:not(.psp-auto) {
+  font-size: 20px;
+}
+/* a small picture in a page: a touch turns the line, and the sign for the whole screen has the corner where the sign that closes it will be */
+.psp-root[data-opens] .psp-line-turn {
+  display: none;
+}
+.psp-open {
+  position: absolute;
+  z-index: 8;
+  top: 0;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8));
+  cursor: pointer;
+}
+.psp-open-crowd {
+  right: auto;
+  left: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: auto;
+  min-width: 44px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.psp-open .psp-icon {
+  width: 26px;
+  height: 26px;
+}
+.psp-open:focus-visible {
+  outline: 2px solid var(--psp-focus, #fff);
+  outline-offset: -4px;
+}
+.psp-root[data-opens] :is(.psp-prompt, .psp-card-title) {
+  margin-inline: 40px;
+}
+
+/* a question */
+.psp-stage[data-room] .psp-prompt {
+  margin-bottom: 9px;
+}
+.psp-stage[data-room] .psp-timer {
+  margin-bottom: 9px;
+}
+.psp-stage[data-room] .psp-option {
+  min-height: 46px;
+  padding: 5px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+.psp-stage[data-room] .psp-options {
+  gap: 8px 1.5%;
+}
+/* four are two and two: beside each other they would be too narrow for their words */
+.psp-stage[data-room] .psp-options[data-count="4"],
+.psp-stage[data-room~="small"] .psp-options[data-count="3"] {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.psp-stage[data-room] :is(.psp-option-before, .psp-option-locked) {
+  font-size: 13px;
+}
+
+/* a scene in words has the whole picture, down to the bar */
+.psp-stage[data-room] .psp-card {
+  gap: 8px;
+  padding: 14px 20px max(12px, var(--psp-foot));
+}
+.psp-stage[data-room] .psp-card-body {
+  gap: 6px;
+}
+.psp-stage[data-room~="small"] .psp-card {
+  padding-inline: 14px;
+}
+.psp-root[data-opens] .psp-card > .psp-button {
+  display: none;
+}
+
+/* what else is said on it */
+.psp-stage[data-room]
+  :is(
+    .psp-card-text,
+    .psp-card-text b,
+    .psp-auto,
+    .psp-line-turn .psp-auto,
+    .psp-header,
+    .psp-notice,
+    .psp-sound,
+    .psp-hint,
+    .psp-center-label,
+    .psp-end-tag,
+    .psp-end-by,
+    .psp-end-text,
+    .psp-button,
+    .psp-error-list,
+    .psp-error-more,
+    .psp-error-text
+  ) {
+  font-size: 13px;
+}
+.psp-stage[data-room] .psp-card-text {
+  font-size: 15px;
+}
+.psp-stage[data-room] :is(.psp-card-title, .psp-end-title, .psp-error-title) {
+  font-size: 19px;
+}
+.psp-stage[data-room] :is(.psp-card-body, .psp-end-body, .psp-error-body) {
+  max-width: 560px;
+}
+.psp-stage[data-room] .psp-center-disc {
+  width: 56px;
+  height: 56px;
+}
+.psp-root:has(> .psp-stage[data-room]) .psp-dot-card small {
+  font-size: 13px;
+}
+
+.psp-stage[data-room~="small"] .psp-zone {
+  top: 8px;
+}
+.psp-stage[data-room~="small"] .psp-choice-slot {
+  max-height: 100%;
+}
+/* under the button for the sound, never beneath it */
+.psp-root:has(> .psp-sound) .psp-stage[data-room~="small"] .psp-zone {
+  top: 46px;
+}
+.psp-root:has(> .psp-sound) .psp-stage[data-room~="small"] .psp-card {
+  padding-top: 46px;
+}
+.psp-stage[data-room~="small"] :is(.psp-line, .psp-caption[data-line="true"]:not([data-placed])) {
+  width: calc(100% - 24px);
+  text-align: center;
+}
+.psp-stage[data-room~="small"] :is(.psp-line-words, .psp-caption > span) {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.psp-stage[data-room~="small"] .psp-prompt {
+  margin: 0 12px 7px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.psp-stage[data-room~="small"] .psp-prompt[data-long="true"] {
+  font-size: 14px;
+}
+.psp-stage[data-room~="small"] .psp-timer {
+  margin: 0 3% 7px;
+}
+.psp-stage[data-room~="small"] .psp-options,
+.psp-stage[data-room~="small"] .psp-options[data-count="2"] {
+  gap: 6px;
+  width: calc(100% - 16px);
+}
+.psp-stage[data-room~="small"] .psp-options[data-count="3"] .psp-option:last-child {
+  grid-column: span 2;
+}
+.psp-stage[data-room~="small"] .psp-option {
+  min-height: 44px;
+  padding: 4px 10px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.psp-stage[data-room~="small"] .psp-options:is([data-count="5"], [data-count="6"]) .psp-option {
+  padding-inline: 6px;
+  font-size: 13px;
+}
+
+/* on the picture they do not fit beside each other (views.ts placeOptions) */
+.psp-stage[data-room] .psp-choice[data-fine]:not([data-crowded]) .psp-option[data-place] {
+  min-width: 46px;
+  padding-inline: 6px;
+  font-size: 13px;
+}
+/* a word was too long for its place (views.ts keepWords) */
+.psp-stage .psp-options[data-fine] .psp-option:not([data-place]),
+.psp-stage .psp-choice[data-crowded] .psp-options[data-fine] .psp-option {
+  padding-inline: 6px;
+  font-size: 13px;
+}
+.psp-stage .psp-options[data-rows] .psp-option:last-child {
+  grid-column: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .psp-shade,
+  .psp-line {
+    transition: none !important;
+  }
+
+  .psp-header,
+  .psp-choice,
+  .psp-sound,
+  .psp-center,
+  .psp-end,
+  .psp-end-rest,
+  .psp-end-rest > div,
+  .psp-error,
+  .psp-notice,
+  .psp-picture,
+  .psp-line-on .psp-icon,
+  .psp-talk,
+  .psp-talk-sheet,
+  .psp-talk-words p,
+  .psp-buffering {
+    animation: none !important;
+  }
+
+  .psp-option {
+    transition: none;
+    animation: none;
+  }
+  .psp-bar,
+  .psp-dot,
+  .psp-caption[data-placed="true"],
+  .psp-bar[data-glides] :is(.psp-knob, .psp-track-line > span),
+  .psp-zone > * {
+    transition: none;
+  }
+
+  .psp-spinner {
+    animation-duration: 2.4s;
+  }
+}

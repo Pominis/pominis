@@ -1,0 +1,702 @@
+[
+ {
+  "id": "chart.barsV.accent",
+  "cat": "chart",
+  "name": "柱状·强调",
+  "zh": "柱状",
+  "params": {
+   "kind": "barsV",
+   "style": "accent"
+  },
+  "tags": [
+   "barsV",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.barsV.mono",
+  "cat": "chart",
+  "name": "柱状·单色",
+  "zh": "柱状",
+  "params": {
+   "kind": "barsV",
+   "style": "mono"
+  },
+  "tags": [
+   "barsV",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.barsV.outline",
+  "cat": "chart",
+  "name": "柱状·描边",
+  "zh": "柱状",
+  "params": {
+   "kind": "barsV",
+   "style": "outline"
+  },
+  "tags": [
+   "barsV",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.barsV.dual",
+  "cat": "chart",
+  "name": "柱状·双色",
+  "zh": "柱状",
+  "params": {
+   "kind": "barsV",
+   "style": "dual"
+  },
+  "tags": [
+   "barsV",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.barsV.bold",
+  "cat": "chart",
+  "name": "柱状·粗重",
+  "zh": "柱状",
+  "params": {
+   "kind": "barsV",
+   "style": "bold"
+  },
+  "tags": [
+   "barsV",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.barsH.accent",
+  "cat": "chart",
+  "name": "横条·强调",
+  "zh": "横条",
+  "params": {
+   "kind": "barsH",
+   "style": "accent"
+  },
+  "tags": [
+   "barsH",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.barsH.mono",
+  "cat": "chart",
+  "name": "横条·单色",
+  "zh": "横条",
+  "params": {
+   "kind": "barsH",
+   "style": "mono"
+  },
+  "tags": [
+   "barsH",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.barsH.outline",
+  "cat": "chart",
+  "name": "横条·描边",
+  "zh": "横条",
+  "params": {
+   "kind": "barsH",
+   "style": "outline"
+  },
+  "tags": [
+   "barsH",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.barsH.dual",
+  "cat": "chart",
+  "name": "横条·双色",
+  "zh": "横条",
+  "params": {
+   "kind": "barsH",
+   "style": "dual"
+  },
+  "tags": [
+   "barsH",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.barsH.bold",
+  "cat": "chart",
+  "name": "横条·粗重",
+  "zh": "横条",
+  "params": {
+   "kind": "barsH",
+   "style": "bold"
+  },
+  "tags": [
+   "barsH",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.line.accent",
+  "cat": "chart",
+  "name": "折线·强调",
+  "zh": "折线",
+  "params": {
+   "kind": "line",
+   "style": "accent"
+  },
+  "tags": [
+   "line",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.line.mono",
+  "cat": "chart",
+  "name": "折线·单色",
+  "zh": "折线",
+  "params": {
+   "kind": "line",
+   "style": "mono"
+  },
+  "tags": [
+   "line",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.line.outline",
+  "cat": "chart",
+  "name": "折线·描边",
+  "zh": "折线",
+  "params": {
+   "kind": "line",
+   "style": "outline"
+  },
+  "tags": [
+   "line",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.line.dual",
+  "cat": "chart",
+  "name": "折线·双色",
+  "zh": "折线",
+  "params": {
+   "kind": "line",
+   "style": "dual"
+  },
+  "tags": [
+   "line",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.line.bold",
+  "cat": "chart",
+  "name": "折线·粗重",
+  "zh": "折线",
+  "params": {
+   "kind": "line",
+   "style": "bold"
+  },
+  "tags": [
+   "line",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.area.accent",
+  "cat": "chart",
+  "name": "面积·强调",
+  "zh": "面积",
+  "params": {
+   "kind": "area",
+   "style": "accent"
+  },
+  "tags": [
+   "area",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.area.mono",
+  "cat": "chart",
+  "name": "面积·单色",
+  "zh": "面积",
+  "params": {
+   "kind": "area",
+   "style": "mono"
+  },
+  "tags": [
+   "area",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.area.outline",
+  "cat": "chart",
+  "name": "面积·描边",
+  "zh": "面积",
+  "params": {
+   "kind": "area",
+   "style": "outline"
+  },
+  "tags": [
+   "area",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.area.dual",
+  "cat": "chart",
+  "name": "面积·双色",
+  "zh": "面积",
+  "params": {
+   "kind": "area",
+   "style": "dual"
+  },
+  "tags": [
+   "area",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.area.bold",
+  "cat": "chart",
+  "name": "面积·粗重",
+  "zh": "面积",
+  "params": {
+   "kind": "area",
+   "style": "bold"
+  },
+  "tags": [
+   "area",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.donut.accent",
+  "cat": "chart",
+  "name": "环形·强调",
+  "zh": "环形",
+  "params": {
+   "kind": "donut",
+   "style": "accent"
+  },
+  "tags": [
+   "donut",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.donut.mono",
+  "cat": "chart",
+  "name": "环形·单色",
+  "zh": "环形",
+  "params": {
+   "kind": "donut",
+   "style": "mono"
+  },
+  "tags": [
+   "donut",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.donut.outline",
+  "cat": "chart",
+  "name": "环形·描边",
+  "zh": "环形",
+  "params": {
+   "kind": "donut",
+   "style": "outline"
+  },
+  "tags": [
+   "donut",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.donut.dual",
+  "cat": "chart",
+  "name": "环形·双色",
+  "zh": "环形",
+  "params": {
+   "kind": "donut",
+   "style": "dual"
+  },
+  "tags": [
+   "donut",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.donut.bold",
+  "cat": "chart",
+  "name": "环形·粗重",
+  "zh": "环形",
+  "params": {
+   "kind": "donut",
+   "style": "bold"
+  },
+  "tags": [
+   "donut",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.gauge.accent",
+  "cat": "chart",
+  "name": "表盘·强调",
+  "zh": "表盘",
+  "params": {
+   "kind": "gauge",
+   "style": "accent"
+  },
+  "tags": [
+   "gauge",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.gauge.mono",
+  "cat": "chart",
+  "name": "表盘·单色",
+  "zh": "表盘",
+  "params": {
+   "kind": "gauge",
+   "style": "mono"
+  },
+  "tags": [
+   "gauge",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.gauge.outline",
+  "cat": "chart",
+  "name": "表盘·描边",
+  "zh": "表盘",
+  "params": {
+   "kind": "gauge",
+   "style": "outline"
+  },
+  "tags": [
+   "gauge",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.gauge.dual",
+  "cat": "chart",
+  "name": "表盘·双色",
+  "zh": "表盘",
+  "params": {
+   "kind": "gauge",
+   "style": "dual"
+  },
+  "tags": [
+   "gauge",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.gauge.bold",
+  "cat": "chart",
+  "name": "表盘·粗重",
+  "zh": "表盘",
+  "params": {
+   "kind": "gauge",
+   "style": "bold"
+  },
+  "tags": [
+   "gauge",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.stacked.accent",
+  "cat": "chart",
+  "name": "堆叠·强调",
+  "zh": "堆叠",
+  "params": {
+   "kind": "stacked",
+   "style": "accent"
+  },
+  "tags": [
+   "stacked",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.stacked.mono",
+  "cat": "chart",
+  "name": "堆叠·单色",
+  "zh": "堆叠",
+  "params": {
+   "kind": "stacked",
+   "style": "mono"
+  },
+  "tags": [
+   "stacked",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.stacked.outline",
+  "cat": "chart",
+  "name": "堆叠·描边",
+  "zh": "堆叠",
+  "params": {
+   "kind": "stacked",
+   "style": "outline"
+  },
+  "tags": [
+   "stacked",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.stacked.dual",
+  "cat": "chart",
+  "name": "堆叠·双色",
+  "zh": "堆叠",
+  "params": {
+   "kind": "stacked",
+   "style": "dual"
+  },
+  "tags": [
+   "stacked",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.stacked.bold",
+  "cat": "chart",
+  "name": "堆叠·粗重",
+  "zh": "堆叠",
+  "params": {
+   "kind": "stacked",
+   "style": "bold"
+  },
+  "tags": [
+   "stacked",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.funnel.accent",
+  "cat": "chart",
+  "name": "漏斗·强调",
+  "zh": "漏斗",
+  "params": {
+   "kind": "funnel",
+   "style": "accent"
+  },
+  "tags": [
+   "funnel",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.funnel.mono",
+  "cat": "chart",
+  "name": "漏斗·单色",
+  "zh": "漏斗",
+  "params": {
+   "kind": "funnel",
+   "style": "mono"
+  },
+  "tags": [
+   "funnel",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.funnel.outline",
+  "cat": "chart",
+  "name": "漏斗·描边",
+  "zh": "漏斗",
+  "params": {
+   "kind": "funnel",
+   "style": "outline"
+  },
+  "tags": [
+   "funnel",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.funnel.dual",
+  "cat": "chart",
+  "name": "漏斗·双色",
+  "zh": "漏斗",
+  "params": {
+   "kind": "funnel",
+   "style": "dual"
+  },
+  "tags": [
+   "funnel",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.funnel.bold",
+  "cat": "chart",
+  "name": "漏斗·粗重",
+  "zh": "漏斗",
+  "params": {
+   "kind": "funnel",
+   "style": "bold"
+  },
+  "tags": [
+   "funnel",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.heat.accent",
+  "cat": "chart",
+  "name": "热力·强调",
+  "zh": "热力",
+  "params": {
+   "kind": "heat",
+   "style": "accent"
+  },
+  "tags": [
+   "heat",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.heat.mono",
+  "cat": "chart",
+  "name": "热力·单色",
+  "zh": "热力",
+  "params": {
+   "kind": "heat",
+   "style": "mono"
+  },
+  "tags": [
+   "heat",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.heat.outline",
+  "cat": "chart",
+  "name": "热力·描边",
+  "zh": "热力",
+  "params": {
+   "kind": "heat",
+   "style": "outline"
+  },
+  "tags": [
+   "heat",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.heat.dual",
+  "cat": "chart",
+  "name": "热力·双色",
+  "zh": "热力",
+  "params": {
+   "kind": "heat",
+   "style": "dual"
+  },
+  "tags": [
+   "heat",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.heat.bold",
+  "cat": "chart",
+  "name": "热力·粗重",
+  "zh": "热力",
+  "params": {
+   "kind": "heat",
+   "style": "bold"
+  },
+  "tags": [
+   "heat",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.spark.accent",
+  "cat": "chart",
+  "name": "迷你走势·强调",
+  "zh": "迷你走势",
+  "params": {
+   "kind": "spark",
+   "style": "accent"
+  },
+  "tags": [
+   "spark",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.spark.mono",
+  "cat": "chart",
+  "name": "迷你走势·单色",
+  "zh": "迷你走势",
+  "params": {
+   "kind": "spark",
+   "style": "mono"
+  },
+  "tags": [
+   "spark",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.spark.outline",
+  "cat": "chart",
+  "name": "迷你走势·描边",
+  "zh": "迷你走势",
+  "params": {
+   "kind": "spark",
+   "style": "outline"
+  },
+  "tags": [
+   "spark",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.spark.dual",
+  "cat": "chart",
+  "name": "迷你走势·双色",
+  "zh": "迷你走势",
+  "params": {
+   "kind": "spark",
+   "style": "dual"
+  },
+  "tags": [
+   "spark",
+   "图表"
+  ]
+ },
+ {
+  "id": "chart.spark.bold",
+  "cat": "chart",
+  "name": "迷你走势·粗重",
+  "zh": "迷你走势",
+  "params": {
+   "kind": "spark",
+   "style": "bold"
+  },
+  "tags": [
+   "spark",
+   "图表"
+  ]
+ }
+]

@@ -1,0 +1,4 @@
+interface:
+  display_name: "多机位剪辑"
+  short_description: "同步两路及以上机位，保留独立可切换轨道，按稿剪辑并制作字幕"
+  default_prompt: "请用 $multicam-edit 剪辑我引用的多机位素材，沿用现有轨序，保留各机位和独立主录音。"

@@ -1,0 +1,239 @@
+/**
+ * Whose name stands where OpenFilm's code says it to somebody: to a person, to an assistant, to a service that is asked. Ours, and `pominis` for its
+ * command. Applied while the page is built (../page/vite.config.ts) and to the copy the Studio runs from, as the app is made of it (../dev/ours.mjs),
+ * so their files stay as they are and nothing has to be listed sentence by sentence.
+ *
+ * Changed is what is said: strings, templates and texts of a page in code, the words of a manifest, what an assistant reads. Not changed are names
+ * things are found by (`openfilm/…` a module, `.openfilm/` in a project, `OPENFILM_…`, `x-openfilm-…`, addresses), so projects open in both
+ * programs; comments; and who has written what: authors, licences, copyright, where a thing came from.
+ */
+import { readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { BRAND } from '../brand.mjs';
+
+const root = fileURLToPath(new URL('../..', import.meta.url));
+const { name: NAME, command: COMMAND, app: APP } = BRAND;
+const site = (BRAND.site || APP.page).replace(/^https?:\/\//, '');
+
+/** What of OpenFilm is not said to be ours, but called what it is: the free library, which they have made. */
+const LIBRARY = [
+  [/OpenFilm(\\?['’]s) (?:own )?(music|sound effects|stickers)/g, 'the free library$1 $2'],
+  [/OpenFilm\\?['’]s (?:own |free )*library/g, 'the free library'],
+  [/OpenFilm['’]s own packs/g, 'its own packs'],
+  [/OpenFilm (?:自己)?的(?:免费)?素材库/g, '免费素材库'],
+  [/OpenFilm の(?:無料)?ライブラリ/g, '無料ライブラリ'],
+  [/OpenFilm(?:의)? (?:무료 )?라이브러리/g, '무료 라이브러리'],
+  [/(biblioteca(?: gratuita)?) de OpenFilm/g, '$1'],
+];
+/** What stands before and after a name depends on how it sounds: "an OpenFilm project", OpenFilm이, OpenFilm을. */
+const BESIDE = [
+  [/\b([Aa])n (?=OpenFilm\b)/g, '$1 '],
+  [
+    /OpenFilm(이(?=[\s,.]|$)|은|을|과|으로|이에요|이라)/g,
+    (_, one) => `OpenFilm${{ 이: '가', 은: '는', 을: '를', 과: '와', 으로: '로', 이에요: '예요', 이라: '라' }[one]}`,
+  ],
+];
+/** A sentence, a page, the words of a manifest. */
+export const inWords = (text) =>
+  [...LIBRARY, ...BESIDE]
+    .reduce((now, [from, to]) => now.replace(from, to), text)
+    .replace(/OpenFilm-(?=Studio|Setup|\$\{|')/g, `${NAME.replace(' ', '-')}-`)
+    .replace(new RegExp(`${NAME.replace(' ', '-')}-Studio`, 'g'), NAME.replace(' ', '-'))
+    .replace(/(?<![A-Za-z$_])OpenFilm(?: Studio)?(?![A-Za-z_]|\.(?:aep|jsx|unitypackage|hda)\b)/g, () => NAME) // not a file one of their connectors makes
+    .replace(/(?<![\w./@-])openfilm\.dev(?![\w/-])/g, site)
+    .replace(/(?<=@)openfilm\.local/g, `${COMMAND}.local`)
+    .replace(/(?<=utm_source=)openfilm/g, COMMAND)
+    .replace(/(?<![\w./@:$-])openfilm-desktop(?![\w-])/g, APP.link)
+    .replace(/(?<![\w./@:$-])openfilm(?= |\\?`)/g, COMMAND);
+/** Kept though it is said: marks by which a file or a folder made by either program is known. */
+const MARKS = /subtitle layout v\d|OpenFilm Packs/;
+const SAID = /OpenFilm|openfilm(?:[ `.]|-desktop)/;
+
+let ts = null;
+const typescript = () => {
+  const store = join(root, 'node_modules/.pnpm');
+  return (ts ??= createRequire(import.meta.url)(
+    join(
+      store,
+      readdirSync(store).find((one) => one.startsWith('typescript@')),
+      'node_modules/typescript',
+    ),
+  ));
+};
+/** The same in code: in its strings, templates and JSX texts, and nowhere else. */
+export function inCode(text, file) {
+  if (!SAID.test(text)) return text;
+  const { createSourceFile, forEachChild, ScriptKind, ScriptTarget, SyntaxKind } = typescript();
+  const kind = /\.tsx$/.test(file) ? ScriptKind.TSX : /\.ts$/.test(file) ? ScriptKind.TS : ScriptKind.JSX;
+  const source = createSourceFile(file, text, ScriptTarget.Latest, true, kind);
+  const SAYS = [
+    SyntaxKind.StringLiteral,
+    SyntaxKind.NoSubstitutionTemplateLiteral,
+    SyntaxKind.TemplateHead,
+    SyntaxKind.TemplateMiddle,
+    SyntaxKind.TemplateTail,
+    SyntaxKind.JsxText,
+  ];
+  let out = '';
+  let at = 0;
+  const see = (node) => {
+    if (SAYS.includes(node.kind)) {
+      const from = node.getStart(source);
+      const was = text.slice(from, node.end);
+      const now = MARKS.test(was) ? was : inWords(was);
+      if (now !== was) {
+        out += text.slice(at, from) + now;
+        at = node.end;
+      }
+    }
+    forEachChild(node, see);
+  };
+  see(source);
+  return out + text.slice(at);
+}
+/** The words of a manifest, line by line; who has made it and where it came from stay. */
+const inManifest = (text) =>
+  text
+    .split('\n')
+    .map((line) => (/^\s*"(name|url|author|homepage|repository|license|\$schema|engines)"\s*:/.test(line) ? line : inWords(line)))
+    .join('\n');
+
+/** What of the copy the Studio runs from is said to somebody. */
+const CODE =
+  /^(apps\/desktop\/(?:src|scripts(?=\/mac-info))|packages\/openfilm\/(bin|src|studio)|plugins\/(?!story\/|play\/)[\w-]+)\/.*\.(mjs|cjs|js)$/;
+const TEXT =
+  /^(packages\/openfilm\/SYSTEM_PROMPT\.md|plugins\/(?!story\/|play\/)[\w-]+\/skills\/.*\.(md|txt)|apps\/desktop\/src\/[\w-]+\.html|apps\/desktop\/build\/i18n\/installer\.nsh)$/;
+const MANIFEST = /^plugins\/(?!story\/|play\/)[\w-]+\/(.*\/)?(plugin|openfilm)\.json$/;
+const NOT = /\.test\.mjs$|\/(test|dist|fixtures|bench|node_modules)\//;
+export const says = (file) => !NOT.test(file) && (CODE.test(file) || TEXT.test(file) || MANIFEST.test(file));
+export const said = (text, file) => (CODE.test(file) ? inCode(text, file) : MANIFEST.test(file) ? inManifest(text) : inWords(text));
+
+/** The command itself: a second name for the same program. `openfilm` stays beside it, for what an earlier conversation or somebody else's skill says. */
+const SRC = 'apps/desktop/src/';
+const LIB = 'packages/openfilm/';
+const js = JSON.stringify;
+const KEEPERS = "['openfilm', 'riverisbuilding']";
+export const RULES = [
+  { file: `${SRC}openfilm-command.mjs`, from: 'sq(`${bin}/openfilm`)', to: `sq(\`\${bin}/${COMMAND}\`)` },
+  {
+    file: `${SRC}openfilm-command.mjs`,
+    from: "  const bin = join(dir, 'bin');\n  mkdirSync(bin, { recursive: true });\n",
+    to: `  const bin = join(dir, 'bin');\n  mkdirSync(bin, { recursive: true });\n  if (platform === 'win32') writeFileSync(join(bin, '${COMMAND}.cmd'), commandScriptWindows(node, openfilmCli(), { ffmpeg, env }));\n  writeFileSync(join(bin, '${COMMAND}'), commandScript(node, openfilmCli(), { ffmpeg, env, platform }), { mode: 0o755 });\n`,
+  },
+  { file: `${SRC}agents.mjs`, from: "OPENFILM_RUN: run ?? 'openfilm'", to: `OPENFILM_RUN: run ?? ${js(COMMAND)}` },
+  { file: `${SRC}read-only-command.mjs`, from: "case 'openfilm':", to: `case ${js(COMMAND)}: case 'openfilm':` },
+  {
+    file: `${SRC}skills-ipc.mjs`,
+    from: "asRun(skillText(skill, 'app'), 'openfilm')",
+    to: `asRun(skillText(skill, 'app'), ${js(COMMAND)})`,
+  },
+  {
+    file: `${LIB}src/skills.mjs`,
+    from: '.replace(/`openfilm(?=[\\s`])/g, `\\`${run}`)',
+    to: `.replace(/\`(?:openfilm|${COMMAND})(?=[\\s\`])/g, \`\\\`\${run}\`)`,
+  },
+  {
+    file: `${LIB}bin/openfilm.mjs`,
+    from: "'npx -y openfilm@latest' : 'openfilm')",
+    to: `'npx -y openfilm@latest' : ${js(COMMAND)})`,
+  },
+  { file: `${LIB}bin/openfilm.mjs`, from: '/^( {2})?openfilm(?= )/gm', to: `/^( {2})?(?:openfilm|${COMMAND})(?= )/gm` },
+  { file: `${LIB}bin/openfilm.mjs`, from: "connectorsLine('openfilm')", to: `connectorsLine(${js(COMMAND)})` },
+  // who thinks long is not cut off in the middle of a thought: an outline can take 32,000 tokens of it; our service allows as many
+  { file: `${SRC}pi-config.mjs`, from: 'const MAX_OUTPUT = 32_000;', to: 'const MAX_OUTPUT = 64_000;' },
+  // an answer whose stream breaks off is a lost connection, too: said in the person's language, with the way on, and not in the program's words
+  {
+    file: `${SRC}pi-config.mjs`,
+    from: 'fetch failed|terminated|socket hang up)',
+    to: 'fetch failed|terminated|socket hang up|stream ended without finish_reason)',
+  },
+  // the long answers of earlier turns are not paid for again with each step (web/lighter.mjs)
+  {
+    file: `${SRC}pi-agent.mjs`,
+    first: "const { lighter } = await import('openfilm/pominis/web/lighter.mjs').catch(() => import('../../../pominis/web/lighter.mjs'));",
+  },
+  {
+    file: `${SRC}pi-agent.mjs`,
+    from: '      /* Check the complete context, including its system/tools, before logging it.',
+    to: `      { name: 'pominis-lighter', hidden: true, factory: (pi) => {
+        pi.on('context_with_system', (event) => {
+          const messages = lighter(event.messages);
+          return messages === event.messages ? undefined : { messages };
+        });
+      } },
+      /* Check the complete context, including its system/tools, before logging it.`,
+  },
+  // of the free library what its two keepers have gathered: OpenFilm's own packs and those of the one maker it vouches for with its signature (../plugins.json), each thing CC0 or MIT. Anybody may add to it, and some have: a star's song "from youtube", noises "found for free", beats free "up to 10000 plays"
+  ...[
+    ['  for (const entry of json.items) {\n', 'json.items'],
+    ['  for (const entry of json.packs) {\n    const pack = decodePack(entry, shardOf', 'json.packs'],
+  ].map(([from, list]) => ({
+    file: `${LIB}studio/server/community-library.mjs`,
+    from,
+    to: from.replace(list, `${list}.filter((one) => ${KEEPERS}.includes(String(one?.by).toLowerCase()))`),
+  })),
+  // the report somebody sends with a question: the version of ours stands under About, this one is the program's below it
+  { file: `${LIB}src/doctor.mjs`, from: "label: 'OpenFilm', text: `${VERSION}", to: "label: 'Engine', text: `${VERSION}" },
+  // a service signed in to is told who asks, and shows it to the person
+  { file: `${SRC}connectors.mjs`, from: "client_uri: 'https://openfilm.dev'", to: `client_uri: ${js(APP.page)}` },
+  // services that know no program but by a page about it: OpenFilm's page is not ours to show. Until ours has one (`POMINIS_CLIENT_PAGE`) such a service says that it cannot be signed in to
+  {
+    file: `${SRC}connectors.mjs`,
+    from: "export const CLIENT_DOCUMENT = 'https://openfilm.dev/oauth/client-metadata.json';",
+    to: "export const CLIENT_DOCUMENT = process.env.POMINIS_CLIENT_PAGE ?? '';",
+  },
+  {
+    file: `${SRC}connectors.mjs`,
+    from: 'clientMetadataDocument: (metadata) => (byDocument(metadata) || attempt.document ?',
+    to: 'clientMetadataDocument: (metadata) => (CLIENT_DOCUMENT && (byDocument(metadata) || attempt.document) ?',
+  },
+  // the box around a command of OpenFilm's assistant is macOS's or Linux's, and none stands in another: online the whole Studio is in one, in our tests too (../dev/sandbox.sh)
+  {
+    file: `${SRC}pi-shell.mjs`,
+    from: '              const result = await sandbox.wrap(command, {',
+    to: '              if (env.POMINIS_OUT || env.POMINIS_BOXED) return local.exec(command, directory, { ...options, env });\n              const result = await sandbox.wrap(command, {',
+  },
+  // what such a command knows of its surroundings: in our box all that it knew before (the way out by the online Studio's server among it); else theirs, and what tells ours whose Studio this is
+  {
+    file: `${SRC}pi-shell.mjs`,
+    from: '  const env = Object.fromEntries(variables.filter(k => source[k]).map(k => [k, source[k]]));',
+    to: "  const known = source.POMINIS_OUT || source.POMINIS_BOXED ? Object.keys(source).filter((k) => !k.endsWith('_PI')) : [...variables, ...Object.keys(source).filter((k) => k.startsWith('POMINIS_'))];\n  const env = Object.fromEntries(known.filter(k => source[k]).map(k => [k, source[k]]));",
+  },
+  // a film its assistant renders is drawn in the maker's tab, as one exported there (../web/tab/films.mjs `asked`); it has looked at the same pictures, so the file is not taken apart again
+  {
+    file: 'plugins/film/lib/film-command.mjs',
+    from: "    const { memoryBack, render } = await import('./render.mjs');",
+    to: "    if (globalThis.pominisRender) return globalThis.pominisRender(args, { ...opts, say, signal });\n    const { memoryBack, render } = await import('./render.mjs');",
+  },
+  // how an agent outside runs this Studio: by its own file, never by the net's newest OpenFilm
+  {
+    file: `${LIB}src/outside-command.mjs`,
+    from: ": source ? [process.execPath, fileURLToPath(new URL('../bin/openfilm.mjs', import.meta.url))] : ['npx', '-y', 'openfilm@latest'];",
+    to: ": [process.execPath, fileURLToPath(new URL('../bin/openfilm.mjs', import.meta.url))];",
+  },
+  // what hears somebody speak instead of typing: our service has none yet, and does not say theirs is ours
+  {
+    file: `${LIB}studio/server/speech.mjs`,
+    from: 'await hears(model, settings) : Boolean(key);',
+    to: 'await hears(model, settings) : false;',
+  },
+  { file: `${LIB}studio/server/speech.mjs`, from: "code: model ? 'local' : 'signIn'", to: "code: model ? 'local' : 'unavailable'" },
+  {
+    file: `${LIB}studio/server/providers/openfilm.mjs`,
+    from: "{ name: 'Qwen Audio 3.1 ASR Flash', free: false }",
+    to: "{ name: '', free: false }",
+  },
+  { file: `${LIB}bin/openfilm.mjs`, from: "actionUsage('openfilm')", to: `actionUsage(${js(COMMAND)})` },
+  // a command that lays pictures out for their own assistant gives them to it with its answer (../web/given.mjs, which lies in the package in the app)
+  {
+    file: `${SRC}pi-agent.mjs`,
+    first: "const { withPictures } = await import('openfilm/pominis/web/given.mjs').catch(() => import('../../../pominis/web/given.mjs'));",
+  },
+  {
+    file: `${SRC}pi-agent.mjs`,
+    from: "      { name: 'openfilm-log', hidden: true,",
+    to: "      { name: 'pominis-pictures', hidden: true, factory: (pi) => { pi.on('tool_result', withPictures(cwd)); } },\n      { name: 'openfilm-log', hidden: true,",
+  },
+];

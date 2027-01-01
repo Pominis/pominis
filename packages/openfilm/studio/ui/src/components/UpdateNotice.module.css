@@ -1,0 +1,19 @@
+.notice {
+  flex: none;
+  display: grid;
+  gap: 6px;
+  margin: 0 10px 4px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+.restart {
+  min-height: 32px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+.restart:hover { background: var(--primary-hover); }
+.notice small { font-size: 12px; line-height: 17px; overflow-wrap: anywhere; }

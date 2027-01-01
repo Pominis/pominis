@@ -1,0 +1,38 @@
+{
+  "name": "pominis-story",
+  "title": "Pominis Story format",
+  "version": "0.3.1",
+  "description": "The Pominis Story format, free to use and to implement: stories people can play, as plain JSON, with a checker, a player and a packer.",
+  "keywords": ["interactive-story", "interactive-fiction", "interactive-video", "visual-novel", "branching-narrative", "story-format", "player", "agent-skill"],
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/Pominis/pominis.git", "directory": "story-kit" },
+  "homepage": "https://github.com/Pominis/pominis/tree/main/story-kit#readme",
+  "bugs": "https://github.com/Pominis/pominis/issues",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "pominis-story": "kit.mjs" },
+  "types": "./core.d.mts",
+  "exports": {
+    ".": { "types": "./core.d.mts", "default": "./core.mjs" },
+    "./server": { "types": "./server.d.mts", "default": "./server.mjs" },
+    "./player/*": "./player/*",
+    "./story.schema.json": "./story.schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "kit.mjs",
+    "core.mjs",
+    "core.d.mts",
+    "server.mjs",
+    "server.d.mts",
+    "player",
+    "try.html",
+    "story.schema.json",
+    "FORMAT.md",
+    "FORMAT.zh-CN.md",
+    "REFERENCE.md",
+    "LICENSE.md",
+    "examples/the-door",
+    "template"
+  ]
+}

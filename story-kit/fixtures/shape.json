@@ -1,0 +1,499 @@
+{
+"about": "One full story and what a checker must find after each change to it (JSON Patch), worked out from sections 2 to 5 and 9 of the format. `draft`: checked as a draft, not as a published story. `bytes`: size of the file. `fix`: every finding carries a change that removes it. `schema`: story.schema.json alone refuses it.",
+"story": {
+ "format": "interactive-story",
+ "formatVersion": 1,
+ "storyId": "door01",
+ "series": {
+  "id": "doors",
+  "title": "Doors"
+ },
+ "episode": {
+  "title": {
+   "en": "The door",
+   "zh-Hans": "门"
+  },
+  "aspect": "9:16",
+  "id": "ep1",
+  "number": 1,
+  "synopsis": "Someone knocks.",
+  "next": "door02"
+ },
+ "languages": {
+  "default": "en",
+  "text": [
+   "en",
+   "zh-Hans"
+  ]
+ },
+ "credits": {
+  "author": "Ada",
+  "license": "CC-BY-4.0",
+  "ai": "assisted"
+ },
+ "cover": "images/cover.jpg",
+ "variables": {
+  "trust": {
+   "type": "int",
+   "initial": 0,
+   "min": 0,
+   "max": 10,
+   "carry": "both"
+  },
+  "doubt": {
+   "type": "int",
+   "initial": 1,
+   "min": 0,
+   "max": 10
+  },
+  "key": {
+   "type": "bool",
+   "initial": false
+  },
+  "side": {
+   "type": "enum",
+   "initial": "none",
+   "values": [
+    "none",
+    "police",
+    "family"
+   ]
+  }
+ },
+ "start": "hall",
+ "nodes": {
+  "hall": {
+   "kind": "scene",
+   "title": "A knock at night",
+   "text": {
+    "en": "Rain. Three slow knocks.\nADA: Who is there?",
+    "zh-Hans": "雨声。三下很慢的敲门声。\n艾达：谁在外面？"
+   },
+   "music": "rain",
+   "do": [
+    {
+     "add": "trust",
+     "by": 1,
+     "once": true
+    }
+   ],
+   "next": "c1",
+   "choiceAt": "tail",
+   "x": {
+    "tool": 1
+   }
+  },
+  "c1": {
+   "kind": "choice",
+   "prompt": "Who is it?",
+   "timer": 10,
+   "default": "wait",
+   "options": [
+    {
+     "id": "look",
+     "label": "Look through the window",
+     "to": "yard",
+     "do": [
+      {
+       "set": "key",
+       "to": true
+      }
+     ],
+     "notice": "Something shines",
+     "place": [
+      0.25,
+      0.4
+     ]
+    },
+    {
+     "id": "wait",
+     "label": "Stay quiet",
+     "to": "dark"
+    },
+    {
+     "id": "open",
+     "label": "Open the door",
+     "to": "yard",
+     "if": {
+      "any": [
+       {
+        "var": "trust",
+        "is": ">",
+        "other": "doubt"
+       },
+       {
+        "visited": "yard"
+       }
+      ]
+     },
+     "otherwise": "locked",
+     "lockedText": "You do not dare"
+    }
+   ]
+  },
+  "yard": {
+   "kind": "scene",
+   "title": "A key on the step",
+   "next": "t1"
+  },
+  "dark": {
+   "kind": "scene",
+   "title": "The knocking stops",
+   "text": "Silence.\nThen steps, going away.",
+   "music": "silence",
+   "do": [
+    {
+     "set": "side",
+     "to": "family"
+    }
+   ],
+   "next": "b1"
+  },
+  "t1": {
+   "kind": "com.example.tap",
+   "version": 1,
+   "config": {
+    "times": 8,
+    "seconds": 3,
+    "prompt": "Hold the door"
+   },
+   "outcomes": {
+    "success": {
+     "to": "b1"
+    },
+    "fail": {
+     "to": "dark"
+    }
+   },
+   "fallback": {
+    "outcome": "success",
+    "text": "She holds the door."
+   }
+  },
+  "b1": {
+   "kind": "branch",
+   "cases": [
+    {
+     "if": {
+      "all": [
+       {
+        "var": "key",
+        "is": "==",
+        "value": true
+       },
+       {
+        "not": {
+         "picked": "t1.fail"
+        }
+       }
+      ]
+     },
+     "to": "open"
+    }
+   ],
+   "else": "alone"
+  },
+  "open": {
+   "kind": "ending",
+   "title": "The open door",
+   "after": "m1"
+  },
+  "alone": {
+   "kind": "ending",
+   "title": "Alone",
+   "summary": "Nobody came.",
+   "hidden": true,
+   "continues": true
+  },
+  "m1": {
+   "kind": "std.message",
+   "version": 1,
+   "config": {
+    "character": "Mara",
+    "message": "Same time tomorrow.",
+    "replies": [
+     {
+      "id": "come",
+      "label": "I will be there",
+      "answer": "Good."
+     },
+     {
+      "id": "refuse",
+      "label": "No",
+      "answer": "Then he comes to you."
+     }
+    ]
+   },
+   "outcomes": {
+    "come": {},
+    "refuse": {
+     "do": [
+      {
+       "add": "trust",
+       "by": -1
+      }
+     ]
+    }
+   },
+   "fallback": {
+    "outcome": "come",
+    "text": "Mara: Same time tomorrow."
+   }
+  }
+ },
+ "clips": {
+  "hall": {
+   "file": "clips/hall.mp4",
+   "seconds": 12.5,
+   "captions": {
+    "en": "subs/hall.en.vtt"
+   }
+  },
+  "yard": {
+   "file": "clips/yard.mp4",
+   "seconds": 12.5,
+   "captions": {
+    "en": "subs/yard.en.vtt"
+   }
+  },
+  "dark": {
+   "file": "clips/dark.mp4",
+   "seconds": 12.5,
+   "captions": {
+    "en": "subs/dark.en.vtt"
+   }
+  }
+ },
+ "pictures": {
+  "hall": [
+   {
+    "file": "images/hall.jpg",
+    "alt": "A dark hall, a door with a chain"
+   }
+  ],
+  "dark": [
+   {
+    "file": "images/dark.jpg",
+    "from": 1
+   },
+   {
+    "file": "images/yard.jpg",
+    "from": 2,
+    "alt": {
+     "en": "An empty yard",
+     "zh-Hans": "空院子"
+    }
+   }
+  ]
+ },
+ "music": {
+  "rain": {
+   "file": "audio/rain.m4a",
+   "seconds": 24
+  }
+ },
+ "files": [
+  {
+   "path": "images/cover.jpg",
+   "bytes": 1000,
+   "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  {
+   "path": "clips/hall.mp4",
+   "bytes": 1000,
+   "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  {
+   "path": "images/hall.jpg",
+   "bytes": 1000,
+   "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  {
+   "path": "subs/hall.en.vtt",
+   "bytes": 1000,
+   "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  {
+   "path": "clips/yard.mp4",
+   "bytes": 1000,
+   "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  {
+   "path": "images/yard.jpg",
+   "bytes": 1000,
+   "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  {
+   "path": "subs/yard.en.vtt",
+   "bytes": 1000,
+   "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  {
+   "path": "clips/dark.mp4",
+   "bytes": 1000,
+   "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  {
+   "path": "images/dark.jpg",
+   "bytes": 1000,
+   "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  {
+   "path": "subs/dark.en.vtt",
+   "bytes": 1000,
+   "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  {
+   "path": "audio/rain.m4a",
+   "bytes": 1000,
+   "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  }
+ ]
+},
+"cases": [
+  {"name": "the story as it is", "changes": [], "findings": []},
+  {"name": "a draft", "draft": true, "changes": [{"op": "remove", "path": "/storyId"}, {"op": "remove", "path": "/clips"}, {"op": "remove", "path": "/files"}, {"op": "remove", "path": "/cover"}, {"op": "remove", "path": "/pictures"}, {"op": "remove", "path": "/music"}], "findings": []},
+  {"name": "fields that are optional", "changes": [{"op": "remove", "path": "/series"}, {"op": "remove", "path": "/credits"}, {"op": "remove", "path": "/cover"}, {"op": "remove", "path": "/languages/text"}, {"op": "remove", "path": "/episode/synopsis"}, {"op": "remove", "path": "/nodes/hall/title"}, {"op": "remove", "path": "/nodes/hall/text"}, {"op": "remove", "path": "/nodes/hall/choiceAt"}, {"op": "remove", "path": "/nodes/c1/prompt"}, {"op": "remove", "path": "/clips/dark"}, {"op": "remove", "path": "/clips/hall/captions"}, {"op": "remove", "path": "/nodes/c1/options/0/place"}], "findings": []},
+  {"name": "no timer: default is optional", "changes": [{"op": "remove", "path": "/nodes/c1/timer"}, {"op": "remove", "path": "/nodes/c1/default"}], "findings": []},
+  {"name": "no timer: default marks the default route", "changes": [{"op": "remove", "path": "/nodes/c1/timer"}], "findings": []},
+  {"name": "x holds anything", "changes": [{"op": "add", "path": "/x", "value": [1, null]}, {"op": "add", "path": "/episode/x", "value": "a"}, {"op": "add", "path": "/nodes/c1/options/0/x", "value": {"y": 1}}, {"op": "add", "path": "/clips/hall/x", "value": 1}], "findings": []},
+  {"name": "a kind nobody knows", "changes": [{"op": "add", "path": "/nodes/t1/kind", "value": "com.example.quiz"}], "findings": []},
+  {"name": "std.tap, which drafts of this format had: a kind like any other nobody knows", "changes": [{"op": "add", "path": "/nodes/t1/kind", "value": "std.tap"}, {"op": "add", "path": "/nodes/t1/config", "value": {"anything": 1}}], "findings": []},
+  {"name": "another format", "changes": [{"op": "add", "path": "/format", "value": "another-story"}], "findings": [["shape_format", "/format"]], "schema": true},
+  {"name": "another version", "changes": [{"op": "add", "path": "/formatVersion", "value": 2}], "findings": [["shape_format", "/formatVersion"]], "schema": true},
+  {"name": "version as text", "changes": [{"op": "add", "path": "/formatVersion", "value": "1"}], "findings": [["shape_format", "/formatVersion"]], "schema": true},
+  {"name": "wrong types", "changes": [{"op": "add", "path": "/nodes/hall/title", "value": 5}, {"op": "replace", "path": "/nodes/c1/options/1", "value": "wait"}, {"op": "add", "path": "/episode/number", "value": 1.5}, {"op": "add", "path": "/nodes/hall/do/0/once", "value": "yes"}, {"op": "add", "path": "/nodes/yard/next", "value": 3}], "findings": [["shape_type", "/episode/number"], ["shape_type", "/nodes/c1/options/1"], ["shape_type", "/nodes/hall/do/0/once"], ["shape_type", "/nodes/hall/title"], ["shape_type", "/nodes/yard/next"], ["shape_default", "/nodes/c1/default"]], "schema": true},
+  {"name": "nodes as a list", "changes": [{"op": "add", "path": "/nodes", "value": []}, {"op": "add", "path": "/music", "value": {}}, {"op": "add", "path": "/pictures", "value": {}}, {"op": "add", "path": "/clips", "value": {}}, {"op": "add", "path": "/files", "value": []}, {"op": "remove", "path": "/cover"}], "findings": [["shape_type", "/nodes"], ["shape_link_unknown", "/start"]], "schema": true},
+  {"name": "half a character", "changes": [{"op": "add", "path": "/nodes/hall/title", "value": "\ud83d"}], "findings": [["shape_encoding", "/nodes/hall/title"]]},
+  {"name": "a manifest of more than 8 MiB", "bytes": 8388609, "changes": [], "findings": [["shape_size", ""]]},
+  {"name": "a manifest of 8 MiB", "bytes": 8388608, "changes": [], "findings": []},
+  {"name": "required fields", "changes": [{"op": "remove", "path": "/episode/title"}, {"op": "remove", "path": "/episode/aspect"}, {"op": "remove", "path": "/nodes/c1/options/0/label"}, {"op": "remove", "path": "/nodes/alone/title"}, {"op": "remove", "path": "/nodes/b1/cases/0/if"}, {"op": "remove", "path": "/nodes/t1/fallback"}, {"op": "remove", "path": "/variables/key/initial"}], "findings": [["shape_required", "/episode/aspect"], ["shape_required", "/episode/title"], ["shape_required", "/nodes/alone/title"], ["shape_required", "/nodes/b1/cases/0/if"], ["shape_required", "/nodes/c1/options/0/label"], ["shape_required", "/nodes/t1/fallback"], ["shape_required", "/variables/key/initial"]], "schema": true},
+  {"name": "a published story needs its id, clips and files", "changes": [{"op": "remove", "path": "/storyId"}, {"op": "remove", "path": "/files"}], "findings": [["shape_required", "/files"], ["shape_required", "/storyId"]], "schema": true},
+  {"name": "unknown fields", "changes": [{"op": "add", "path": "/theme", "value": "dark"}, {"op": "add", "path": "/nodes/hall/clip", "value": "hall"}, {"op": "add", "path": "/nodes/c1/options/0/goto", "value": "yard"}], "findings": [["shape_unknown_field", "/nodes/c1/options/0/goto"], ["shape_unknown_field", "/nodes/hall/clip"], ["shape_unknown_field", "/theme"]], "fix": true, "schema": true},
+  {"name": "credits in several languages", "changes": [{"op": "add", "path": "/credits/author", "value": {"en": "Ada", "zh": "艾达"}}], "findings": []},
+  {"name": "values outside their lists", "changes": [{"op": "add", "path": "/episode/aspect", "value": "1:1"}, {"op": "add", "path": "/credits/ai", "value": "some"}, {"op": "add", "path": "/variables/trust/carry", "value": "up"}, {"op": "add", "path": "/nodes/hall/choiceAt", "value": "late"}, {"op": "add", "path": "/nodes/c1/options/2/otherwise", "value": "grey"}, {"op": "add", "path": "/nodes/c1/options/2/if/any/0/is", "value": "="}], "findings": [["shape_value", "/credits/ai"], ["shape_value", "/episode/aspect"], ["shape_value", "/nodes/c1/options/2/if/any/0/is"], ["shape_value", "/nodes/c1/options/2/otherwise"], ["shape_value", "/nodes/hall/choiceAt"], ["shape_value", "/variables/trust/carry"]], "schema": true},
+  {"name": "ids", "changes": [{"op": "add", "path": "/nodes/Hall 2", "value": {"kind": "scene", "next": "c1"}}, {"op": "add", "path": "/nodes/c1/options/0/id", "value": "Look"}, {"op": "add", "path": "/series/id", "value": "1st"}, {"op": "add", "path": "/nodes/m1/outcomes/so-so", "value": {}}, {"op": "add", "path": "/variables/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "value": {"type": "bool", "initial": true}}], "findings": [["shape_id", "/nodes/Hall 2"], ["shape_id", "/nodes/c1/options/0/id"], ["shape_id", "/nodes/m1/outcomes/so-so"], ["shape_id", "/series/id"], ["shape_id", "/variables/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"], ["shape_config", "/nodes/m1/outcomes"]], "schema": true},
+  {"name": "story ids", "changes": [{"op": "add", "path": "/storyId", "value": "Door"}, {"op": "add", "path": "/episode/next", "value": "abc"}], "findings": [["shape_story_id", "/episode/next"], ["shape_story_id", "/storyId"]], "schema": true},
+  {"name": "language tags", "changes": [{"op": "add", "path": "/cover", "value": {"en": "images/cover.jpg", "english language": "images/cover.jpg"}}, {"op": "add", "path": "/languages/text/1", "value": "zh_Hans"}, {"op": "add", "path": "/nodes/hall/title", "value": {"en": "A knock", "x": "y"}}, {"op": "add", "path": "/clips/hall/captions/e", "value": "subs/hall.en.vtt"}], "findings": [["shape_language", "/clips/hall/captions/e"], ["shape_language", "/cover/english language"], ["shape_language", "/languages/text/1"], ["shape_language", "/nodes/hall/title/x"]], "schema": true},
+  {"name": "a text without the default language", "changes": [{"op": "add", "path": "/nodes/c1/options/0/label", "value": {"zh-Hans": "看"}}], "findings": [["shape_text_default", "/nodes/c1/options/0/label"]]},
+  {"name": "texts of the longest length", "changes": [{"op": "add", "path": "/nodes/c1/options/0/label", "value": "门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门"}, {"op": "add", "path": "/nodes/c1/prompt", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}, {"op": "add", "path": "/nodes/hall/text", "value": "🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪🚪"}], "findings": []},
+  {"name": "texts that are too long", "changes": [{"op": "add", "path": "/nodes/c1/options/0/label", "value": "门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门门"}, {"op": "add", "path": "/nodes/c1/options/0/notice", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}, {"op": "add", "path": "/nodes/c1/options/2/lockedText", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}, {"op": "add", "path": "/nodes/c1/prompt", "value": {"en": "a", "zh-Hans": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}, {"op": "add", "path": "/nodes/hall/text", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}], "findings": [["shape_text_length", "/nodes/c1/options/0/label"], ["shape_text_length", "/nodes/c1/options/0/notice"], ["shape_text_length", "/nodes/c1/options/2/lockedText"], ["shape_text_length", "/nodes/c1/prompt/zh-Hans"], ["shape_text_length", "/nodes/hall/text"]], "schema": true},
+  {"name": "initial above the maximum", "changes": [{"op": "add", "path": "/variables/trust/initial", "value": 11}], "findings": [["shape_range", "/variables/trust"]], "fix": true},
+  {"name": "more than 10,000 apart", "changes": [{"op": "add", "path": "/variables/trust/max", "value": 10001}], "findings": [["shape_range", "/variables/trust"]]},
+  {"name": "10,000 apart", "changes": [{"op": "add", "path": "/variables/trust/max", "value": 10000}], "findings": []},
+  {"name": "minimum above the maximum", "changes": [{"op": "add", "path": "/variables/trust/min", "value": 20}], "findings": [["shape_range", "/variables/trust"]]},
+  {"name": "enums", "changes": [{"op": "add", "path": "/variables/side/values", "value": ["none"]}, {"op": "add", "path": "/variables/two", "value": {"type": "enum", "initial": "a", "values": ["a", "a"]}}, {"op": "add", "path": "/variables/three", "value": {"type": "enum", "initial": "c", "values": ["a", "b"]}}, {"op": "add", "path": "/variables/many", "value": {"type": "enum", "initial": "v1", "values": ["v0", "v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15", "v16", "v17", "v18", "v19", "v20", "v21", "v22", "v23", "v24", "v25", "v26", "v27", "v28", "v29", "v30", "v31", "v32"]}}, {"op": "remove", "path": "/nodes/dark/do"}], "findings": [["shape_enum", "/variables/many"], ["shape_enum", "/variables/side"], ["shape_enum", "/variables/three"], ["shape_enum", "/variables/two"]], "schema": true},
+  {"name": "the start is an ending", "changes": [{"op": "add", "path": "/start", "value": "alone"}], "findings": [["shape_start", "/start"]]},
+  {"name": "an unknown kind without a dot", "changes": [{"op": "add", "path": "/nodes/yard/kind", "value": "movie"}], "findings": [["shape_kind", "/nodes/yard/kind"]], "schema": true},
+  {"name": "links that are missing", "changes": [{"op": "remove", "path": "/start"}, {"op": "remove", "path": "/nodes/yard/next"}, {"op": "remove", "path": "/nodes/c1/options/0/to"}, {"op": "remove", "path": "/nodes/b1/else"}, {"op": "remove", "path": "/nodes/b1/cases/0/to"}, {"op": "remove", "path": "/nodes/t1/outcomes/fail/to"}], "findings": [["shape_link_missing", "/nodes/b1/cases/0/to"], ["shape_link_missing", "/nodes/b1/else"], ["shape_link_missing", "/nodes/c1/options/0/to"], ["shape_link_missing", "/nodes/t1/outcomes/fail/to"], ["shape_link_missing", "/nodes/yard/next"], ["shape_link_missing", "/start"]], "schema": true},
+  {"name": "links to nowhere", "changes": [{"op": "add", "path": "/start", "value": "x1"}, {"op": "add", "path": "/nodes/yard/next", "value": "x2"}, {"op": "add", "path": "/nodes/alone/after", "value": "x3"}, {"op": "add", "path": "/nodes/c1/options/2/if/any/1/visited", "value": "x4"}, {"op": "add", "path": "/nodes/t1/outcomes/fail/to", "value": "x5"}], "findings": [["shape_link_unknown", "/nodes/alone/after"], ["shape_link_unknown", "/nodes/c1/options/2/if/any/1/visited"], ["shape_link_unknown", "/nodes/t1/outcomes/fail/to"], ["shape_link_unknown", "/nodes/yard/next"], ["shape_link_unknown", "/start"]]},
+  {"name": "no options", "changes": [{"op": "add", "path": "/nodes/c1/options", "value": []}], "findings": [["shape_options", "/nodes/c1/options"], ["shape_default", "/nodes/c1/default"]], "schema": true},
+  {"name": "seven options", "changes": [{"op": "add", "path": "/nodes/c1/options/-", "value": {"id": "o0", "label": "More", "to": "dark"}}, {"op": "add", "path": "/nodes/c1/options/-", "value": {"id": "o1", "label": "More", "to": "dark"}}, {"op": "add", "path": "/nodes/c1/options/-", "value": {"id": "o2", "label": "More", "to": "dark"}}, {"op": "add", "path": "/nodes/c1/options/-", "value": {"id": "o3", "label": "More", "to": "dark"}}], "findings": [["shape_options", "/nodes/c1/options"]], "schema": true},
+  {"name": "an option called timeout", "changes": [{"op": "add", "path": "/nodes/c1/options/0/id", "value": "timeout"}], "findings": [["shape_reserved_id", "/nodes/c1/options/0/id"]], "schema": true},
+  {"name": "two options with one id", "changes": [{"op": "add", "path": "/nodes/c1/options/2/id", "value": "look"}], "findings": [["shape_duplicate_id", "/nodes/c1/options/2/id"]]},
+  {"name": "timers", "changes": [{"op": "add", "path": "/nodes/c1/timer", "value": 61}, {"op": "add", "path": "/nodes/c2", "value": {"kind": "choice", "timer": 1, "default": "a", "options": [{"id": "a", "label": "A", "to": "dark"}]}}, {"op": "add", "path": "/nodes/c3", "value": {"kind": "choice", "timer": 7.5, "default": "a", "options": [{"id": "a", "label": "A", "to": "dark"}]}}], "findings": [["shape_timer", "/nodes/c1/timer"], ["shape_timer", "/nodes/c2/timer"], ["shape_timer", "/nodes/c3/timer"]], "fix": true, "schema": true},
+  {"name": "a timer as text", "changes": [{"op": "add", "path": "/nodes/c1/timer", "value": "10"}], "findings": [["shape_type", "/nodes/c1/timer"]], "schema": true},
+  {"name": "null is no timer: leave it out", "changes": [{"op": "add", "path": "/nodes/c1/timer", "value": null}], "findings": [["shape_type", "/nodes/c1/timer"]], "schema": true},
+  {"name": "a timer without a way for doing nothing", "changes": [{"op": "remove", "path": "/nodes/c1/default"}], "findings": [["shape_timer_path", "/nodes/c1"]], "fix": true, "schema": true},
+  {"name": "a timer with two ways for doing nothing", "changes": [{"op": "add", "path": "/nodes/c1/timeout", "value": {"to": "dark"}}], "findings": [["shape_timer_path", "/nodes/c1"]], "schema": true},
+  {"name": "timeout instead of default", "changes": [{"op": "remove", "path": "/nodes/c1/default"}, {"op": "add", "path": "/nodes/c1/timeout", "value": {"to": "dark", "do": [{"add": "trust", "by": -1}]}}], "findings": []},
+  {"name": "timeout without a timer", "changes": [{"op": "remove", "path": "/nodes/c1/default"}, {"op": "remove", "path": "/nodes/c1/timer"}, {"op": "add", "path": "/nodes/c1/timeout", "value": {"to": "dark"}}], "findings": [["shape_timer_path", "/nodes/c1"]], "fix": true, "schema": true},
+  {"name": "a default with a condition", "changes": [{"op": "add", "path": "/nodes/c1/default", "value": "open"}], "findings": [["shape_default", "/nodes/c1/default"]], "fix": true},
+  {"name": "a default that is no option", "changes": [{"op": "add", "path": "/nodes/c1/default", "value": "jump"}], "findings": [["shape_default", "/nodes/c1/default"]], "fix": true},
+  {"name": "conditions that say nothing", "changes": [{"op": "add", "path": "/nodes/c1/options/2/if", "value": {"any": []}}, {"op": "add", "path": "/nodes/b1/cases/0/if", "value": {}}], "findings": [["shape_condition", "/nodes/b1/cases/0/if"], ["shape_condition", "/nodes/c1/options/2/if/any"]], "schema": true},
+  {"name": "two conditions in one", "changes": [{"op": "add", "path": "/nodes/c1/options/2/if", "value": {"visited": "yard", "picked": "c1.look"}}], "findings": [["shape_condition", "/nodes/c1/options/2/if"]], "schema": true},
+  {"name": "a comparison with nothing", "changes": [{"op": "add", "path": "/nodes/c1/options/2/if", "value": {"var": "trust", "is": "=="}}], "findings": [["shape_condition", "/nodes/c1/options/2/if"]], "schema": true},
+  {"name": "a comparison with two things", "changes": [{"op": "add", "path": "/nodes/c1/options/2/if", "value": {"var": "trust", "is": "==", "value": 1, "other": "doubt"}}], "findings": [["shape_condition", "/nodes/c1/options/2/if"]], "schema": true},
+  {"name": "8 levels and 100 parts", "changes": [{"op": "add", "path": "/nodes/c1/options/2/if", "value": {"not": {"not": {"not": {"not": {"not": {"not": {"not": {"visited": "yard"}}}}}}}}}, {"op": "add", "path": "/nodes/b1/cases/0/if", "value": {"all": [{"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}]}}], "findings": []},
+  {"name": "9 levels", "changes": [{"op": "add", "path": "/nodes/c1/options/2/if", "value": {"not": {"not": {"not": {"not": {"not": {"not": {"not": {"not": {"visited": "yard"}}}}}}}}}}], "findings": [["shape_condition_size", "/nodes/c1/options/2/if"]]},
+  {"name": "101 parts", "changes": [{"op": "add", "path": "/nodes/c1/options/2/if", "value": {"all": [{"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}, {"visited": "yard"}]}}], "findings": [["shape_condition_size", "/nodes/c1/options/2/if"]]},
+  {"name": "operators for whole numbers only", "changes": [{"op": "add", "path": "/nodes/c1/options/2/if", "value": {"var": "key", "is": ">", "value": true}}, {"op": "add", "path": "/nodes/dark/do", "value": [{"add": "side", "by": 1}]}], "findings": [["shape_operator", "/nodes/c1/options/2/if/is"], ["shape_operator", "/nodes/dark/do/0/add"]]},
+  {"name": "two sides that do not match", "changes": [{"op": "add", "path": "/variables/other", "value": {"type": "enum", "initial": "a", "values": ["a", "b"]}}, {"op": "add", "path": "/nodes/c1/options/2/if", "value": {"all": [{"var": "trust", "is": "==", "other": "key"}, {"var": "side", "is": "==", "other": "other"}]}}], "findings": [["shape_compare", "/nodes/c1/options/2/if/all/0/other"], ["shape_compare", "/nodes/c1/options/2/if/all/1/other"]]},
+  {"name": "variables nobody made", "changes": [{"op": "add", "path": "/nodes/c1/options/2/if", "value": {"var": "luck", "is": "==", "value": 1}}, {"op": "add", "path": "/nodes/dark/do", "value": [{"set": "luck", "to": 1}]}], "findings": [["shape_unknown_variable", "/nodes/c1/options/2/if/var"], ["shape_unknown_variable", "/nodes/dark/do/0/set"]]},
+  {"name": "picks that cannot be", "changes": [{"op": "add", "path": "/nodes/c1/options/2/if", "value": {"any": [{"picked": "c1.jump"}, {"picked": "c1"}, {"picked": "c1.timeout"}, {"picked": "yard.look"}, {"picked": "t1.success"}]}}], "findings": [["shape_unknown_pick", "/nodes/c1/options/2/if/any/0/picked"], ["shape_unknown_pick", "/nodes/c1/options/2/if/any/1/picked"], ["shape_unknown_pick", "/nodes/c1/options/2/if/any/2/picked"], ["shape_unknown_pick", "/nodes/c1/options/2/if/any/3/picked"]], "schema": true},
+  {"name": "values that do not fit", "changes": [{"op": "add", "path": "/nodes/c1/options/2/if", "value": {"any": [{"var": "trust", "is": "==", "value": "a"}, {"var": "side", "is": "==", "value": "mother"}, {"var": "key", "is": "==", "value": 1}]}}, {"op": "add", "path": "/nodes/dark/do", "value": [{"set": "side", "to": "mother"}, {"set": "trust", "to": 99}]}], "findings": [["shape_variable_value", "/nodes/c1/options/2/if/any/0/value"], ["shape_variable_value", "/nodes/c1/options/2/if/any/1/value"], ["shape_variable_value", "/nodes/c1/options/2/if/any/2/value"], ["shape_variable_value", "/nodes/dark/do/0/to"]]},
+  {"name": "changes", "changes": [{"op": "add", "path": "/nodes/dark/do", "value": [{}, {"set": "key", "to": true, "add": "trust", "by": 1}]}], "findings": [["shape_change", "/nodes/dark/do/0"], ["shape_change", "/nodes/dark/do/1"]], "schema": true},
+  {"name": "no outcomes", "changes": [{"op": "add", "path": "/nodes/q1", "value": {"kind": "com.example.quiz", "version": 1, "outcomes": {}, "fallback": {"outcome": "a", "text": "A quiz."}}}], "findings": [["shape_outcomes", "/nodes/q1/outcomes"], ["shape_unknown_outcome", "/nodes/q1/fallback/outcome"]], "schema": true},
+  {"name": "outcomes that are not listed", "changes": [{"op": "add", "path": "/nodes/q1", "value": {"kind": "com.example.quiz", "version": 1, "outcomes": {"a": {"to": "b1"}}, "fallback": {"outcome": "y", "text": "A quiz."}}}], "findings": [["shape_unknown_outcome", "/nodes/q1/fallback/outcome"]]},
+  {"name": "a fallback that shows nothing", "changes": [{"op": "add", "path": "/nodes/q1", "value": {"kind": "com.example.quiz", "version": 1, "outcomes": {"a": {"to": "b1"}}, "fallback": {"outcome": "a"}}}], "findings": [["shape_required", "/nodes/q1/fallback/text"]], "schema": true},
+  {"name": "std.message with too many replies", "changes": [{"op": "add", "path": "/nodes/m1/config/replies", "value": [{"id": "a", "label": "A"}, {"id": "b", "label": "A"}, {"id": "c", "label": "A"}, {"id": "d", "label": "A"}]}], "findings": [["shape_config", "/nodes/m1/config/replies"], ["shape_config", "/nodes/m1/outcomes"]], "schema": true},
+  {"name": "a scene in the after part", "changes": [{"op": "add", "path": "/nodes/open/after", "value": "yard"}], "findings": [["shape_link_missing", "/nodes/m1/outcomes/come/to"], ["shape_link_missing", "/nodes/m1/outcomes/refuse/to"], ["shape_message_place", "/nodes/m1"], ["shape_after_kind", "/nodes/yard"]]},
+  {"name": "ways into the after part", "changes": [{"op": "add", "path": "/start", "value": "m1"}, {"op": "add", "path": "/nodes/yard/next", "value": "m1"}], "findings": [["shape_after_entry", "/nodes/yard/next"], ["shape_after_entry", "/start"]]},
+  {"name": "a branch in the after part", "changes": [{"op": "add", "path": "/nodes/open/after", "value": "b9"}, {"op": "add", "path": "/nodes/b9", "value": {"kind": "branch", "cases": [{"if": {"picked": "c1.look"}, "to": "m1"}], "else": "m1"}}], "findings": []},
+  {"name": "a cover that is not in images", "changes": [{"op": "add", "path": "/cover", "value": "clips/hall.mp4"}], "findings": [["shape_place", "/cover"]], "schema": true},
+  {"name": "names", "changes": [{"op": "add", "path": "/files/-", "value": {"path": "../secret", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}, {"op": "add", "path": "/files/-", "value": {"path": "clips/.hidden", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}, {"op": "add", "path": "/files/-", "value": {"path": "clips/con.mp4", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}, {"op": "add", "path": "/files/-", "value": {"path": "a b.jpg", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}, {"op": "add", "path": "/files/-", "value": {"path": "/abs.jpg", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}, {"op": "add", "path": "/files/-", "value": {"path": "clips//x", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}, {"op": "add", "path": "/files/-", "value": {"path": "manifest.json", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}, {"op": "add", "path": "/files/-", "value": {"path": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}, {"op": "add", "path": "/files/-", "value": {"path": "clips/x.", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}], "findings": [["shape_path", "/files/11/path"], ["shape_path", "/files/12/path"], ["shape_path", "/files/13/path"], ["shape_path", "/files/14/path"], ["shape_path", "/files/15/path"], ["shape_path", "/files/16/path"], ["shape_path", "/files/17/path"], ["shape_path", "/files/18/path"], ["shape_path", "/files/19/path"]], "schema": true},
+  {"name": "the longest name", "changes": [{"op": "add", "path": "/files/-", "value": {"path": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}], "findings": []},
+  {"name": "the same name twice", "changes": [{"op": "add", "path": "/files/-", "value": {"path": "Clips/HALL.mp4", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}], "findings": [["shape_path_twice", "/files/11/path"]]},
+  {"name": "a file that is not listed", "changes": [{"op": "add", "path": "/pictures/hall/0/file", "value": "images/none.jpg"}, {"op": "remove", "path": "/files/0"}], "findings": [["shape_file_missing", "/cover"], ["shape_file_missing", "/pictures/hall/0/file"]]},
+  {"name": "a caption over 1 MiB and a picture over 10 MiB", "changes": [{"op": "add", "path": "/files/3/bytes", "value": 1048577}, {"op": "add", "path": "/files/0/bytes", "value": 10485761}, {"op": "add", "path": "/files/2/bytes", "value": 10485760}], "findings": [["shape_file_size", "/clips/hall/captions/en"], ["shape_file_size", "/cover"]]},
+  {"name": "sizes and hashes", "changes": [{"op": "add", "path": "/files/0/bytes", "value": -1}, {"op": "add", "path": "/files/1/sha256", "value": "abc"}], "findings": [["shape_type", "/files/0/bytes"], ["shape_hash", "/files/1/sha256"]], "schema": true},
+  {"name": "a clip without a length", "changes": [{"op": "add", "path": "/clips/hall/seconds", "value": 0}], "findings": [["shape_seconds", "/clips/hall/seconds"]], "schema": true},
+  {"name": "files in the wrong place", "changes": [{"op": "add", "path": "/pictures/dark/0/file", "value": "images/dark.gif"}, {"op": "add", "path": "/music/rain/file", "value": "clips/hall.mp4"}, {"op": "add", "path": "/clips/hall/captions/en", "value": "images/hall.jpg"}, {"op": "add", "path": "/clips/yard/file", "value": "audio/rain.m4a"}, {"op": "add", "path": "/files/-", "value": {"path": "images/dark.gif", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}], "findings": [["shape_place", "/clips/hall/captions/en"], ["shape_place", "/clips/yard/file"], ["shape_place", "/music/rain/file"], ["shape_place", "/pictures/dark/0/file"]], "schema": true},
+  {"name": "PNG and WebP, and one picture for two scenes", "changes": [{"op": "add", "path": "/pictures/hall/0/file", "value": "images/h.png"}, {"op": "add", "path": "/pictures/dark/0/file", "value": "images/d.webp"}, {"op": "add", "path": "/pictures/yard", "value": [{"file": "images/d.webp"}]}, {"op": "add", "path": "/files/-", "value": {"path": "images/h.png", "bytes": 10485760, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}, {"op": "add", "path": "/files/-", "value": {"path": "images/d.webp", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}], "findings": []},
+  {"name": "a scene without a clip has pictures", "changes": [{"op": "remove", "path": "/clips/hall"}], "findings": []},
+  {"name": "pictures that do not come one after the other", "changes": [{"op": "add", "path": "/pictures/hall/0/from", "value": 2}, {"op": "add", "path": "/pictures/dark/1/from", "value": 1}, {"op": "add", "path": "/pictures/yard", "value": []}], "findings": [["shape_picture_from", "/pictures/dark/1/from"], ["shape_picture_from", "/pictures/hall/0/from"], ["shape_picture_from", "/pictures/yard"]], "schema": true},
+  {"name": "a second picture without its line", "changes": [{"op": "remove", "path": "/pictures/dark/1/from"}], "findings": [["shape_picture_from", "/pictures/dark/1/from"]]},
+  {"name": "pictures with wrong types", "changes": [{"op": "add", "path": "/pictures/dark/1/from", "value": 1.5}, {"op": "add", "path": "/pictures/hall/0/alt", "value": 7}, {"op": "add", "path": "/pictures/yard", "value": {"file": "images/yard.jpg"}}, {"op": "add", "path": "/pictures/hall/0/src", "value": "a"}], "findings": [["shape_type", "/pictures/dark/1/from"], ["shape_type", "/pictures/hall/0/alt"], ["shape_type", "/pictures/yard"], ["shape_unknown_field", "/pictures/hall/0/src"]], "schema": true},
+  {"name": "pictures belong to scenes", "changes": [{"op": "add", "path": "/pictures/c1", "value": [{"file": "images/hall.jpg"}]}, {"op": "add", "path": "/pictures/gone", "value": [{"file": "images/hall.jpg"}]}], "findings": [["shape_picture_scene", "/pictures/c1"], ["shape_picture_scene", "/pictures/gone"]]},
+  {"name": "the longest description of a picture, and a longer one", "changes": [{"op": "add", "path": "/pictures/hall/0/alt", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}, {"op": "add", "path": "/pictures/dark/0/alt", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}], "findings": [["shape_text_length", "/pictures/dark/0/alt"]], "schema": true},
+  {"name": "music over 20 MiB, a picture over 10 MiB", "changes": [{"op": "add", "path": "/files/10/bytes", "value": 20971521}, {"op": "add", "path": "/files/2/bytes", "value": 10485761}], "findings": [["shape_file_size", "/music/rain/file"], ["shape_file_size", "/pictures/hall/0/file"]]},
+  {"name": "music", "changes": [{"op": "add", "path": "/music/silence", "value": {"file": "audio/rain.m4a", "seconds": 3}}, {"op": "add", "path": "/music/Rain 2", "value": {"file": "audio/rain.m4a", "seconds": 0}}, {"op": "add", "path": "/music/wind", "value": {"file": "audio/rain.m4a"}}, {"op": "add", "path": "/nodes/yard/music", "value": "Rain 2"}], "findings": [["shape_required", "/music/wind/seconds"], ["shape_id", "/music/Rain 2"], ["shape_id", "/nodes/yard/music"], ["shape_reserved_id", "/music/silence"], ["shape_seconds", "/music/Rain 2/seconds"]], "schema": true},
+  {"name": "null is not silence", "changes": [{"op": "add", "path": "/nodes/dark/music", "value": null}], "findings": [["shape_type", "/nodes/dark/music"]], "schema": true},
+  {"name": "a name of music without a sound is no mistake of form", "changes": [{"op": "add", "path": "/nodes/dark/music", "value": "wind"}], "findings": []},
+  {"name": "a poster, which drafts of this format had", "changes": [{"op": "add", "path": "/clips/hall/poster", "value": "images/hall.jpg"}], "findings": [["shape_unknown_field", "/clips/hall/poster"]], "fix": true, "schema": true},
+  {"name": "what drafts of this format had: levels, a list of captions, a clip as fallback, onTimeout, the spoken language, lines of credits", "changes": [{"op": "add", "path": "/clips/hall", "value": {"seconds": 12.5, "levels": [{"file": "clips/hall.mp4", "width": 720, "height": 1280, "bitrate": 1500000}], "captions": [{"lang": "en", "file": "subs/hall.en.vtt"}]}}, {"op": "add", "path": "/nodes/t1/onTimeout", "value": "fail"}, {"op": "add", "path": "/nodes/t1/fallback/clip", "value": true}, {"op": "add", "path": "/languages/spoken", "value": "en"}, {"op": "add", "path": "/credits/lines", "value": []}], "findings": [["shape_type", "/clips/hall/captions"], ["shape_required", "/clips/hall/file"], ["shape_unknown_field", "/clips/hall/levels"], ["shape_unknown_field", "/credits/lines"], ["shape_unknown_field", "/languages/spoken"], ["shape_unknown_field", "/nodes/t1/fallback/clip"], ["shape_unknown_field", "/nodes/t1/onTimeout"]], "schema": true},
+  {"name": "std.message in the middle of a story", "changes": [{"op": "add", "path": "/nodes/yard/next", "value": "m2"}, {"op": "add", "path": "/nodes/m2", "value": {"kind": "std.message", "version": 1, "config": {"character": "Mara", "message": "Wait.", "replies": [{"id": "yes", "label": "Yes"}]}, "outcomes": {"yes": {"to": "b1"}}, "fallback": {"outcome": "yes", "text": "Wait."}}}], "findings": [["shape_message_place", "/nodes/m2"]]},
+  {"name": "voices: one entry for each line, null where nobody speaks", "changes": [{"op": "add", "path": "/voices", "value": {"hall": {"en": [null, "audio/hall-en-2.m4a"], "zh-Hans": [null, "audio/hall-zh-2.m4a"]}, "dark": {"en": ["audio/dark-1.m4a", null]}}}, {"op": "add", "path": "/files/-", "value": {"path": "audio/hall-en-2.m4a", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}, {"op": "add", "path": "/files/-", "value": {"path": "audio/hall-zh-2.m4a", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}, {"op": "add", "path": "/files/-", "value": {"path": "audio/dark-1.m4a", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}], "findings": []},
+  {"name": "voices that do not fit the lines, or have no text in their language", "changes": [{"op": "add", "path": "/voices", "value": {"hall": {"en": ["audio/a.m4a"], "ja": [null, null]}, "dark": {"en": [null, null, null]}, "yard": {"en": []}}}, {"op": "add", "path": "/files/-", "value": {"path": "audio/a.m4a", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}], "findings": [["shape_voice_lines", "/voices/dark/en"], ["shape_voice_lines", "/voices/hall/en"], ["shape_voice_lines", "/voices/hall/ja"]]},
+  {"name": "voices in the wrong place", "changes": [{"op": "add", "path": "/voices", "value": {"c1": {"en": []}, "hall": {"en": [null, "images/hall.jpg"], "x y": []}, "dark": ["a"]}}], "findings": [["shape_type", "/voices/dark"], ["shape_language", "/voices/hall/x y"], ["shape_place", "/voices/hall/en/1"], ["shape_voice_scene", "/voices/c1"]], "schema": true},
+  {"name": "a voice that is not listed, and one that is no name", "changes": [{"op": "add", "path": "/voices", "value": {"hall": {"en": [7, "audio/none.m4a"]}}}], "findings": [["shape_type", "/voices/hall/en/0"], ["shape_file_missing", "/voices/hall/en/1"]], "schema": true},
+  {"name": "an ending that names the episode after it, and a setback", "changes": [{"op": "add", "path": "/nodes/alone/next", "value": "door03"}, {"op": "add", "path": "/nodes/fell", "value": {"kind": "ending", "title": "The ice", "summary": "It did not hold.", "setback": true}}, {"op": "add", "path": "/nodes/open/setback", "value": false}], "findings": []},
+  {"name": "a setback with what only an ending has", "changes": [{"op": "add", "path": "/nodes/open/setback", "value": true}, {"op": "add", "path": "/nodes/alone/setback", "value": true}, {"op": "add", "path": "/nodes/alone/next", "value": "door03"}], "findings": [["shape_setback", "/nodes/alone/continues"], ["shape_setback", "/nodes/alone/hidden"], ["shape_setback", "/nodes/alone/next"], ["shape_setback", "/nodes/open/after"]], "fix": true, "schema": true},
+  {"name": "what characters think of the viewer", "changes": [{"op": "add", "path": "/nodes/open/remarks", "value": [{"by": "Mara", "text": "You looked back."}, {"by": "Jo", "text": "You never knocked.", "if": {"picked": "c1.look"}}]}], "findings": []},
+  {"name": "remarks that say nothing, too many, and on a setback", "changes": [{"op": "add", "path": "/nodes/open/remarks", "value": [{"by": "Mara"}, {"text": "Hm."}, {"by": "Jo", "text": "No.", "when": 1}, {"by": "Jo", "text": "No.", "if": {"picked": "c1.nothing"}}, {"by": "Jo", "text": "No."}, {"by": "Jo", "text": "No."}, {"by": "Jo", "text": "No."}, {"by": "Jo", "text": "No."}, {"by": "Jo", "text": "No."}, {"by": "Jo", "text": "No."}]}, {"op": "add", "path": "/nodes/fell", "value": {"kind": "ending", "title": "The ice", "setback": true, "remarks": []}}], "findings": [["shape_required", "/nodes/open/remarks/0/text"], ["shape_required", "/nodes/open/remarks/1/by"], ["shape_unknown_field", "/nodes/open/remarks/2/when"], ["shape_limit", "/nodes/open/remarks"], ["shape_unknown_pick", "/nodes/open/remarks/3/if/picked"], ["shape_setback", "/nodes/fell/remarks"]], "schema": true},
+  {"name": "the next episode of an ending that does not go on, or that is no storyId", "changes": [{"op": "add", "path": "/nodes/open/next", "value": "door03"}, {"op": "add", "path": "/nodes/alone/next", "value": "Door 3"}, {"op": "add", "path": "/nodes/alone/setback", "value": "no"}], "findings": [["shape_type", "/nodes/alone/setback"], ["shape_story_id", "/nodes/alone/next"], ["shape_next", "/nodes/open/next"]], "schema": true},
+  {"name": "pictures inside a line, with a cut or over the one before", "changes": [{"op": "add", "path": "/pictures/hall/-", "value": {"file": "images/yard.jpg", "at": 0.4, "dissolve": true}}, {"op": "add", "path": "/pictures/hall/-", "value": {"file": "images/hall.jpg", "from": 1, "at": 1}}, {"op": "add", "path": "/pictures/hall/-", "value": {"file": "images/yard.jpg", "from": 2, "at": 0, "dissolve": false}}, {"op": "add", "path": "/pictures/hall/0/at", "value": 0}], "findings": []},
+  {"name": "pictures inside a line that do not come one after the other", "changes": [{"op": "add", "path": "/pictures/hall/0/at", "value": 0.5}, {"op": "add", "path": "/pictures/hall/-", "value": {"file": "images/hall.jpg", "from": 2, "at": 0.7}}, {"op": "add", "path": "/pictures/hall/-", "value": {"file": "images/hall.jpg", "from": 2, "at": 0.7}}, {"op": "add", "path": "/pictures/hall/-", "value": {"file": "images/hall.jpg", "from": 2}}, {"op": "add", "path": "/pictures/hall/-", "value": {"file": "images/hall.jpg", "from": 3, "at": -0.1}}, {"op": "add", "path": "/pictures/hall/-", "value": {"file": "images/hall.jpg", "from": 4, "at": 1.8}}], "findings": [["shape_picture_from", "/pictures/hall/0/at"], ["shape_picture_from", "/pictures/hall/2/at"], ["shape_picture_from", "/pictures/hall/3/from"], ["shape_picture_from", "/pictures/hall/4/at"], ["shape_picture_from", "/pictures/hall/5/at"]], "schema": true},
+  {"name": "a moment and a dissolve of the wrong type", "changes": [{"op": "add", "path": "/pictures/hall/0/at", "value": "2 s"}, {"op": "add", "path": "/pictures/hall/0/dissolve", "value": "slow"}], "findings": [["shape_type", "/pictures/hall/0/at"], ["shape_type", "/pictures/hall/0/dissolve"]], "schema": true},
+  {"name": "sounds: at a line, inside one, two at once, one after another in any order", "changes": [{"op": "add", "path": "/files/-", "value": {"path": "audio/bell.m4a", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}, {"op": "add", "path": "/sounds", "value": {"dark": [{"file": "audio/bell.m4a", "from": 2, "at": 1}, {"file": "audio/bell.m4a"}, {"file": "audio/bell.m4a", "from": 1, "at": 0}, {"file": "audio/rain.m4a", "from": 9, "x": 1}], "yard": []}}], "findings": []},
+  {"name": "sounds in the wrong place, or that never come", "changes": [{"op": "add", "path": "/files/-", "value": {"path": "audio/bell.m4a", "bytes": 1000, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}, {"op": "add", "path": "/sounds", "value": {"c1": [{"file": "audio/bell.m4a"}], "hall": [{"file": "images/hall.jpg"}, {"file": "audio/none.m4a"}, {"file": "audio/bell.m4a", "from": 0}, {"file": "audio/bell.m4a", "from": 2, "at": 1.5}]}}], "findings": [["shape_place", "/sounds/hall/0/file"], ["shape_file_missing", "/sounds/hall/1/file"], ["shape_sound_scene", "/sounds/c1"], ["shape_sound_from", "/sounds/hall/2/from"], ["shape_sound_from", "/sounds/hall/3/at"]], "schema": true},
+  {"name": "sounds with wrong types", "changes": [{"op": "add", "path": "/sounds", "value": {"hall": {"file": "audio/rain.m4a"}, "dark": [{"from": 1.5, "at": "late", "file": "audio/rain.m4a", "alt": "a bell"}, {}]}}], "findings": [["shape_type", "/sounds/dark/0/at"], ["shape_type", "/sounds/dark/0/from"], ["shape_type", "/sounds/hall"], ["shape_required", "/sounds/dark/1/file"], ["shape_unknown_field", "/sounds/dark/0/alt"]], "schema": true},
+  {"name": "the sound of a place goes on: with the length of one round; and whose sounds are in it", "changes": [{"op": "add", "path": "/sounds", "value": {"dark": [{"file": "audio/rain.m4a", "loop": true, "seconds": 12.032}, {"file": "audio/rain.m4a", "from": 2}]}}, {"op": "add", "path": "/credits", "value": {"sources": [{"name": "Rain on a window", "by": "Ada", "license": "CC0-1.0", "url": "https://example.org/rain"}, {"name": {"en": "A door", "zh-Hans": "门"}}]}}], "findings": []},
+  {"name": "a sound that goes on without its length, and a source without a name", "changes": [{"op": "add", "path": "/sounds", "value": {"dark": [{"file": "audio/rain.m4a", "loop": true}]}}, {"op": "add", "path": "/credits", "value": {"sources": [{"by": "Ada"}]}}], "findings": [["shape_type", "/sounds/dark/0/seconds"], ["shape_required", "/credits/sources/0/name"]], "schema": true},
+  {"name": "a picture for one language", "changes": [{"op": "add", "path": "/cover", "value": {"en": "images/cover.jpg", "zh-Hans": "images/hall.jpg"}}, {"op": "add", "path": "/pictures/hall/0/file", "value": {"zh-Hans": "images/yard.jpg", "en": "images/hall.jpg"}}], "findings": []},
+  {"name": "a picture for one language without the default one, or not listed", "changes": [{"op": "add", "path": "/cover", "value": {"zh-Hans": "images/hall.jpg"}}, {"op": "add", "path": "/pictures/hall/0/file", "value": {"en": "images/hall.jpg", "zh-Hans": "images/none.jpg"}}, {"op": "add", "path": "/pictures/dark/0/file", "value": {"en": "clips/hall.mp4"}}], "findings": [["shape_text_default", "/cover"], ["shape_place", "/pictures/dark/0/file/en"], ["shape_file_missing", "/pictures/hall/0/file/zh-Hans"]], "schema": true},
+  {"name": "options on the picture", "changes": [{"op": "add", "path": "/nodes/c1/options/1/place", "value": [0, 1]}, {"op": "add", "path": "/nodes/c1/options/2/place", "value": [0.5, 0.5]}], "findings": []},
+  {"name": "options beside the picture", "changes": [{"op": "add", "path": "/nodes/c1/options/0/place", "value": [0.5]}, {"op": "add", "path": "/nodes/c1/options/1/place", "value": [0.5, 1.2]}, {"op": "add", "path": "/nodes/c1/options/2/place", "value": {"x": 0.5, "y": 0.5}}], "findings": [["shape_option_place", "/nodes/c1/options/0/place"], ["shape_option_place", "/nodes/c1/options/1/place"], ["shape_option_place", "/nodes/c1/options/2/place"]], "schema": true},
+  {"name": "a picture that moves, also one for each language, and a video of just 20 MiB", "changes": [{"op": "add", "path": "/files/-", "value": {"path": "clips/look.mp4", "bytes": 20971520, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}, {"op": "add", "path": "/pictures/hall/0/video", "value": "clips/look.mp4"}, {"op": "add", "path": "/pictures/dark/0/video", "value": {"zh-Hans": "clips/look.mp4", "en": "clips/hall.mp4"}}], "findings": []},
+  {"name": "a video that is no video, in place of the picture, not listed, too large, or without the default language", "changes": [{"op": "add", "path": "/files/-", "value": {"path": "clips/look.mp4", "bytes": 20971521, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}, {"op": "add", "path": "/pictures/hall/0/video", "value": "images/hall.jpg"}, {"op": "add", "path": "/pictures/hall/-", "value": {"file": "clips/hall.mp4", "video": "clips/none.mp4", "from": 2}}, {"op": "add", "path": "/pictures/hall/-", "value": {"file": "images/hall.jpg", "video": {"zh-Hans": "clips/hall.mp4"}, "from": 3}}, {"op": "add", "path": "/pictures/hall/-", "value": {"file": "images/hall.jpg", "video": "clips/look.mp4", "from": 4}}], "findings": [["shape_text_default", "/pictures/hall/2/video"], ["shape_place", "/pictures/hall/0/video"], ["shape_place", "/pictures/hall/1/file"], ["shape_file_missing", "/pictures/hall/1/video"], ["shape_file_size", "/pictures/hall/3/video"]], "schema": true},
+  {"name": "a video without its picture, or of the wrong type", "changes": [{"op": "remove", "path": "/pictures/hall/0/file"}, {"op": "add", "path": "/pictures/hall/0/video", "value": "clips/hall.mp4"}, {"op": "add", "path": "/pictures/dark/0/video", "value": true}], "findings": [["shape_type", "/pictures/dark/0/video"], ["shape_required", "/pictures/hall/0/file"]], "schema": true},
+  {"name": "whose it is, where it can be played, and what it was made from", "changes": [{"op": "add", "path": "/url", "value": "https://example.org:8443/bo/%E9%97%A8/?a=1#s=2"}, {"op": "add", "path": "/credits/url", "value": "https://example.org"}, {"op": "add", "path": "/credits/remix", "value": true}, {"op": "add", "path": "/parents", "value": [{"storyId": "door00", "title": {"en": "The door", "zh-Hans": "门"}, "author": "Ada", "url": "https://example.org/ada/door/", "options": ["c1.look", "c1.open"]}, {"title": "The door, again", "x": {"y": 1}}]}, {"op": "add", "path": "/nodes/open/author", "value": {"en": "Cy", "zh-Hans": "小赛"}}], "findings": []},
+  {"name": "nobody may change it; an option of a parent that is not there any more", "changes": [{"op": "add", "path": "/credits/remix", "value": false}, {"op": "add", "path": "/parents", "value": [{"title": "The door", "options": ["c9.gone"]}]}], "findings": []},
+  {"name": "an address of just 500 characters", "changes": [{"op": "add", "path": "/url", "value": "https://example.org/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}], "findings": []},
+  {"name": "addresses that are none: another protocol, a name before the host, a blank, a letter beyond ASCII, a script, nothing, too long", "changes": [{"op": "add", "path": "/url", "value": "http://example.org/door/"}, {"op": "add", "path": "/credits/url", "value": "https://example.org@evil.example/"}, {"op": "add", "path": "/parents", "value": [{"title": "A", "url": "https://example.org/a door"}, {"title": "B", "url": "https://example.org/门"}, {"title": "C", "url": "javascript:alert(1)"}, {"title": "D", "url": ""}, {"title": "E", "url": "https://example.org/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}], "findings": [["shape_url", "/credits/url"], ["shape_url", "/parents/0/url"], ["shape_url", "/parents/1/url"], ["shape_url", "/parents/2/url"], ["shape_url", "/parents/3/url"], ["shape_url", "/parents/4/url"], ["shape_url", "/url"]], "schema": true},
+  {"name": "a parent without a title, of another form, or with a field nobody knows; a remix that is no yes or no", "changes": [{"op": "add", "path": "/credits/remix", "value": "yes"}, {"op": "add", "path": "/parents", "value": [{"storyId": "door00"}, "The door", {"title": "A", "storyId": "Door 1"}, {"title": "B", "options": ["c1.look", "c1"]}, {"title": "C", "by": "Ada"}, {"title": {"zh-Hans": "门"}}, {"title": "D", "author": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}], "findings": [["shape_type", "/credits/remix"], ["shape_type", "/parents/1"], ["shape_required", "/parents/0/title"], ["shape_unknown_field", "/parents/4/by"], ["shape_id", "/parents/3/options/1"], ["shape_story_id", "/parents/2/storyId"], ["shape_text_default", "/parents/5/title"], ["shape_text_length", "/parents/6/author"]], "schema": true},
+  {"name": "more parents than a story may have; an author of an ending with too long a name", "changes": [{"op": "add", "path": "/parents", "value": [{"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}, {"title": "T"}]}, {"op": "add", "path": "/nodes/open/author", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}], "findings": [["shape_limit", "/parents"], ["shape_text_length", "/nodes/open/author"]], "schema": true},
+  {"name": "who speaks, by one name and by one in each language; what kind of work it is", "changes": [{"op": "add", "path": "/people", "value": [{"name": "ADA", "x": {"voice": 3}}, {"name": {"en": "Mr. Lee", "zh-Hans": "李先生"}}]}, {"op": "add", "path": "/episode/genre", "value": {"en": "A fairy tale", "zh-Hans": "童话"}}], "findings": []},
+  {"name": "nobody speaks", "changes": [{"op": "add", "path": "/people", "value": []}], "findings": []},
+  {"name": "people of another form, without a name, with a field nobody knows, a name that lacks the default language, one that is too long; a kind of work that is a sentence", "changes": [{"op": "add", "path": "/people", "value": ["Ada", {}, {"name": 5}, {"name": "Bo", "voice": "low"}, {"name": {"zh-Hans": "李先生"}}, {"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]}, {"op": "add", "path": "/episode/genre", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}], "findings": [["shape_type", "/people/0"], ["shape_type", "/people/2/name"], ["shape_required", "/people/1/name"], ["shape_unknown_field", "/people/3/voice"], ["shape_text_default", "/people/4/name"], ["shape_text_length", "/episode/genre"], ["shape_text_length", "/people/5/name"]], "schema": true},
+  {"name": "people that are no list", "changes": [{"op": "add", "path": "/people", "value": {"ada": "Ada"}}], "findings": [["shape_type", "/people"]], "schema": true},
+  {"name": "more people than a story may have", "changes": [{"op": "add", "path": "/people", "value": [{"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}, {"name": "T"}]}], "findings": [["shape_limit", "/people"]], "schema": true},
+  {"name": "notes for whoever writes on", "changes": [{"op": "add", "path": "/notes", "value": {"truth": {"en": "She has waited for this knock.", "zh-Hans": "她一直在等这一声。"}, "style": "Lamplight, long shadows.", "cast": [{"name": "ADA", "you": true, "about": "Wants the door to stay shut.", "look": "About sixty, a cardigan.", "picture": "images/cover.jpg", "voice": "An old woman, firm.", "voices": {"en": {"service": "example.com", "id": "v-7", "name": "Ada"}}, "x": {"tool": 1}}, {"name": "The hall", "kind": "place", "look": "Narrow, one lamp."}, {"name": "Narrator", "kind": "narrator", "voice": "A calm man."}]}}], "findings": []},
+  {"name": "notes in a draft, without a cast", "draft": true, "changes": [{"op": "add", "path": "/notes", "value": {"truth": "x"}}], "findings": []},
+  {"name": "notes with a field nobody knows, a cast without a name, of a kind there is none of, with a picture elsewhere and a voice of nobody", "changes": [{"op": "add", "path": "/notes", "value": {"plot": "x", "cast": [{"about": "x"}, {"name": "A", "kind": "voice", "you": "yes"}, {"name": "B", "picture": "audio/b.m4a", "voices": {"en": {"service": "example.com"}, "e": {"service": 1, "id": "x"}}}]}}], "findings": [["shape_type", "/notes/cast/1/you"], ["shape_type", "/notes/cast/2/voices/e/service"], ["shape_required", "/notes/cast/0/name"], ["shape_required", "/notes/cast/2/voices/en/id"], ["shape_unknown_field", "/notes/plot"], ["shape_value", "/notes/cast/1/kind"], ["shape_language", "/notes/cast/2/voices/e"], ["shape_place", "/notes/cast/2/picture"], ["shape_file_missing", "/notes/cast/2/picture"]], "schema": true},
+  {"name": "notes that are none", "changes": [{"op": "add", "path": "/notes", "value": "She waits."}], "findings": [["shape_type", "/notes"]], "schema": true},
+  {"name": "a picture of the notes that is not in the list of files", "changes": [{"op": "add", "path": "/notes", "value": {"cast": [{"name": "ADA", "picture": "images/ada.jpg"}]}}], "findings": [["shape_file_missing", "/notes/cast/0/picture"]]},
+  {"name": "a story that has kept the id of the one it was made from", "changes": [{"op": "add", "path": "/parents", "value": [{"storyId": "door01", "title": "The door"}]}], "findings": [["shape_own_parent", "/storyId"]], "fix": true},
+  {"name": "what a packer has measured, and a clip that says who speaks in it, whether its music is in it and how its captions look", "changes": [{"op": "add", "path": "/seconds", "value": [20, 41.5]}, {"op": "add", "path": "/files/1/seconds", "value": 12.5}, {"op": "add", "path": "/clips/hall/spoken", "value": "en"}, {"op": "add", "path": "/clips/hall/music", "value": true}, {"op": "add", "path": "/clips/hall/captionLook", "value": {"all": {"scale": 1.2, "color": "#ffd166"}, "own": {"2": {"italic": true}}}}, {"op": "add", "path": "/pictures/hall/0/stays", "value": 4.2}], "findings": []},
+  {"name": "the same, wrong everywhere", "changes": [{"op": "add", "path": "/seconds", "value": [9, 3]}, {"op": "add", "path": "/files/1/seconds", "value": 0}, {"op": "add", "path": "/clips/hall/spoken", "value": "e"}, {"op": "add", "path": "/clips/hall/music", "value": 1}, {"op": "add", "path": "/clips/hall/captionLook", "value": {"all": "large", "own": {"2": []}, "every": {}}}, {"op": "add", "path": "/pictures/hall/0/stays", "value": 601}], "findings": [["shape_type", "/clips/hall/captionLook/all"], ["shape_type", "/clips/hall/captionLook/own/2"], ["shape_type", "/clips/hall/music"], ["shape_unknown_field", "/clips/hall/captionLook/every"], ["shape_language", "/clips/hall/spoken"], ["shape_seconds", "/files/1/seconds"], ["shape_seconds", "/pictures/hall/0/stays"], ["shape_seconds", "/seconds"]], "schema": true},
+  {"name": "a length of the story that is no pair", "changes": [{"op": "add", "path": "/seconds", "value": 41}], "findings": [["shape_type", "/seconds"]], "schema": true},
+  {"name": "a hundred levels, one inside the other", "changes": [{"op": "add", "path": "/x", "value": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}], "findings": []},
+  {"name": "one level more than a hundred", "changes": [{"op": "add", "path": "/x", "value": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}], "findings": [["shape_depth", "/x/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0/0"]]},
+  {"name": "an ending that changes variables", "changes": [{"op": "add", "path": "/nodes/open/do", "value": [{"set": "side", "to": "family"}, {"add": "trust", "by": 1, "once": true}]}], "findings": []},
+  {"name": "an ending that changes what there is not, and a setback, which hands out nothing", "changes": [{"op": "add", "path": "/nodes/open/do", "value": [{"set": "ended", "to": "e1"}]}, {"op": "remove", "path": "/nodes/alone/hidden"}, {"op": "remove", "path": "/nodes/alone/continues"}, {"op": "add", "path": "/nodes/alone/setback", "value": true}, {"op": "add", "path": "/nodes/alone/do", "value": [{"set": "key", "to": true}]}], "findings": [["shape_unknown_variable", "/nodes/open/do/0/set"], ["shape_setback", "/nodes/alone/do"]], "schema": true},
+  {"name": "the schema an editor of text looks things up in", "changes": [{"op": "add", "path": "/$schema", "value": "./story.schema.json"}], "findings": []},
+  {"name": "a schema that is no address", "changes": [{"op": "add", "path": "/$schema", "value": true}], "findings": [["shape_type", "/$schema"]], "schema": true},
+  {"name": "the program it was made with", "changes": [{"op": "add", "path": "/credits/tool", "value": {"name": "An editor", "url": "https://example.org/editor/"}}], "findings": []},
+  {"name": "a program without a name, at no address", "changes": [{"op": "add", "path": "/credits/tool", "value": {"url": "example.org"}}], "findings": [["shape_required", "/credits/tool/name"], ["shape_url", "/credits/tool/url"]], "schema": true}
+]
+}

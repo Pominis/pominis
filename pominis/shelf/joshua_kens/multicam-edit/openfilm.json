@@ -1,0 +1,28 @@
+{
+  "version": "1.0.0",
+  "kind": "workflow",
+  "category": "edit",
+  "icon": "layers",
+  "requires": [
+    "film",
+    "media",
+    "cut"
+  ],
+  "title": {
+    "en": "Multi-Camera Editing",
+    "zh-CN": "多机位剪辑"
+  },
+  "summary": {
+    "en": "Edit two or more camera angles against a master recording. Keep every camera on a separate, switchable track, with captions, script edits and cutaways.",
+    "zh-CN": "两机位起，按主录音同步剪辑。每个机位保留独立轨道，随时可切换。支持按标色稿剪访谈、圆桌和活动，添加中文字幕、导视配音和插入镜头。"
+  },
+  "details": {
+    "en": "Provide a folder, an existing timeline or a list of camera files in track order. Choose a master audio source or use the wide shot when available.\nKeep unused angles disabled in place. Restore an existing cut without changing its timing or mix.\nRead highlighted Word scripts, move passages and check cuts. Narration and music are optional.",
+    "zh-CN": "直接引用素材文件夹、现有时间线，或从上到下列出机位。指定主录音，也可默认用全景原声。\n保留每路机位和原轨序，未选中的片段原位停用。也能只恢复多轨，保留已有剪辑和混音。\n可读取标色的 Word 剪辑稿，处理删段、移段、补词和字幕。导视配音和音乐按需添加。"
+  },
+  "needs": {
+    "en": "The two local helpers use Python 3.9 or later and its standard library. Media analysis uses FFmpeg and ffprobe. Optional transcription and voice generation use the services selected in OpenFilm and may cost credits.",
+    "zh-CN": "两个本地辅助脚本只用 Python 3.9 或更新版本的标准库。素材分析使用 FFmpeg 和 ffprobe。按需调用的转写和配音服务由 OpenFilm 设置决定，可能消耗额度。"
+  },
+  "cover": "cover.jpg"
+}

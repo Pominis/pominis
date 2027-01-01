@@ -1,0 +1,12 @@
+{
+  "name": "@pominis/story",
+  "private": true,
+  "type": "module",
+  "browser": "ui.js",
+  "peerDependencies": {
+    "openfilm": "workspace:*"
+  },
+  "devDependencies": {
+    "openfilm": "workspace:*"
+  }
+}

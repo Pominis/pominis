@@ -1,0 +1,27 @@
+# Pominis Studio
+
+> The open source studio for interactive series: films and stories people can play. The user writes one sentence, an AI writes, draws and voices the story with them, and viewers decide what happens next. Stories are plain JSON in the Pominis Story format. A checker proves that every path reaches an ending, and a player runs them on any web page, including offline.
+
+To write a story for a user, use the skill: `npx skills add Pominis/pominis`. To change this repository, read AGENTS.md first.
+
+## Stories
+
+- [Story kit](https://raw.githubusercontent.com/Pominis/pominis/main/story-kit/README.md): write by hand, check, pack, put a story on a web page
+- [Pominis Story format](https://raw.githubusercontent.com/Pominis/pominis/main/story-kit/FORMAT.md): every field and rule, version 1
+- [JSON Schema](https://raw.githubusercontent.com/Pominis/pominis/main/story-kit/story.schema.json)
+- [A complete small story](https://raw.githubusercontent.com/Pominis/pominis/main/story-kit/examples/the-door/story.json)
+- [Reference](https://raw.githubusercontent.com/Pominis/pominis/main/story-kit/REFERENCE.md): commands, the player's page, the functions of core.mjs, every checker message
+
+## The Studio
+
+- [README](https://raw.githubusercontent.com/Pominis/pominis/main/README.md): what it is and how to start it
+- [Plugins](https://raw.githubusercontent.com/Pominis/pominis/main/pominis/PLUGINS.md): read and edit stories from your own tab
+- [Security](https://raw.githubusercontent.com/Pominis/pominis/main/SECURITY.md): what an assistant can do here, what leaves the computer
+- [How the code is laid out](https://raw.githubusercontent.com/Pominis/pominis/main/pominis/README.md)
+- [Contributing](https://raw.githubusercontent.com/Pominis/pominis/main/CONTRIBUTING.md)
+
+## Optional
+
+- [Changelog](https://raw.githubusercontent.com/Pominis/pominis/main/CHANGELOG.md)
+- [Names and marks](https://raw.githubusercontent.com/Pominis/pominis/main/TRADEMARK.md)
+- [Third-party notices](https://raw.githubusercontent.com/Pominis/pominis/main/pominis/NOTICE.md)

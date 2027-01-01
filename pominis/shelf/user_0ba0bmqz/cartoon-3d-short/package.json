@@ -1,0 +1,9 @@
+{
+  "name": "cartoon-3d-short",
+  "version": "1.0.2",
+  "private": true,
+  "type": "module",
+  "description": "Commands of the cartoon-3d-short OpenFilm skill: openfilm cartoon-3d-short new | pages | sound | kenney | check",
+  "bin": "scripts/film.mjs",
+  "license": "MIT"
+}

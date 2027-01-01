@@ -1,0 +1,752 @@
+[
+ {
+  "id": "texture.grain.subtle",
+  "cat": "texture",
+  "name": "噪点·轻",
+  "zh": "噪点",
+  "params": {
+   "kind": "grain",
+   "opacity": 0.04,
+   "size": 72
+  },
+  "tags": [
+   "grain",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.grain.normal",
+  "cat": "texture",
+  "name": "噪点·中",
+  "zh": "噪点",
+  "params": {
+   "kind": "grain",
+   "opacity": 0.07,
+   "size": 56
+  },
+  "tags": [
+   "grain",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.grain.strong",
+  "cat": "texture",
+  "name": "噪点·重",
+  "zh": "噪点",
+  "params": {
+   "kind": "grain",
+   "opacity": 0.12,
+   "size": 44
+  },
+  "tags": [
+   "grain",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.grain.dense",
+  "cat": "texture",
+  "name": "噪点·密",
+  "zh": "噪点",
+  "params": {
+   "kind": "grain",
+   "opacity": 0.08,
+   "size": 28
+  },
+  "tags": [
+   "grain",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.grain.wide",
+  "cat": "texture",
+  "name": "噪点·疏",
+  "zh": "噪点",
+  "params": {
+   "kind": "grain",
+   "opacity": 0.06,
+   "size": 96
+  },
+  "tags": [
+   "grain",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.vignette.subtle",
+  "cat": "texture",
+  "name": "暗角·轻",
+  "zh": "暗角",
+  "params": {
+   "kind": "vignette",
+   "opacity": 0.04,
+   "size": 72
+  },
+  "tags": [
+   "vignette",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.vignette.normal",
+  "cat": "texture",
+  "name": "暗角·中",
+  "zh": "暗角",
+  "params": {
+   "kind": "vignette",
+   "opacity": 0.07,
+   "size": 56
+  },
+  "tags": [
+   "vignette",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.vignette.strong",
+  "cat": "texture",
+  "name": "暗角·重",
+  "zh": "暗角",
+  "params": {
+   "kind": "vignette",
+   "opacity": 0.12,
+   "size": 44
+  },
+  "tags": [
+   "vignette",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.vignette.dense",
+  "cat": "texture",
+  "name": "暗角·密",
+  "zh": "暗角",
+  "params": {
+   "kind": "vignette",
+   "opacity": 0.08,
+   "size": 28
+  },
+  "tags": [
+   "vignette",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.vignette.wide",
+  "cat": "texture",
+  "name": "暗角·疏",
+  "zh": "暗角",
+  "params": {
+   "kind": "vignette",
+   "opacity": 0.06,
+   "size": 96
+  },
+  "tags": [
+   "vignette",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.grid.subtle",
+  "cat": "texture",
+  "name": "网格·轻",
+  "zh": "网格",
+  "params": {
+   "kind": "grid",
+   "opacity": 0.04,
+   "size": 72
+  },
+  "tags": [
+   "grid",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.grid.normal",
+  "cat": "texture",
+  "name": "网格·中",
+  "zh": "网格",
+  "params": {
+   "kind": "grid",
+   "opacity": 0.07,
+   "size": 56
+  },
+  "tags": [
+   "grid",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.grid.strong",
+  "cat": "texture",
+  "name": "网格·重",
+  "zh": "网格",
+  "params": {
+   "kind": "grid",
+   "opacity": 0.12,
+   "size": 44
+  },
+  "tags": [
+   "grid",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.grid.dense",
+  "cat": "texture",
+  "name": "网格·密",
+  "zh": "网格",
+  "params": {
+   "kind": "grid",
+   "opacity": 0.08,
+   "size": 28
+  },
+  "tags": [
+   "grid",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.grid.wide",
+  "cat": "texture",
+  "name": "网格·疏",
+  "zh": "网格",
+  "params": {
+   "kind": "grid",
+   "opacity": 0.06,
+   "size": 96
+  },
+  "tags": [
+   "grid",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.dots.subtle",
+  "cat": "texture",
+  "name": "点阵·轻",
+  "zh": "点阵",
+  "params": {
+   "kind": "dots",
+   "opacity": 0.04,
+   "size": 72
+  },
+  "tags": [
+   "dots",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.dots.normal",
+  "cat": "texture",
+  "name": "点阵·中",
+  "zh": "点阵",
+  "params": {
+   "kind": "dots",
+   "opacity": 0.07,
+   "size": 56
+  },
+  "tags": [
+   "dots",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.dots.strong",
+  "cat": "texture",
+  "name": "点阵·重",
+  "zh": "点阵",
+  "params": {
+   "kind": "dots",
+   "opacity": 0.12,
+   "size": 44
+  },
+  "tags": [
+   "dots",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.dots.dense",
+  "cat": "texture",
+  "name": "点阵·密",
+  "zh": "点阵",
+  "params": {
+   "kind": "dots",
+   "opacity": 0.08,
+   "size": 28
+  },
+  "tags": [
+   "dots",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.dots.wide",
+  "cat": "texture",
+  "name": "点阵·疏",
+  "zh": "点阵",
+  "params": {
+   "kind": "dots",
+   "opacity": 0.06,
+   "size": 96
+  },
+  "tags": [
+   "dots",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.scanlines.subtle",
+  "cat": "texture",
+  "name": "扫描线·轻",
+  "zh": "扫描线",
+  "params": {
+   "kind": "scanlines",
+   "opacity": 0.04,
+   "size": 72
+  },
+  "tags": [
+   "scanlines",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.scanlines.normal",
+  "cat": "texture",
+  "name": "扫描线·中",
+  "zh": "扫描线",
+  "params": {
+   "kind": "scanlines",
+   "opacity": 0.07,
+   "size": 56
+  },
+  "tags": [
+   "scanlines",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.scanlines.strong",
+  "cat": "texture",
+  "name": "扫描线·重",
+  "zh": "扫描线",
+  "params": {
+   "kind": "scanlines",
+   "opacity": 0.12,
+   "size": 44
+  },
+  "tags": [
+   "scanlines",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.scanlines.dense",
+  "cat": "texture",
+  "name": "扫描线·密",
+  "zh": "扫描线",
+  "params": {
+   "kind": "scanlines",
+   "opacity": 0.08,
+   "size": 28
+  },
+  "tags": [
+   "scanlines",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.scanlines.wide",
+  "cat": "texture",
+  "name": "扫描线·疏",
+  "zh": "扫描线",
+  "params": {
+   "kind": "scanlines",
+   "opacity": 0.06,
+   "size": 96
+  },
+  "tags": [
+   "scanlines",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.gradient.subtle",
+  "cat": "texture",
+  "name": "斜向光·轻",
+  "zh": "斜向光",
+  "params": {
+   "kind": "gradient",
+   "opacity": 0.04,
+   "size": 72
+  },
+  "tags": [
+   "gradient",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.gradient.normal",
+  "cat": "texture",
+  "name": "斜向光·中",
+  "zh": "斜向光",
+  "params": {
+   "kind": "gradient",
+   "opacity": 0.07,
+   "size": 56
+  },
+  "tags": [
+   "gradient",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.gradient.strong",
+  "cat": "texture",
+  "name": "斜向光·重",
+  "zh": "斜向光",
+  "params": {
+   "kind": "gradient",
+   "opacity": 0.12,
+   "size": 44
+  },
+  "tags": [
+   "gradient",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.gradient.dense",
+  "cat": "texture",
+  "name": "斜向光·密",
+  "zh": "斜向光",
+  "params": {
+   "kind": "gradient",
+   "opacity": 0.08,
+   "size": 28
+  },
+  "tags": [
+   "gradient",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.gradient.wide",
+  "cat": "texture",
+  "name": "斜向光·疏",
+  "zh": "斜向光",
+  "params": {
+   "kind": "gradient",
+   "opacity": 0.06,
+   "size": 96
+  },
+  "tags": [
+   "gradient",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.paper.subtle",
+  "cat": "texture",
+  "name": "纸纹·轻",
+  "zh": "纸纹",
+  "params": {
+   "kind": "paper",
+   "opacity": 0.04,
+   "size": 72
+  },
+  "tags": [
+   "paper",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.paper.normal",
+  "cat": "texture",
+  "name": "纸纹·中",
+  "zh": "纸纹",
+  "params": {
+   "kind": "paper",
+   "opacity": 0.07,
+   "size": 56
+  },
+  "tags": [
+   "paper",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.paper.strong",
+  "cat": "texture",
+  "name": "纸纹·重",
+  "zh": "纸纹",
+  "params": {
+   "kind": "paper",
+   "opacity": 0.12,
+   "size": 44
+  },
+  "tags": [
+   "paper",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.paper.dense",
+  "cat": "texture",
+  "name": "纸纹·密",
+  "zh": "纸纹",
+  "params": {
+   "kind": "paper",
+   "opacity": 0.08,
+   "size": 28
+  },
+  "tags": [
+   "paper",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.paper.wide",
+  "cat": "texture",
+  "name": "纸纹·疏",
+  "zh": "纸纹",
+  "params": {
+   "kind": "paper",
+   "opacity": 0.06,
+   "size": 96
+  },
+  "tags": [
+   "paper",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.halation.subtle",
+  "cat": "texture",
+  "name": "光晕·轻",
+  "zh": "光晕",
+  "params": {
+   "kind": "halation",
+   "opacity": 0.04,
+   "size": 72
+  },
+  "tags": [
+   "halation",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.halation.normal",
+  "cat": "texture",
+  "name": "光晕·中",
+  "zh": "光晕",
+  "params": {
+   "kind": "halation",
+   "opacity": 0.07,
+   "size": 56
+  },
+  "tags": [
+   "halation",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.halation.strong",
+  "cat": "texture",
+  "name": "光晕·重",
+  "zh": "光晕",
+  "params": {
+   "kind": "halation",
+   "opacity": 0.12,
+   "size": 44
+  },
+  "tags": [
+   "halation",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.halation.dense",
+  "cat": "texture",
+  "name": "光晕·密",
+  "zh": "光晕",
+  "params": {
+   "kind": "halation",
+   "opacity": 0.08,
+   "size": 28
+  },
+  "tags": [
+   "halation",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.halation.wide",
+  "cat": "texture",
+  "name": "光晕·疏",
+  "zh": "光晕",
+  "params": {
+   "kind": "halation",
+   "opacity": 0.06,
+   "size": 96
+  },
+  "tags": [
+   "halation",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.chromatic.subtle",
+  "cat": "texture",
+  "name": "色散·轻",
+  "zh": "色散",
+  "params": {
+   "kind": "chromatic",
+   "opacity": 0.04,
+   "size": 72
+  },
+  "tags": [
+   "chromatic",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.chromatic.normal",
+  "cat": "texture",
+  "name": "色散·中",
+  "zh": "色散",
+  "params": {
+   "kind": "chromatic",
+   "opacity": 0.07,
+   "size": 56
+  },
+  "tags": [
+   "chromatic",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.chromatic.strong",
+  "cat": "texture",
+  "name": "色散·重",
+  "zh": "色散",
+  "params": {
+   "kind": "chromatic",
+   "opacity": 0.12,
+   "size": 44
+  },
+  "tags": [
+   "chromatic",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.chromatic.dense",
+  "cat": "texture",
+  "name": "色散·密",
+  "zh": "色散",
+  "params": {
+   "kind": "chromatic",
+   "opacity": 0.08,
+   "size": 28
+  },
+  "tags": [
+   "chromatic",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.chromatic.wide",
+  "cat": "texture",
+  "name": "色散·疏",
+  "zh": "色散",
+  "params": {
+   "kind": "chromatic",
+   "opacity": 0.06,
+   "size": 96
+  },
+  "tags": [
+   "chromatic",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.wash.subtle",
+  "cat": "texture",
+  "name": "上下压暗·轻",
+  "zh": "上下压暗",
+  "params": {
+   "kind": "wash",
+   "opacity": 0.04,
+   "size": 72
+  },
+  "tags": [
+   "wash",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.wash.normal",
+  "cat": "texture",
+  "name": "上下压暗·中",
+  "zh": "上下压暗",
+  "params": {
+   "kind": "wash",
+   "opacity": 0.07,
+   "size": 56
+  },
+  "tags": [
+   "wash",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.wash.strong",
+  "cat": "texture",
+  "name": "上下压暗·重",
+  "zh": "上下压暗",
+  "params": {
+   "kind": "wash",
+   "opacity": 0.12,
+   "size": 44
+  },
+  "tags": [
+   "wash",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.wash.dense",
+  "cat": "texture",
+  "name": "上下压暗·密",
+  "zh": "上下压暗",
+  "params": {
+   "kind": "wash",
+   "opacity": 0.08,
+   "size": 28
+  },
+  "tags": [
+   "wash",
+   "质感"
+  ]
+ },
+ {
+  "id": "texture.wash.wide",
+  "cat": "texture",
+  "name": "上下压暗·疏",
+  "zh": "上下压暗",
+  "params": {
+   "kind": "wash",
+   "opacity": 0.06,
+   "size": 96
+  },
+  "tags": [
+   "wash",
+   "质感"
+  ]
+ }
+]

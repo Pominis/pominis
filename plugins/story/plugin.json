@@ -1,0 +1,761 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "story",
+  "version": "0.1.0",
+  "description": "Interactive stories: scenes, choices and endings, edited, checked and played.",
+  "license": "AGPL-3.0-only",
+  "author": {
+    "name": "Pominis"
+  },
+  "extensions": {
+    "dev.openfilm": {
+      "title": {
+        "en": "Story",
+        "zh-CN": "故事",
+        "ja": "ストーリー",
+        "ko": "스토리",
+        "es": "Historia"
+      },
+      "summary": {
+        "en": "Scenes, choices and endings, edited and checked.",
+        "zh-CN": "场景、选择与结局的编辑、检查和试玩。",
+        "ja": "シーン、選択、エンディングを編集して確かめます。",
+        "ko": "장면, 선택, 엔딩을 편집하고 확인합니다.",
+        "es": "Escenas, decisiones y finales, editados y comprobados."
+      },
+      "icon": "workflow",
+      "category": "edit",
+      "workbench": "story",
+      "fixedLayout": true,
+      "web": true,
+      "history": true,
+      "opens": [
+        "story/story.json"
+      ],
+      "blocks": [
+        {
+          "id": "main",
+          "title": {
+            "en": "Story",
+            "zh-CN": "故事",
+            "ja": "ストーリー",
+            "ko": "스토리",
+            "es": "Historia"
+          },
+          "edge": "center",
+          "min": [
+            420,
+            320
+          ]
+        }
+      ],
+      "hooks": {
+        "summary": [
+          "story/story.json"
+        ],
+        "merge": [
+          "story/story.json",
+          "story/outline.json",
+          "story/looks.json",
+          "story/sound.json",
+          "story/cast.json",
+          "story/pictures/*.json"
+        ]
+      },
+      "permissions": {
+        "project": {
+          "why": {
+            "en": "Reads and changes the story of this project.",
+            "zh-CN": "读取并修改此项目的故事。",
+            "ja": "このプロジェクトのストーリーを読み書きします。",
+            "ko": "이 프로젝트의 스토리를 읽고 바꿉니다.",
+            "es": "Lee y cambia la historia de este proyecto."
+          }
+        },
+        "files": {
+          "patterns": [
+            "story/story.json",
+            "story/outline.json",
+            "story/script.txt",
+            "story/looks.json",
+            "story/cast.json",
+            "story/sound.json",
+            "story/pictures/*.json"
+          ],
+          "why": {
+            "en": "Keeps the story, its outline and what its pictures and sounds are made from in these files.",
+            "zh-CN": "保存故事、大纲及图片和声音的制作信息。",
+            "ja": "ストーリーと構成、画像や音の設計をこれらのファイルに保存します。",
+            "ko": "스토리와 개요, 그림과 소리의 설계를 이 파일들에 저장합니다.",
+            "es": "Guarda en estos archivos la historia, su esquema y de qué se hacen sus imágenes y sonidos."
+          }
+        },
+        "spend": {
+          "why": {
+            "en": "Makes pictures, voices and music once you confirm the price.",
+            "zh-CN": "在你确认价格后生成图片、配音和音乐。",
+            "ja": "料金を押したあとにだけ、画像、声、音楽を作ります。",
+            "ko": "요금을 누른 뒤에만 그림, 목소리, 음악을 만듭니다.",
+            "es": "Hace imágenes, voces y música cuando has pulsado su precio."
+          }
+        }
+      },
+      "order": 0,
+      "on": true,
+      "start": true,
+      "requires": [
+        "media"
+      ],
+      "about": "the interactive story of the project: its outline, scenes, choices, endings and pictures",
+      "actions": {
+        "show": {
+          "title": {
+            "en": "Look at the story",
+            "zh-CN": "查看故事",
+            "ja": "ストーリーを見る",
+            "ko": "스토리 보기",
+            "es": "Ver la historia"
+          },
+          "description": "Where the interactive story of this project is and the one thing to do now. With a scene: its lines, and under each the pictures that come with it, by number.",
+          "effects": "read",
+          "args": [
+            "scene"
+          ],
+          "input": {
+            "type": "object",
+            "properties": {
+              "scene": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "The scene's id, as in the link the person pointed with: s2."
+              }
+            },
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#show"
+        },
+        "script": {
+          "title": {
+            "en": "Read the script",
+            "zh-CN": "读取剧本",
+            "ja": "脚本を読む",
+            "ko": "대본 읽기",
+            "es": "Leer el guion"
+          },
+          "description": "The script the person has brought, whole, with the numbers of its lines; with a number, on from that line; with two, those lines.",
+          "effects": "read",
+          "args": [
+            "lines"
+          ],
+          "input": {
+            "type": "object",
+            "properties": {
+              "lines": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20,
+                "description": "From which line on, \"120\", or which lines, \"120-160\"."
+              }
+            },
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#script"
+        },
+        "next": {
+          "title": {
+            "en": "The next episode",
+            "zh-CN": "下一集",
+            "ja": "次の話",
+            "ko": "다음 화",
+            "es": "El siguiente episodio"
+          },
+          "description": "When they want the story to go on in another episode: what to say to them, with the link that opens it. It changes nothing.",
+          "effects": "read",
+          "input": {
+            "type": "object",
+            "properties": {
+              "say": {
+                "type": "string",
+                "maxLength": 600,
+                "description": "What they want to happen in it, in their own words; left out when they have not said."
+              }
+            },
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#next_"
+        },
+        "before": {
+          "title": {
+            "en": "Read the episode before",
+            "zh-CN": "读取上一集",
+            "ja": "前の話を読む",
+            "ko": "이전 화 읽기",
+            "es": "Leer el episodio anterior"
+          },
+          "description": "The episode before this one, whole: its scenes, choices and endings, where each leads, and the truth behind it.",
+          "effects": "read",
+          "input": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#before"
+        },
+        "check": {
+          "title": {
+            "en": "Check the story",
+            "zh-CN": "检查故事",
+            "ja": "ストーリーを確かめる",
+            "ko": "스토리 확인",
+            "es": "Comprobar la historia"
+          },
+          "description": "Whether every path through the outline or the story holds, what to repair, and what comes next. Run it after each change of story/outline.json or story/story.json.",
+          "effects": "read",
+          "input": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#check"
+        },
+        "meet": {
+          "title": {
+            "en": "Read where the paths meet",
+            "zh-CN": "检查路线汇合处",
+            "ja": "ルートの合流点を読む",
+            "ko": "루트가 만나는 곳 읽기",
+            "es": "Leer donde se juntan las rutas"
+          },
+          "description": "The places of the story that more than one path leads to, for somebody who has not written them: the whole story once, each place with the paths that lead there, what stands on some of them only, and what to ask. Costs nothing.",
+          "effects": "write",
+          "input": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#meet"
+        },
+        "whatif": {
+          "title": {
+            "en": "What if…?",
+            "zh-CN": "如果……？",
+            "ja": "もし……？",
+            "ko": "만약에…?",
+            "es": "¿Y si…?"
+          },
+          "description": "An ending of somebody's own and the path to it, from one sentence of who did not like what there was to choose: with a choice and their words it says everything the writer needs and where to write the answer; without them it takes that answer into the story, draws and speaks the new scenes at once, and shows them. The rest of the story stays as it is.",
+          "effects": "write",
+          "args": [
+            "choice"
+          ],
+          "input": {
+            "type": "object",
+            "properties": {
+              "choice": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "The choice's id, as in the link the person pointed with: c6. Left out: the wish they have just written in Play, or the one you are answering."
+              },
+              "say": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "What they would have wanted there, in their own words."
+              },
+              "way": {
+                "type": "string",
+                "maxLength": 400,
+                "pattern": "^(?:_|[a-z][a-z0-9_]*(?:-[a-z][a-z0-9_]*)*)$",
+                "description": "What they had picked until the end, in order: a-b-a. Left out: the path of who lets things happen."
+              }
+            },
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#whatif"
+        },
+        "agree": {
+          "title": {
+            "en": "Begin with the story",
+            "zh-CN": "开始编写故事",
+            "ja": "ストーリーを書き始める",
+            "ko": "스토리 쓰기 시작",
+            "es": "Empezar la historia"
+          },
+          "description": "The person has said yes to the outline: makes the story of it and says which scenes to write. Only after a clear yes of theirs, or when they have left everything to you.",
+          "effects": "write",
+          "input": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#agree"
+        },
+        "write": {
+          "title": {
+            "en": "Write the scenes",
+            "zh-CN": "编写场景",
+            "ja": "シーンを書く",
+            "ko": "장면 쓰기",
+            "es": "Escribir las escenas"
+          },
+          "description": "The Studio goes on writing the scenes of the outline that was agreed to, by itself; where it cannot, it says that you write them.",
+          "effects": "write",
+          "run": "actions.mjs#write"
+        },
+        "redraw": {
+          "title": {
+            "en": "Draw a picture again",
+            "zh-CN": "重新生成图片",
+            "ja": "画像を描き直す",
+            "ko": "그림 다시 그리기",
+            "es": "Redibujar una imagen"
+          },
+          "description": "Draws one picture of a scene again with one thing different, begun from the picture that is there; with `--anew` from the words of its scene. Made at once; the answer says what it cost.",
+          "effects": "write",
+          "args": [
+            "scene",
+            "picture"
+          ],
+          "input": {
+            "type": "object",
+            "properties": {
+              "scene": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "The scene's id, as in the link the person pointed with: s2. Or way, or all."
+              },
+              "picture": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000,
+                "description": "The picture's number in the scene, from 1."
+              },
+              "how": {
+                "type": "string",
+                "maxLength": 600,
+                "description": "One sentence: what is different."
+              },
+              "everywhere": {
+                "type": "boolean",
+                "description": "In every scene that shows this picture."
+              },
+              "anew": {
+                "type": "boolean",
+                "description": "Not from the picture that is there but from the words of its scene and its people: when it is wrong as a whole, as two pictures in one frame."
+              }
+            },
+            "required": [
+              "scene",
+              "picture"
+            ],
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#redraw"
+        },
+        "still": {
+          "title": {
+            "en": "Remove motion from a picture",
+            "zh-CN": "移除图片动态",
+            "ja": "画像の動きを止める",
+            "ko": "그림 움직임 멈추기",
+            "es": "Dejar quieta una imagen"
+          },
+          "description": "A picture that moves stands still again. It costs nothing, and its movement stays to be had.",
+          "effects": "write",
+          "args": [
+            "scene",
+            "picture"
+          ],
+          "input": {
+            "type": "object",
+            "properties": {
+              "scene": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "The scene's id, as in the link the person pointed with: s2. Or way, or all."
+              },
+              "picture": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000,
+                "description": "The picture's number in the scene, from 1."
+              }
+            },
+            "required": [
+              "scene",
+              "picture"
+            ],
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#still"
+        },
+        "film": {
+          "title": {
+            "en": "A scene as film",
+            "zh-CN": "转为视频",
+            "ja": "シーンを動画にする",
+            "ko": "장면을 영상으로",
+            "es": "Una escena en vídeo"
+          },
+          "description": "Lays the shots of a scene on the canvas, of one whole path through the story (way) or of all of it (all): for each line whose speaker is seen its words, its picture and a video, wired and in a group. Makes nothing; the person presses \"Make all\" there.",
+          "effects": "write",
+          "args": [
+            "scene"
+          ],
+          "input": {
+            "type": "object",
+            "properties": {
+              "scene": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "The scene's id, as in the link the person pointed with: s2. Or way, or all."
+              },
+              "picture": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000,
+                "description": "Only this picture of the scene, from 1: a line somebody says in it, or something that is to move."
+              },
+              "how": {
+                "type": "string",
+                "maxLength": 600,
+                "description": "With `picture`: one small action that begins at once."
+              }
+            },
+            "required": [
+              "scene"
+            ],
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#film"
+        },
+        "faces": {
+          "title": {
+            "en": "Look at the faces",
+            "zh-CN": "检查人物形象",
+            "ja": "全員の顔を見る",
+            "ko": "모두의 얼굴 보기",
+            "es": "Ver las caras"
+          },
+          "description": "All pictures of one person on one sheet, beside the face that was agreed to, each head large, to see whether one of them is somebody else. Without a name: who there is, or, when everything was left to you, the next one.",
+          "effects": "read",
+          "args": [
+            "name"
+          ],
+          "input": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60,
+                "description": "The person, as in story/looks.json."
+              }
+            },
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#faces"
+        },
+        "unlike": {
+          "title": {
+            "en": "Not this person",
+            "zh-CN": "形象不符的图片",
+            "ja": "この人ではない",
+            "ko": "이 사람이 아님",
+            "es": "No es esta persona"
+          },
+          "description": "Which pictures on that sheet are not this person, by their numbers (\"3,7\"), or \"none\". The page shows them with the price of drawing them again; the person decides.",
+          "effects": "write",
+          "args": [
+            "name",
+            "numbers"
+          ],
+          "input": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60,
+                "description": "The person, as in story/looks.json."
+              },
+              "numbers": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Numbers from the sheet, \"3,7\", or \"none\"."
+              }
+            },
+            "required": [
+              "name",
+              "numbers"
+            ],
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#unlike"
+        },
+        "look": {
+          "title": {
+            "en": "Change the look of a character",
+            "zh-CN": "更换形象",
+            "ja": "別の見た目にする",
+            "ko": "다른 모습으로",
+            "es": "Redibujar a alguien"
+          },
+          "description": "Draws one person or place of story/looks.json anew: with `how`, the same one with that changed; without it, quite another one. Made at once.",
+          "effects": "write",
+          "args": [
+            "name"
+          ],
+          "input": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60,
+                "description": "As in story/looks.json."
+              },
+              "how": {
+                "type": "string",
+                "maxLength": 600,
+                "description": "One sentence: what is different."
+              },
+              "picture": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "description": "A picture the person has brought, as a file of the project (assets/...): it is them from now on, and nothing is drawn or paid."
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#look"
+        },
+        "voice": {
+          "title": {
+            "en": "Another voice",
+            "zh-CN": "更换声音",
+            "ja": "声を変える",
+            "ko": "목소리 바꾸기",
+            "es": "Otra voz"
+          },
+          "description": "The voices that fit one person of the story, the best first; with `take`, gives them one and speaks one line of theirs in it. An empty name is the narrator.",
+          "effects": "write",
+          "args": [
+            "name"
+          ],
+          "input": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 60,
+                "description": "As in story/looks.json."
+              },
+              "take": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "description": "The id of the voice, from the list."
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#voice"
+        },
+        "sounds": {
+          "title": {
+            "en": "Music and sounds",
+            "zh-CN": "音乐和音效",
+            "ja": "音楽と効果音",
+            "ko": "음악과 효과음",
+            "es": "Música y sonidos"
+          },
+          "description": "What the free library has for the music, the places and the sounds of story/sound.json: up to three for each, with name, length and measured loudness, and which one is taken. With an id and `take`: another of them. Costs nothing, and nobody is asked.",
+          "effects": "write",
+          "args": [
+            "id"
+          ],
+          "input": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24,
+                "description": "A piece of music, a bed or a sound, by its name in story/sound.json."
+              },
+              "take": {
+                "type": "string",
+                "pattern": "^([1-9]|next|none)$",
+                "description": "Its number in the list; `none`: none of them fits."
+              }
+            },
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#sounds"
+        },
+        "models": {
+          "title": {
+            "en": "What makes it",
+            "zh-CN": "查看使用的模型",
+            "ja": "使うモデルを見る",
+            "ko": "사용하는 모델 보기",
+            "es": "Ver los modelos"
+          },
+          "description": "Which models draw, film, speak and make music now. The person chooses them, in the message box.",
+          "effects": "read",
+          "input": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#models"
+        },
+        "draw": {
+          "title": {
+            "en": "Make pictures and voices",
+            "zh-CN": "生成图片和配音",
+            "ja": "画像と声を作る",
+            "ko": "그림과 목소리 만들기",
+            "es": "Hacer imágenes y voces"
+          },
+          "description": "Makes the next pictures of the story with its voices, music and sounds, several at a time: the faces and a line of everybody, then the first scene, then all the others; with a scene, only that one. Only when the person has asked for it. It answers when they are there, with what they cost, or after a while with how far it is.",
+          "effects": "write",
+          "args": [
+            "scene"
+          ],
+          "input": {
+            "type": "object",
+            "properties": {
+              "scene": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Only this scene, with its pictures and voices: s2."
+              },
+              "faces": {
+                "type": "boolean",
+                "description": "The person has said that these faces and voices are the people."
+              }
+            },
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#draw"
+        },
+        "sheet": {
+          "title": {
+            "en": "Look at a scene",
+            "zh-CN": "查看场景图片",
+            "ja": "シーンの画像を見る",
+            "ko": "장면 그림 보기",
+            "es": "Ver una escena"
+          },
+          "description": "One scene as a viewer sees it: all its views in order on one sheet, cut as they are seen, with a band where the words stand, and what each says and was to show. Without a scene: the next one nobody has looked at. Costs nothing.",
+          "effects": "write",
+          "args": [
+            "scene"
+          ],
+          "input": {
+            "type": "object",
+            "properties": {
+              "scene": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "The scene's id: s1."
+              },
+              "saw": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "description": "One line on the scene that was laid out last: what is on its pictures."
+              },
+              "lacks": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "description": "With it: what that scene says and its pictures do not show, or none."
+              }
+            },
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#sheet"
+        },
+        "mode": {
+          "title": {
+            "en": "Who decides on the way",
+            "zh-CN": "创作方式",
+            "ja": "途中で誰が決めるか",
+            "ko": "중간에 누가 정할지",
+            "es": "Quién decide por el camino"
+          },
+          "description": "auto: the person leaves everything to you, from here to the last picture; nothing waits for a yes, and you look at the people and at the first scene yourself. steps: they want to look themselves at the outline, the people and the first scene. Only when they have said so.",
+          "effects": "write",
+          "args": [
+            "who"
+          ],
+          "input": {
+            "type": "object",
+            "properties": {
+              "who": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "steps"
+                ]
+              }
+            },
+            "required": [
+              "who"
+            ],
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#mode"
+        },
+        "language": {
+          "title": {
+            "en": "Add a language",
+            "zh-CN": "添加语言",
+            "ja": "言語を加える",
+            "ko": "언어 추가",
+            "es": "Añadir un idioma"
+          },
+          "description": "Puts every text of the story a viewer meets into another language, line by line, and keeps the one it is written in; asked again after changes it translates only what has changed. Only when the person has asked for a language. Voices in that language are made afterwards, for the price the page shows.",
+          "effects": "write",
+          "args": [
+            "to"
+          ],
+          "input": {
+            "type": "object",
+            "properties": {
+              "to": {
+                "type": "string",
+                "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+                "maxLength": 20,
+                "description": "The language's tag: en, zh-CN."
+              }
+            },
+            "required": [
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#language"
+        }
+      }
+    }
+  }
+}

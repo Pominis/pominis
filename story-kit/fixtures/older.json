@@ -1,0 +1,10 @@
+{
+"about": "What the Studio wrote under `x` until 24 December 2026, before there were fields for it (FORMAT.md, section 8, Versions). A player that wants to play those files as they were meant reads `was` as `is`; both are parts of a manifest.",
+"cases": [
+  {"name": "a clip that was cut from pictures", "was": {"clips": {"s1": {"file": "clips/s1.mp4", "seconds": 9, "x": {"spoken": "en", "music": true, "captions": {"all": {"scale": 1.2, "color": "#ffd166"}, "own": {"2": {"italic": true}}}, "mine": 1}}}}, "is": {"clips": {"s1": {"file": "clips/s1.mp4", "seconds": 9, "spoken": "en", "music": true, "captionLook": {"all": {"scale": 1.2, "color": "#ffd166"}, "own": {"2": {"italic": true}}}, "x": {"mine": 1}}}}},
+  {"name": "a film that is to be seen to its end", "was": {"pictures": {"s1": [{"file": "images/a.jpg", "video": "clips/a.mp4", "x": {"stays": 4.2}}, {"file": "images/b.jpg", "from": 2}]}}, "is": {"pictures": {"s1": [{"file": "images/a.jpg", "video": "clips/a.mp4", "stays": 4.2}, {"file": "images/b.jpg", "from": 2}]}}},
+  {"name": "how long the story is", "was": {"x": {"seconds": [76, 137], "mine": 1}}, "is": {"seconds": [76, 137], "x": {"mine": 1}}},
+  {"name": "notes of somebody else's that only have the same names stay notes", "was": {"x": {"seconds": [137, 76]}, "clips": {"s1": {"file": "clips/s1.mp4", "seconds": 9, "x": {"spoken": "loudly", "music": "rain", "captions": "none"}}}, "pictures": {"s1": [{"file": "images/a.jpg", "video": "clips/a.mp4", "x": {"stays": "long"}}]}}, "is": {"x": {"seconds": [137, 76]}, "clips": {"s1": {"file": "clips/s1.mp4", "seconds": 9, "x": {"spoken": "loudly", "music": "rain", "captions": "none"}}}, "pictures": {"s1": [{"file": "images/a.jpg", "video": "clips/a.mp4", "x": {"stays": "long"}}]}}},
+  {"name": "where both are there the field counts", "was": {"clips": {"s1": {"file": "clips/s1.mp4", "seconds": 9, "spoken": "fr", "x": {"spoken": "en"}}}}, "is": {"clips": {"s1": {"file": "clips/s1.mp4", "seconds": 9, "spoken": "fr"}}}}
+]
+}

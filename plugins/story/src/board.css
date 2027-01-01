@@ -1,0 +1,2162 @@
+/* Story as one board: our cards on OpenFilm's canvas, and the small things that stand at them. Not scoped to .pominis: the canvas itself is not in it. */
+.ps-board {
+  position: absolute;
+  inset: 0;
+  outline: none;
+}
+.ps-map {
+  position: absolute;
+  inset: 0;
+}
+.pominis.is-card,
+.pb-floats,
+.pb-pop,
+.pom-settings .pominis {
+  --ps-node-bg: #0f0f0f;
+  --ps-line: #ffffff17;
+  --ps-muted: #aaaaaa;
+  --ps-text: #f6f6f6;
+  --ps-input: #000000;
+  --ps-tile: 104px;
+  --ps-accent-soft: #ff2d5524;
+  --ps-accent-line: #ff2d5573;
+}
+.pominis.is-card {
+  height: 100%;
+  background: none;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.pominis.pb-floats {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  height: auto;
+  overflow: hidden;
+  background: none;
+  pointer-events: none;
+}
+.pb-floats > * {
+  pointer-events: auto;
+}
+.ps-board > .ps-story {
+  inset: 0;
+  z-index: 26;
+  background: none;
+  pointer-events: none;
+}
+.ps-board > .ps-story > * {
+  pointer-events: auto;
+}
+.ps-board .react-flow__node {
+  cursor: default;
+}
+.ps-board .react-flow__node:focus {
+  outline: none;
+}
+
+/* lines of the plot: as thick as the eye needs them from where it is */
+.ps-board .ps-edge .react-flow__edge-path {
+  fill: none;
+  stroke: #ffffff45;
+  stroke-width: 9;
+  transition: stroke 0.15s;
+}
+.ps-board[data-near] .ps-edge .react-flow__edge-path {
+  stroke-width: 4;
+}
+.ps-board .ps-edge:hover .react-flow__edge-path {
+  stroke: #ffffff80;
+}
+.ps-board .ps-edge:is(.selected, .is-lit) .react-flow__edge-path {
+  stroke: #ff2d55;
+}
+.ps-board .ps-edge.is-dim {
+  opacity: 0.35;
+}
+
+/* the cards */
+.is-card.ps-node {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0;
+  border: 3px solid #ffffff2e;
+  border-radius: 34px;
+  background: #0f0f0f;
+  box-shadow: none;
+  opacity: 1;
+}
+.is-card.ps-node:hover {
+  border-color: #ffffff55;
+}
+.is-card.ps-node.is-selected {
+  border-color: #ff2d55;
+}
+.is-card.ps-node.is-dim {
+  opacity: 0.4;
+}
+.react-flow__node:focus-visible > .is-card {
+  outline: 6px solid #ff2d55;
+  outline-offset: 6px;
+}
+.react-flow__node:focus-visible > .is-card.ps-scene {
+  outline: none;
+}
+.react-flow__node:focus-visible > .is-card.ps-scene > .pb-far {
+  outline: 6px solid #ff2d55;
+  outline-offset: 6px;
+}
+/* a scene from afar: its cover and its name, every one as large as the others, in the middle of the room it has near */
+.is-card .pb-far {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 36px 42px 42px;
+  transition: opacity 0.2s;
+}
+.is-card.ps-scene .pb-far {
+  inset: auto 0;
+  top: 50%;
+  box-sizing: border-box;
+  height: 840px;
+  gap: 0;
+  margin-top: -420px;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid #ffffff2e;
+  border-radius: 34px;
+  background: #151515;
+}
+.is-card.ps-scene .pb-far:hover {
+  border-color: #ffffff66;
+}
+.is-card.ps-scene.is-selected .pb-far {
+  border-color: #ff2d55;
+}
+.is-card.ps-scene.is-lit .pb-far {
+  border-color: #ff2d55;
+}
+.is-card.ps-scene.ps-node {
+  border-color: transparent;
+  background: none;
+}
+/* near it is as high as what is in it, in the middle of the same room */
+.is-card.ps-scene .pb-near {
+  inset: auto -3px;
+  top: 50%;
+  box-sizing: border-box;
+  height: var(--near);
+  margin-top: calc(var(--near) / -2);
+  border: 3px solid #ffffff2e;
+  border-radius: 34px;
+  background: #0f0f0f;
+}
+.is-card.ps-scene.is-selected .pb-near {
+  border-color: #ff2d55;
+}
+.pb-cover {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #000000;
+}
+.is-card .pb-cover .ps-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+/* of an upright picture the part where faces are */
+.is-card .pb-cover .ps-thumb img {
+  object-position: 50% 26%;
+}
+.pb-cover > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 26%;
+}
+.pb-cover > small {
+  position: absolute;
+  right: 0.55em;
+  bottom: 0.5em;
+  padding: 0.05em 0.42em;
+  border-radius: 0.3em;
+  background: #000000c7;
+  color: #f6f6f6;
+  font-size: clamp(30px, calc(11px * var(--inv, 1)), 104px);
+  font-weight: 550;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.is-card.ps-scene .pb-far > h3 {
+  flex: none;
+  align-items: center;
+  padding: 0.16em 44px 0.2em;
+  font-size: 46px;
+}
+.is-card.ps-scene .pb-far > p {
+  padding: 44px 46px 0;
+}
+.is-card.ps-scene .pb-far > p[data-empty] {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  mask-image: none;
+}
+.is-card.ps-scene .pb-far > .pb-labels {
+  position: absolute;
+  top: 24px;
+  left: 26px;
+  right: 26px;
+}
+.pb-far h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  margin: 0;
+  font-weight: 660;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.pb-far h3 small {
+  flex: none;
+  margin-left: auto;
+  color: #8c8c8c;
+  font-size: 46px;
+  font-weight: 500;
+}
+.pb-far h3 em {
+  flex: none;
+  color: #8c8c8c;
+  font-size: 38px;
+  font-style: normal;
+  font-weight: 500;
+}
+/* a name: as large as its card allows, never below what one can read from here */
+.ps-board {
+  --read: calc(11.6px * var(--inv, 1));
+  --speak: calc(13.6px * var(--inv, 1));
+}
+.pb-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: max(var(--read), min(var(--speak), var(--fit, 100px)), 46px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-board[data-tiny]
+  :is(
+    .pb-far h3 em,
+    .is-card .ps-default-tag,
+    .is-card .ps-letter,
+    .is-card .ps-marks,
+    .pb-person > small,
+    .pb-person > button,
+    .is-card.ps-rules .ps-badge,
+    .pb-question small,
+    .ps-hidden-tag
+  ) {
+  display: none;
+}
+.is-card .ps-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pb-far > p {
+  flex: 1;
+  margin: 0;
+  overflow: hidden;
+  color: #aaaaaa;
+  font-size: clamp(48px, var(--read), 100px);
+  line-height: 1.4;
+  mask-image: linear-gradient(#000000 calc(100% - 2.2em), transparent);
+}
+.is-card .pb-near {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.2s, visibility 0s 0.2s;
+  pointer-events: none;
+}
+.ps-board[data-near] .pb-far:has(~ .pb-near) {
+  opacity: 0;
+}
+.ps-board[data-near] .pb-near {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.2s;
+  pointer-events: auto;
+}
+
+/* near: the lines with their voices and pictures */
+.pb-near .ps-room {
+  position: static;
+  inset: auto;
+  height: auto;
+  padding: 22px 27px;
+  overflow: visible;
+  background: none;
+  font-size: 16px;
+}
+.pb-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  margin-bottom: 14px;
+}
+.pb-head > b {
+  overflow: hidden;
+  margin-right: 4px;
+  font-size: 20px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pb-head > span {
+  flex: none;
+  color: #8c8c8c;
+  font-size: 14px;
+}
+.pb-head > i {
+  flex: 1;
+}
+.pb-head > p {
+  margin: 0;
+  font-size: 13px;
+}
+.pb-head > input {
+  width: 320px;
+  height: 32px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  outline: 1px solid #ff2d55;
+  background: #000000;
+  color: inherit;
+  font: 650 20px/1 inherit;
+  font-size: 20px;
+}
+.pb-head > button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 9px;
+  background: #ffffff17;
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.pb-head > button:hover {
+  background: #ffffff28;
+}
+/* the name comes first: where not everything has room the music is its sign alone, then the longest of the others are cut short, and only then the name is */
+.pb-head > button[data-anchor="music"] {
+  flex: 0 1000000 auto;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  min-width: 39px;
+}
+.pb-head > button[data-anchor="music"] > svg {
+  margin-block: 9.5px;
+}
+.pb-head > button.is-short {
+  flex: 0 100 auto;
+  min-width: 96px;
+}
+.pb-head > button > :is(svg, span) {
+  flex: none;
+}
+.pb-head > button > span {
+  flex: 0 1 auto;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pb-head > button[data-anchor="music"] > span {
+  flex: 1 1 4em;
+  line-height: 32px;
+} /* with less than that beside its sign it stands in a second line, which nobody sees */
+.pb-head > .pb-form {
+  flex: 0 100 auto;
+  min-width: 156px;
+}
+.pb-head > button.is-quiet {
+  max-width: 190px;
+  overflow: hidden;
+  background: none;
+  color: #aaaaaa;
+  font-weight: 450;
+  white-space: nowrap;
+}
+.pb-head > button.is-quiet:hover {
+  background: #ffffff17;
+}
+.pb-head > button.is-changed {
+  background: #8f6bff33;
+  color: #c9b8ff;
+}
+.pb-near .ps-room-lines {
+  gap: 18px 26px;
+}
+.pb-near .ps-ln {
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 10px;
+}
+.pb-near .ps-say {
+  display: block;
+}
+.pb-near .ps-say-n {
+  display: none;
+}
+.pb-near .ps-say > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+  min-height: 46px;
+}
+.pb-near .ps-who {
+  order: 0;
+  height: 20px;
+  padding: 0;
+  color: #ff8296;
+  font-size: 12.5px;
+  line-height: 20px;
+}
+.pb-near .ps-who.is-nobody {
+  color: #8c8c8c;
+}
+.pb-near .ps-who-field {
+  order: 0;
+  width: 110px;
+  height: 20px;
+  font-size: 12.5px;
+}
+.pb-near .ps-say-heard {
+  order: 1;
+  gap: 3px;
+  height: 20px;
+  margin: 0;
+}
+.pb-near .ps-heard {
+  height: 20px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #aaaaaa;
+  font-size: 12px;
+}
+.pb-near .ps-heard:hover,
+.pb-near .ps-heard[aria-pressed="true"] {
+  background: #ffffff17;
+  color: #f6f6f6;
+}
+.pb-near .ps-words {
+  order: 2;
+  flex: 1 0 100%;
+  font-size: 16px;
+  line-height: 25px;
+}
+.pb-near .ps-words textarea {
+  font: inherit;
+}
+.pb-near .ps-pics {
+  gap: 9px;
+}
+.pb-near .ps-pic {
+  width: var(--tile, 104px);
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: #000000;
+  touch-action: none;
+}
+.pb-near [data-landscape] .ps-pic {
+  aspect-ratio: 16 / 9;
+}
+.pb-near .ps-pic:hover {
+  border-color: #ffffff2e;
+}
+.pb-near .ps-pic[aria-expanded="true"] {
+  border-color: #ff2d55;
+  box-shadow: none;
+}
+.pb-near .ps-pic .ps-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.pb-near .ps-pic-moves,
+.pb-near .ps-pic-uses {
+  top: auto;
+  right: auto;
+  bottom: 6px;
+  left: 6px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #000000b8;
+  color: #f6f6f6;
+  font-size: 11px;
+}
+.pb-near .ps-pic-moves + .ps-pic-uses {
+  bottom: 28px;
+}
+.pb-near .ps-pic-uses {
+  color: #ffd58a;
+}
+.pb-near .ps-pic-add {
+  width: 25px;
+  height: auto;
+  min-height: 60px;
+  align-self: stretch;
+  opacity: 0;
+}
+.pb-near .ps-ln:is(:hover, :focus-within) .ps-pic-add,
+.pb-near .ps-pic-add:is(:focus-visible, [aria-expanded="true"]) {
+  opacity: 1;
+}
+.pb-near .ps-pic-busy {
+  background: #2a2a2ee6;
+  color: #f6f6f6;
+  font-size: 11.5px;
+}
+.ps-pic[data-taken] {
+  opacity: 0.35;
+}
+.pb-near .ps-ln[data-drop] {
+  outline: 2px solid #ff2d55;
+  outline-offset: 7px;
+  background: #ff2d5517;
+}
+.pb-near .ps-ln[data-assistant] {
+  outline: 2px solid #9b7bff80;
+  outline-offset: 7px;
+}
+.pb-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.pb-foot .ps-line-add {
+  height: 30px;
+  margin: 0;
+  font-size: 13px;
+}
+.pb-head > button.is-main {
+  background: #f6f6f6;
+  color: #0f0f0f;
+  font-weight: 650;
+}
+.pb-head > button.is-main:hover {
+  background: #ffffff;
+}
+/* how it is shown: two forms, one of them now */
+.pb-form {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 8px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #ffffff12;
+}
+.pb-form button {
+  height: 28px;
+  padding: 0 13px;
+  border-radius: 8px;
+  color: #aaaaaa;
+  font-size: 14px;
+}
+.pb-form button:last-child {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pb-form button:hover {
+  color: #f6f6f6;
+}
+.pb-form button[aria-pressed="true"] {
+  background: #ffffff2b;
+  color: #f6f6f6;
+}
+/* nothing in it: what it is to be */
+.pb-forms {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  height: 560px;
+}
+.pb-forms button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px solid #ffffff1f;
+  border-radius: 18px;
+  background: #ffffff0a;
+}
+.pb-forms button:is(:hover, :focus-visible) {
+  border-color: #ff2d55;
+  background: #ffffff14;
+}
+.pb-forms b {
+  margin-top: 14px;
+  font-size: 23px;
+  font-weight: 650;
+}
+.pb-forms small {
+  color: #aaaaaa;
+  font-size: 17px;
+}
+.pb-waits {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 14px;
+  color: #cfcfcf;
+  font-size: 17px;
+}
+.pb-waits > span {
+  display: flex;
+  gap: 8px;
+}
+.pb-waits button {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: #ffffff17;
+  color: #f6f6f6;
+  font-size: 16px;
+}
+.pb-waits button.is-main {
+  background: #f6f6f6;
+  color: #0f0f0f;
+  font-weight: 620;
+}
+.pb-waits:has(+ .ps-room-lines[hidden]) {
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  height: 530px;
+  font-size: 19px;
+}
+/* a video: large, and beside it its clips and what comes after it */
+.pb-near .ps-room[data-film] {
+  display: grid;
+  grid-template: "player head" auto "player clips" auto "player side" minmax(0, 1fr) / auto minmax(0, 1fr);
+  height: 630px;
+  column-gap: 28px;
+}
+.ps-room[data-film] > .pb-head {
+  grid-area: head;
+}
+.ps-room[data-film] > .pb-clips {
+  grid-area: clips;
+  margin-bottom: 24px;
+}
+.pb-player {
+  grid-area: player;
+  height: 630px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #000000;
+}
+.pb-player > :is(video, p) {
+  display: block;
+  height: 100%;
+  margin: 0;
+  aspect-ratio: 9 / 16;
+}
+.pb-player > p {
+  display: grid;
+  place-items: center;
+  color: #8c8c8c;
+}
+.pb-side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff30 transparent;
+}
+.pb-near .ps-room[data-film][data-landscape] {
+  grid-template: "head head" auto "player side" auto "clips side" minmax(0, 1fr) / 770px minmax(0, 1fr);
+}
+.ps-room[data-film][data-landscape] > .pb-clips {
+  margin: 20px 0 0;
+}
+.ps-room[data-film][data-landscape] > .pb-player {
+  height: auto;
+}
+.ps-room[data-film][data-landscape] > .pb-player > :is(video, p) {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.pb-side h4,
+.pb-after h4 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  color: #aaaaaa;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+.pb-clips ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-clips li {
+  position: relative;
+}
+.pb-clips li > button:not(.is-gone) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 118px;
+  height: 78px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #000000;
+}
+.pb-clips li > button:hover {
+  outline: 2px solid #ffffff55;
+}
+.pb-clips .ps-thumb {
+  position: absolute;
+  inset: 0;
+}
+.pb-clips small {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: #000000c7;
+  font-size: 13px;
+  line-height: 19px;
+}
+.pb-clips li > button.is-more {
+  width: 78px;
+  border: 1.5px dashed #ffffff40;
+  background: none;
+  color: #aaaaaa;
+}
+.pb-clips .is-gone {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #000000d9;
+  opacity: 0;
+}
+.pb-clips li:is(:hover, :focus-within) .is-gone {
+  opacity: 1;
+}
+.pb-told {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 150px;
+  min-height: 0;
+}
+.pb-told .ps-said {
+  flex: 1;
+  max-height: none;
+}
+/* what comes after it */
+.is-card.ps-node .pb-after h4 > textarea.pb-written {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 320px;
+  max-width: 760px;
+  height: 32px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  color: #f6f6f6;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 26px;
+}
+.pb-after h4 > small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 15px;
+}
+.pb-side .pb-after h4 {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pb-side .pb-after h4 > small {
+  order: 1;
+}
+.is-card.ps-node .pb-side .pb-after h4 > textarea.pb-written {
+  flex: 1 0 100%;
+  order: 2;
+  min-width: 0;
+  max-width: none;
+  margin-left: -8px;
+}
+.pb-ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.pb-side .pb-ways {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pb-way {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  min-width: 0;
+  padding: 0 6px 0 14px;
+  border-radius: 11px;
+  background: #ffffff12;
+  font-size: 17px;
+}
+.pb-way > svg {
+  flex: none;
+  color: #aaaaaa;
+}
+.pb-way > b {
+  flex: none;
+  color: #ff8296;
+  font-weight: 700;
+}
+.is-card.ps-node .pb-after .pb-way > textarea.pb-written,
+.pb-way > .pb-way-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #f6f6f6;
+  font-size: 17px;
+  font-weight: 450;
+  line-height: 26px;
+  white-space: nowrap;
+}
+.is-card.ps-node .pb-after .pb-way > textarea.pb-written {
+  height: 32px;
+  margin-left: -2px;
+  padding: 3px 6px;
+  border-radius: 7px;
+}
+.pb-way.is-add {
+  padding: 0 14px;
+  background: none;
+  color: #aaaaaa;
+}
+.pb-way.is-add:hover {
+  background: #ffffff12;
+  color: #f6f6f6;
+}
+.pb-to {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 48%;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  color: #aaaaaa;
+  font-size: 15px;
+}
+.pb-to > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pb-to > svg {
+  flex: none;
+}
+.pb-to:is(:hover, [aria-expanded="true"]) {
+  background: #ffffff1f;
+  color: #f6f6f6;
+}
+.pb-to.is-open {
+  color: #ffd58a;
+}
+.ps-room:not([data-film]) > .pb-after {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #ffffff17;
+}
+/* pictures first, what is said under them */
+.pb-near .ps-room:not([data-script]):not([data-film]) .ps-pics {
+  order: -1;
+}
+.pb-ways-in {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 220px;
+}
+.pb-ways-in > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  text-align: left;
+}
+.pb-ways-in > button:hover {
+  background: #ffffff17;
+}
+/* a clip beside the story: into it */
+.pb-into {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 9px;
+  background: #f6f6f6;
+  color: #0f0f0f;
+  font-size: 13px;
+  font-weight: 620;
+  white-space: nowrap;
+  box-shadow: 0 2px 12px #00000080;
+}
+.pb-into:hover {
+  background: #ffffff;
+}
+/* from outside, the buttons are on the bar at the card */
+.ps-room:not([data-in]) .pb-head > :is(button:not(.is-changed), .pb-form) {
+  visibility: hidden;
+}
+/* words alone: a script. Who says it, the line, and at its end what can be added; its measures are counted in board/places.ts (SCRIPT) */
+.pb-near .ps-room[data-script] .ps-room-lines {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.pb-near .ps-room[data-script] .ps-ln {
+  flex: none;
+  width: 100% !important;
+}
+.pb-near .ps-room[data-script] .ps-say {
+  width: 100%;
+}
+.pb-near .ps-room[data-script] .ps-say > div {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) 190px;
+  align-items: start;
+  column-gap: 0;
+  min-height: 52px;
+  border-radius: 10px;
+}
+.pb-near .ps-room[data-script] .ps-ln:is(:hover, :focus-within) .ps-say > div {
+  background: #ffffff0a;
+}
+.pb-near .ps-room[data-script] :is(.ps-who, .ps-who-field) {
+  grid-column: 1;
+  width: 100%;
+  height: 52px;
+  margin: 0;
+  padding: 0 14px;
+  opacity: 1;
+  font-size: 18px;
+  font-weight: 550;
+  line-height: 52px;
+  text-align: start;
+}
+.pb-near .ps-room[data-script] .ps-words {
+  grid-column: 2;
+  margin: 8px 0;
+  font-size: 24px;
+  line-height: 36px;
+}
+.pb-near .ps-room[data-script] .ps-words :is(textarea, textarea:hover, textarea:focus),
+.pb-near .ps-room[data-script] .ps-ln[data-draft] textarea {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.pb-near .ps-room[data-script] .ps-words::after {
+  padding: 0;
+}
+.pb-near .ps-room[data-script] .ps-say-heard {
+  grid-column: 3;
+  grid-row: 1;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  height: 52px;
+  padding-inline-end: 10px;
+}
+/* nothing written yet: the hint has the whole row */
+.pb-near .ps-room[data-script] .ps-words:has(textarea:placeholder-shown) {
+  grid-column: 1 / -1;
+  margin-inline: 14px;
+}
+/* a name that is not known yet: one press says that they speak */
+.pb-near .ps-room[data-script] .ps-who.is-asked {
+  color: #ffd58a;
+  cursor: pointer;
+}
+.pb-near .ps-room[data-script] .ps-heard {
+  height: 32px;
+  padding: 0 9px;
+  font-size: 15px;
+}
+.pb-near .ps-room[data-script] .ps-heard.is-more {
+  opacity: 0.5;
+}
+.pb-near .ps-room[data-script] .ps-heard.is-more:is(:hover, [aria-expanded="true"]) {
+  opacity: 1;
+}
+.pb-near .ps-room[data-script] .ps-heard svg {
+  width: 18px;
+  height: 18px;
+}
+.pb-near .ps-room[data-script] .ps-line-add {
+  height: 40px;
+  white-space: nowrap;
+  width: auto;
+  margin-inline-start: 156px;
+  border-color: transparent;
+  opacity: 1;
+  font-size: 18px;
+}
+
+/* a choice, an ending, a rule */
+.is-card.ps-choice {
+  padding: 28px 34px 30px;
+  border-color: #ff2d5577;
+  border-radius: 30px;
+  background: #25151b;
+}
+.pb-question {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 150px;
+  color: #f6f6f6;
+}
+.pb-question > svg {
+  flex: none;
+  color: #ff2d55;
+}
+.pb-question > b {
+  flex: 1;
+  font-weight: 660;
+  line-height: 1.2;
+}
+.pb-question > small {
+  flex: none;
+  color: #ff8fa3;
+  font-size: 34px;
+}
+.is-card.ps-node textarea.pb-written {
+  flex: 1;
+  min-width: 0;
+  height: 66px;
+  padding: 4px 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 44px;
+  font-weight: 560;
+  line-height: 58px;
+  resize: none;
+  white-space: nowrap;
+}
+.pb-question .is-card.ps-node textarea.pb-written {
+  font-weight: 660;
+}
+.is-card.ps-node textarea.pb-written:hover {
+  background: #ffffff0d;
+}
+.is-card.ps-node textarea.pb-written:focus {
+  background: #000000;
+  box-shadow: 0 0 0 2px #ff2d55;
+}
+.is-card .ps-option {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 14px;
+  height: 144px;
+  margin-top: 14px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 18px;
+  background: #ffffff12;
+  font-size: 44px;
+}
+.is-card .ps-option .ps-letter {
+  width: auto;
+  height: auto;
+  background: none;
+  color: #ff8fa3;
+  font-size: 32px;
+}
+.is-card .ps-option-label {
+  flex: 1;
+  overflow: hidden;
+  font-size: clamp(44px, var(--read), 122px);
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.is-card.ps-node .ps-default-tag {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8c8c8c;
+  font-size: 30px;
+}
+.is-card .ps-option .ps-marks {
+  font-size: 26px;
+  line-height: 34px;
+}
+.is-card .ps-mark svg {
+  width: 24px;
+  height: 24px;
+}
+.is-card .ps-option.has-problem {
+  box-shadow: inset 0 0 0 3px #ff8296;
+}
+.pb-more {
+  flex: none;
+  height: 60px;
+  padding: 0 18px;
+  border-radius: 14px;
+  color: #aaaaaa;
+  font-size: 30px;
+  white-space: nowrap;
+}
+.pb-more:hover {
+  background: #ffffff12;
+  color: #f6f6f6;
+}
+.is-card.ps-ending {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 200px;
+  padding: 0 44px;
+  border-color: #7fd39b66;
+  border-radius: 26px;
+  background: #15251b;
+  color: #bce9ca;
+}
+.is-card.ps-ending .ps-node-title {
+  overflow: hidden;
+  font-size: clamp(54px, var(--speak), 122px);
+  line-height: 1.2;
+  font-weight: 640;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.is-card.ps-ending .ps-hidden-tag {
+  font-size: 28px;
+}
+.is-card.ps-rules {
+  height: 100%;
+  padding: 26px 30px;
+  border-radius: 28px;
+}
+.is-card.ps-rules .ps-node-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 70px;
+}
+.is-card.ps-rules .ps-node-title {
+  overflow: hidden;
+  font-size: 38px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+} /* its rows keep their places from afar, unseen: the lines begin there */
+.ps-board[data-tiny] .is-card.ps-rules .ps-option {
+  visibility: hidden;
+}
+.ps-board[data-tiny] .is-card.ps-rules .ps-option:first-of-type {
+  margin-top: 82px;
+}
+.ps-board[data-tiny] .is-card.ps-rules .ps-node-head {
+  position: absolute;
+  inset: 0 30px;
+  height: 100%;
+}
+.ps-board[data-tiny] .is-card.ps-rules .ps-node-title {
+  display: -webkit-box;
+  font-size: clamp(38px, var(--read), 112px);
+  line-height: 1.2;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.is-card.ps-rules .ps-option {
+  height: 66px;
+  margin-top: 12px;
+  font-size: 30px;
+}
+.is-card.ps-rules .ps-option-label {
+  font-size: 32px;
+}
+.is-card.ps-rules .ps-badge {
+  font-size: 26px;
+}
+.is-card .ps-problem-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: #ffd58a;
+  color: #0f0f0f;
+  font-size: clamp(34px, calc(11px * var(--inv, 1)), 116px);
+  font-weight: 700;
+  line-height: 1;
+  transform: translate(40%, -40%);
+}
+.is-card .ps-changed-tag {
+  position: absolute;
+  top: 0;
+  left: 40px;
+  height: auto;
+  padding: 0.08em 0.5em;
+  border-radius: 0.35em;
+  background: #7a57f0;
+  color: #ffffff;
+  font-size: clamp(30px, calc(11px * var(--inv, 1)), 116px);
+  font-weight: 600;
+  line-height: 1.3;
+  transform: translateY(-96%); /* on the frame, never on the name in it */
+}
+.is-card.ps-node.is-changed {
+  border-color: #8f6bff;
+}
+
+/* where lines begin and end: as large as a finger needs, however far one is (--inv) */
+.is-card .ps-port.react-flow__handle {
+  width: clamp(13px, calc(9px * var(--inv, 1)), 90px);
+  height: clamp(13px, calc(9px * var(--inv, 1)), 90px);
+  border: calc(2px * var(--inv, 1)) solid #0f0f0f;
+  border-radius: 50%;
+  background: #aaaaaa;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.is-card:hover .ps-port.react-flow__handle,
+.react-flow__node.selected .ps-port.react-flow__handle,
+.ps-board[data-connecting] .ps-port.react-flow__handle {
+  opacity: 1;
+}
+.is-card .ps-port.react-flow__handle::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+.is-card .ps-port.react-flow__handle:hover {
+  background: #ff2d55;
+}
+.is-card .ps-option .ps-port.react-flow__handle {
+  right: -34px;
+}
+
+/* above the plot */
+.is-card.pb-person {
+  box-sizing: border-box;
+  padding: 14px;
+  border: 3px solid #ffffff14;
+  border-radius: 28px;
+  background: #0f0f0f;
+}
+.is-card.pb-person:hover {
+  border-color: #ffffff55;
+}
+.is-card:is(.pb-person, .pb-loose).is-selected {
+  border-color: #ff2d55;
+}
+.pb-person > .ps-thumb,
+.pb-nobody {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 390px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: #ffffff0d;
+  color: #8c8c8c;
+}
+.is-card.pb-person .ps-thumb img {
+  object-position: 50% 20%;
+}
+.pb-person > b {
+  display: block;
+  overflow: hidden;
+  margin: 6px 6px 0;
+  font-size: clamp(44px, max(min(var(--speak), var(--fit, 112px)), var(--read)), 112px);
+  line-height: 1.24;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pb-person > small {
+  margin: 0 6px;
+  color: #8c8c8c;
+  font-size: 26px;
+}
+.pb-person > button {
+  position: absolute;
+  right: 26px;
+  top: 338px;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #000000b3;
+  color: #ffffff;
+}
+.pb-person > button:hover {
+  background: #ff2d55;
+}
+.is-card.pb-loose {
+  box-sizing: border-box;
+  border: 3px solid transparent;
+  border-radius: 18px;
+  overflow: hidden;
+  opacity: 0.85;
+  cursor: grab;
+}
+.is-card.pb-loose:hover {
+  opacity: 1;
+  border-color: #ffffff55;
+}
+.is-card.pb-loose .ps-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.is-card.pb-word {
+  color: #aaaaaa;
+  font-size: clamp(46px, var(--read), 112px);
+  line-height: 1.1;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pb-word > button:first-child {
+  margin-left: -18px;
+  color: inherit;
+  font-weight: inherit;
+}
+.pb-word > button {
+  margin-left: 26px;
+  padding: 2px 18px;
+  border-radius: 14px;
+  color: #aaaaaa;
+  font-size: 1em;
+  font-weight: 450;
+}
+.pb-word > button:hover {
+  background: #ffffff17;
+  color: #f6f6f6;
+}
+
+/* what keeps its size: bars, panels at a card, hints */
+.pb-float {
+  position: absolute;
+  z-index: 6;
+  max-width: calc(100% - 16px);
+  font-size: 13px;
+}
+.pb-bar,
+.pb-menu {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid #ffffff2e;
+  border-radius: 12px;
+  background: #282828;
+  box-shadow: 0 14px 40px #000000b3;
+  white-space: nowrap;
+}
+.pb-bar > :is(button, span, label) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 31px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 560;
+}
+.pb-bar-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pb-bar-pick > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: #ffffff17;
+}
+.pb-bar-pick > button:hover {
+  background: #ffffff28;
+}
+.pb-bar > button:hover {
+  background: #ffffff1d;
+}
+.pb-bar > button[aria-expanded="true"] {
+  background: #ffffff24;
+}
+.pb-bar small {
+  color: #aaaaaa;
+  font-weight: 450;
+  font-size: 12px;
+}
+.pb-bar > .is-main {
+  background: #f6f6f6;
+  color: #0f0f0f;
+}
+.pb-bar > .is-main:hover {
+  background: #ffffff;
+}
+.pb-bar > .is-gone,
+.pb-menu .is-gone {
+  color: #ff8296;
+}
+.pb-bar > .is-go {
+  background: #f6f6f6;
+  color: #000000;
+}
+.pb-bar > .is-go:hover {
+  background: #ffffff;
+}
+.pb-bar > .is-go small {
+  color: #000000b0;
+}
+.pb-bar button:focus-visible,
+.pb-menu button:focus-visible,
+.pb-near button:focus-visible {
+  outline: 2px solid #ff2d55;
+  outline-offset: -2px;
+}
+.pb-bar > input {
+  width: 218px;
+  height: 31px;
+  margin-right: 4px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  outline: none;
+  background: #000000;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}
+.pb-bar > input:focus {
+  box-shadow: 0 0 0 1px #ff2d55;
+}
+.pb-bar select {
+  border: 0;
+  background: none;
+  color: #aaaaaa;
+  font: inherit;
+  outline: none;
+}
+.pb-menu {
+  display: grid;
+}
+.pb-menu > button {
+  height: 31px;
+  padding: 0 12px;
+  border-radius: 8px;
+  text-align: left;
+}
+.pb-menu > button:hover {
+  background: #ffffff1d;
+}
+.ps-scene-bar.pb-bar {
+  position: relative;
+  box-shadow: 0 14px 40px #000000b3;
+}
+.pb-under,
+.pb-pop {
+  width: 320px;
+  max-height: min(430px, var(--popover-max-h, calc(100vh - 220px)));
+  margin-top: 6px;
+  padding: 12px;
+  overflow: auto;
+  box-sizing: border-box;
+  border: 1px solid #ffffff2e;
+  border-radius: 12px;
+  background: #212121;
+  box-shadow: 0 14px 40px #000000b3;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff2e transparent;
+}
+.pb-pop {
+  margin: 0;
+}
+.pb-pop .ps-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 8px;
+}
+.pb-pop .ps-panel-head h2 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pb-pop .ps-panel-body {
+  display: block;
+  padding: 0;
+  overflow: visible;
+}
+.pb-pop.is-settings {
+  padding: 12px 14px 14px;
+}
+.pb-pop.is-settings :is(.cw-side-panel, .ps-panel) {
+  position: static;
+  padding: 0;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.pb-hint {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: #0d0d0fd9;
+  color: #aaaaaa;
+  font-size: 13px;
+  pointer-events: none !important;
+}
+.pb-ghost {
+  position: fixed;
+  z-index: 200;
+  top: 0;
+  left: 0;
+  border-radius: 10px;
+  object-fit: cover;
+  opacity: 0.9;
+  box-shadow: 0 16px 40px #000a;
+  pointer-events: none;
+}
+.pb-assistant {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 7;
+  display: flex;
+  align-items: flex-start;
+  will-change: transform;
+}
+.pb-assistant > span {
+  margin: 11px 0 0 -2px;
+  padding: 2px 9px;
+  border-radius: 3px 9px 9px;
+  background: #7a57f0;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pb-assistant.is-away > span {
+  border-radius: 9px;
+}
+.pb-assistant.is-away > svg {
+  display: none;
+}
+/* OpenFilm's list of what is on the board (pominis/page/board.ts), and what the check found in the same place at the right, clear of its signs in the corner */
+.pb-list {
+  display: contents;
+}
+.pb-list > div {
+  z-index: 30;
+}
+.ps-board > .ps-story > .cw-side-panel.ps-panel {
+  position: absolute;
+  z-index: 30;
+  inset: 12px 8px 60px auto;
+  box-sizing: border-box;
+  width: min(340px, calc(100% - 16px));
+  max-width: none;
+  height: auto;
+  max-height: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cv-float, #212121);
+  box-shadow: var(--cv-float-shadow, 0 14px 40px #000000b3);
+}
+.ps-map:has(~ .ps-story > .ps-panel) .react-flow__minimap {
+  margin-right: 356px !important;
+}
+/* agreed to: on the picture, so that the name keeps its room */
+.pb-person > .pb-tick {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: #2f9e5b;
+  color: #ffffff;
+  font-size: clamp(30px, calc(8px * var(--inv, 1)), 84px);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+/* new cards come one after the other */
+.is-card.ps-node.is-new {
+  animation: pb-born 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+@keyframes pb-born {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-card .pb-far,
+  .is-card .pb-near,
+  .is-card.ps-node.is-new {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* the page around the board: the board, and one line below it */
+.pof-main > .pof-line {
+  flex: none;
+  height: 27px;
+  border-top: 1px solid #ffffff17;
+}
+.pof-main {
+  height: 100%;
+  min-width: 0;
+  background: #000000;
+  color: #f6f6f6;
+  font: 13px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  color-scheme: dark;
+}
+.pof-main > .pof-line.pominis {
+  height: 27px;
+}
+.pof-main > .cw-workspace > .pof-over.pominis {
+  height: auto;
+}
+.pb-near .ps-words textarea {
+  border-radius: 7px;
+  background: none;
+  resize: none;
+}
+.pb-near .ps-words {
+  margin: 0 -5px;
+  flex-basis: calc(100% + 10px);
+}
+.pb-near .ps-ln .ps-pic {
+  margin: 0;
+}
+.pb-near .ps-ln:not(:has(.ps-who:not(.is-nobody), .ps-who-field)) .ps-words {
+  order: 0;
+}
+.pb-near .ps-say > div {
+  align-content: flex-start;
+}
+.pb-near .ps-pics {
+  margin-left: -2px;
+}
+.pb-near .ps-who {
+  margin-left: 0;
+}
+.pb-near .ps-who:enabled:hover {
+  background: none;
+  color: #ffb3c0;
+}
+.pb-near .ps-words {
+  left: -2px;
+  position: relative;
+}
+.is-card.ps-node {
+  height: 100%;
+}
+.is-card.ps-choice .ps-option .ps-port.react-flow__handle {
+  right: -34px;
+}
+.ps-board .is-card .ps-port-option:not(.is-linked).react-flow__handle {
+  opacity: 1;
+  background: #ffd58a;
+}
+/* the canvas's row of tools stands clear of both corners, and gives up its words before it would cover one */
+.ps-board ~ div:has(> div > .pominis-tool) {
+  left: calc(50% - 48px);
+}
+.ps-board[data-narrow="narrow"] ~ div:has(> div > .pominis-tool) {
+  left: calc(50% - 61px);
+}
+html:not(:lang(ja)) .ps-board[data-narrow="narrow"] ~ div:has(> div > .pominis-tool) :is(button, .pominis-tool):not(.pominis-tool) {
+  width: 37px;
+  padding: 0;
+  justify-content: center;
+}
+html:not(:lang(ja)) .ps-board[data-narrow="narrow"] ~ div:has(> div > .pominis-tool) .pominis-tool {
+  gap: 5px;
+  padding: 0 6px;
+  font-size: 12.5px;
+}
+.ps-board:is([data-narrow="very"], [data-narrow="least"], :lang(ja)[data-narrow]) ~ div:has(> div > .pominis-tool) .pominis-tool {
+  gap: 0;
+  padding: 0 11px;
+  font-size: 0;
+}
+.ps-board:is([data-narrow="very"], [data-narrow="least"]) ~ div:has(> div > .pominis-tool) :is(button, .pominis-tool) {
+  width: 33px;
+  padding: 0;
+  justify-content: center;
+}
+/* no room between the two corners: a row of its own above them, and what stands at the right ends above it */
+.ps-board[data-narrow="least"] ~ div:has(> div > .pominis-tool) {
+  left: 50%;
+  bottom: 60px;
+}
+.ps-board[data-narrow="least"] ~ .pb-list > div,
+.ps-board[data-narrow="least"] > .ps-story > .cw-side-panel.ps-panel {
+  bottom: 120px;
+}
+/* in a scene's head, side by side: 11 px on the screen however far one is; where the words have no room their number stands with its sign */
+.pb-labels {
+  container-type: inline-size;
+  flex: none;
+  display: flex;
+  gap: 0.4em;
+  overflow: hidden;
+  font-size: calc(11px * var(--inv, 1));
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.pb-far > .pb-labels {
+  margin: -8px 0;
+}
+.pb-labels > span {
+  flex: none;
+  padding: 0 0.5em;
+  border-radius: 0.35em;
+  background: #3a3a3a;
+  color: #f6f6f6;
+}
+.pb-labels > .is-new {
+  background: #7a57f0;
+  color: #ffffff;
+}
+.pb-labels > .is-drawing {
+  background: #e02a4c;
+}
+.pb-labels > .is-failed {
+  background: #ffd58a;
+  color: #0f0f0f;
+}
+.pb-labels .is-count svg {
+  display: inline;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+}
+.pb-labels .is-words:has(~ .is-count) {
+  display: none;
+}
+@container (min-width: 10.5em) {
+  .pb-labels > span:first-child > .is-words:has(~ .is-count) {
+    display: inline;
+  }
+  .pb-labels > span:first-child > .is-words ~ .is-count {
+    display: none;
+  }
+}
+@container (min-width: 16em) {
+  .pb-labels > span > .is-words:has(~ .is-count) {
+    display: inline;
+  }
+  .pb-labels > span > .is-words ~ .is-count {
+    display: none;
+  }
+}
+.pb-head > .pb-labels {
+  container-type: normal;
+  color: inherit;
+  font-size: 12.2px;
+}
+.pb-head > .pb-labels .is-words:has(~ .is-count) {
+  display: inline;
+}
+.pb-head > .pb-labels .is-count {
+  display: none;
+}
+.pb-labels > .is-drawing::before {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  background: #ffffff;
+  animation: pof-think 1.4s ease-in-out infinite;
+}
+.pominis.pb-mishap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  height: auto;
+}
+.pb-mishap button {
+  height: 34px;
+  padding: 0 18px;
+  border-radius: 9px;
+  background: #e02a4c;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* made by hand: a card that is written on from afar, a new line, a line of the plot that was pressed, the story's own settings */
+.is-card .pb-near[data-writing] {
+  visibility: visible;
+  transition: none;
+}
+.ps-board[data-near] .pb-near:has([data-draft]) .ps-room {
+  min-height: 100%;
+  box-sizing: border-box;
+  border-radius: 30px;
+  background: #0f0f0f;
+  box-shadow: 0 0 0 3px #ff2d55;
+}
+.pb-near .ps-ln[data-draft] {
+  flex: 1 0 380px;
+  max-width: 100%;
+}
+.pb-near .ps-ln[data-draft] textarea {
+  box-shadow: 0 0 0 1px #ff2d5580;
+}
+.pb-near .ps-words textarea::placeholder {
+  color: #8c8c8c;
+  font-family: inherit;
+}
+.is-card.ps-ending textarea.pb-written.ps-node-title {
+  height: 150px;
+  padding: 0 14px;
+  line-height: 150px;
+  font-size: clamp(54px, var(--speak), 122px);
+  font-weight: 640;
+}
+/* a scene that leads nowhere yet: a plus one can press */
+.ps-board .is-card .ps-port-out.is-open.react-flow__handle {
+  width: clamp(30px, calc(26px * var(--inv, 1)), 130px);
+  height: clamp(30px, calc(26px * var(--inv, 1)), 130px);
+  border-width: calc(3px * var(--inv, 1));
+  opacity: 1;
+  background: #ff2d55;
+  cursor: pointer;
+}
+.ps-board .is-card .ps-port-out.is-open.react-flow__handle::before {
+  content: "";
+  position: absolute;
+  inset: 24%;
+  background: linear-gradient(#ffffff, #ffffff) center / 100% 16% no-repeat, linear-gradient(#ffffff, #ffffff) center / 16% 100% no-repeat;
+  pointer-events: none;
+}
+.is-card[data-drop] {
+  border-color: #ff2d55 !important;
+  box-shadow: 0 0 0 6px #ff2d5555 !important;
+}
+.ps-board .react-flow__edge[data-drop] .react-flow__edge-path {
+  stroke: #ff2d55;
+  stroke-width: 18;
+}
+.pb-line-bar {
+  position: absolute;
+}
+.ps-check.is-undone p::first-letter {
+  text-transform: uppercase;
+}
+.ps-check.is-undone .ps-check-mark {
+  background: #ffffff1a;
+  color: #f6f6f6;
+}
+/* the story's part of OpenFilm's settings window (settings.tsx, tongues.tsx): its rows are theirs, here only the fields in them */
+.pom-settings input {
+  width: 280px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+}
+.pom-settings input:focus {
+  border-color: var(--text-muted);
+  outline: none;
+}
+.pom-settings button:not([aria-haspopup]) {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pom-settings button:not([aria-haspopup]):hover {
+  background: var(--bg-hover);
+}
+.pom-settings [data-open] {
+  color: #ffd58a;
+}
+/* a line without its voice has one button, "Record it" with its price: whole, and nothing lies over it (a loudspeaker came under the hand and took the press) */
+.ps-heard.pom-line-sound {
+  flex: none;
+  max-width: none;
+}
+.pom-line-sound:has(button) ~ .ps-heard.is-more {
+  display: none;
+}
+
+/* the words of an outline, a card beside the plot (sheet.ts, outline.tsx): as high as they are, and from afar what it is about */
+.is-card.pb-outline {
+  min-height: 420px;
+  border: 3px solid #ffffff24;
+  border-radius: 34px;
+  background: #171717;
+}
+.pb-outline .pb-far > p {
+  color: #d0d0d0;
+}
+.pb-outline .pb-far > small {
+  color: #8c8c8c;
+  font-size: max(var(--read), 34px);
+}
+.is-card.pb-outline .pb-near {
+  position: relative;
+  inset: auto;
+}
+.pof-sheet {
+  padding: 38px 44px 44px;
+  color: #d0d0d0;
+  font-size: 23px;
+  line-height: 1.6;
+  cursor: auto;
+  user-select: text;
+}
+.pof-sheet > header {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+.pof-sheet h1 {
+  flex: 1;
+  margin: 0;
+  color: #f6f6f6;
+  font-size: 42px;
+  font-weight: 660;
+  line-height: 1.25;
+}
+.pof-sheet > header button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #ffffff14;
+  color: #aaaaaa;
+}
+.pof-sheet > header button:hover {
+  background: #ffffff24;
+  color: #f6f6f6;
+}
+.pof-sheet p {
+  margin: 0;
+}
+.pof-sheet .pof-premise {
+  margin-top: 14px;
+  color: #f6f6f6;
+  font-size: 25px;
+}
+.pof-sheet .pof-size {
+  margin-top: 10px;
+  color: #8c8c8c;
+  font-size: 20px;
+}
+.pof-sheet section {
+  margin-top: 34px;
+}
+.pof-sheet h2 {
+  margin: 0 0 12px;
+  color: #8c8c8c;
+  font-size: 20px;
+  font-weight: 600;
+}
+.pof-sheet ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pof-sheet li {
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: #ffffff0a;
+  font-size: 21px;
+}
+.pof-sheet li b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f6f6f6;
+  font-size: 23px;
+  font-weight: 620;
+}
+.pof-sheet li em {
+  padding: 1px 10px;
+  border-radius: 7px;
+  background: #ff2d5533;
+  color: #ff8fa3;
+  font-size: 17px;
+  font-style: normal;
+  font-weight: 550;
+}
+.pof-sheet h2:has(+ .pof-other) {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pof-other {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.pof-other button {
+  padding: 14px 22px;
+  border-radius: 14px;
+  background: #ffffff14;
+  color: #f6f6f6;
+  font-size: 22px;
+  text-align: start;
+}
+.pof-other button:hover:not(:disabled) {
+  background: #ffffff26;
+}
+.pof-sheet .pof-coming {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 30px;
+  color: #aaaaaa;
+}
+/* an outline that waits for a yes: the cards are what would be, so their edges are drawn lightly and nothing at them is to be pressed */
+.ps-board[data-asks] .is-card:is(.ps-scene, .ps-choice, .ps-rules, .ps-ending) {
+  border-style: dashed;
+}
+.ps-board:not([data-near]) .is-card.pb-outline,
+.ps-board[data-asks]:not([data-near]) .is-card {
+  cursor: zoom-in;
+}
+.ps-board[data-asks] .ps-port-out.is-open.react-flow__handle {
+  display: none;
+}
+/* while an outline waits for a yes its cards are pressed whole: nothing on them takes the cursor */
+[data-asks] .react-flow__node :is(textarea, input, .ps-ln) {
+  pointer-events: none;
+}
+/* on the way to the time line of a scene */
+.pof-main > .cw-workspace > .pof-over.pof-opening {
+  height: 100%;
+  background: #000000cc;
+  animation: ps-room-in 0.2s 0.25s backwards;
+}
+.pof-opening p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 15px;
+}
+.ps-connect-hint.is-gone {
+  top: auto;
+  bottom: 82px;
+}

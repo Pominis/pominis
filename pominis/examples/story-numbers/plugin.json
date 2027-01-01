@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "story-numbers",
+  "version": "1.0.0",
+  "description": "Words, minutes and choices of an interactive story, for every path through it.",
+  "license": "Apache-2.0",
+  "author": { "name": "Pominis" },
+  "extensions": {
+    "dev.openfilm": {
+      "title": { "en": "Numbers", "zh-CN": "数字" },
+      "summary": { "en": "How long a story is: words, minutes and choices, for every path through it.", "zh-CN": "一个故事有多长：每条路线的字数、分钟和选择。" },
+      "category": "tool",
+      "cost": "free",
+      "extends": ["story"],
+      "blocks": [{ "id": "main", "title": { "en": "Numbers", "zh-CN": "数字" }, "edge": "center", "min": [360, 240] }],
+      "permissions": {
+        "files": {
+          "patterns": ["story/story.json"],
+          "why": { "en": "Changes the name of a scene when you type one.", "zh-CN": "你在这里改场景名时，会改故事。" }
+        }
+      }
+    }
+  }
+}

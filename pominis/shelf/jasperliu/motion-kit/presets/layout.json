@@ -1,0 +1,702 @@
+[
+ {
+  "id": "layout.title.left",
+  "cat": "layout",
+  "name": "标题卡·左对齐",
+  "zh": "标题卡",
+  "params": {
+   "kind": "title",
+   "style": "left"
+  },
+  "tags": [
+   "title",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.title.center",
+  "cat": "layout",
+  "name": "标题卡·居中",
+  "zh": "标题卡",
+  "params": {
+   "kind": "title",
+   "style": "center"
+  },
+  "tags": [
+   "title",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.title.right",
+  "cat": "layout",
+  "name": "标题卡·右对齐",
+  "zh": "标题卡",
+  "params": {
+   "kind": "title",
+   "style": "right"
+  },
+  "tags": [
+   "title",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.title.big",
+  "cat": "layout",
+  "name": "标题卡·大字",
+  "zh": "标题卡",
+  "params": {
+   "kind": "title",
+   "style": "big"
+  },
+  "tags": [
+   "title",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.title.small",
+  "cat": "layout",
+  "name": "标题卡·小字",
+  "zh": "标题卡",
+  "params": {
+   "kind": "title",
+   "style": "small"
+  },
+  "tags": [
+   "title",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.chapter.left",
+  "cat": "layout",
+  "name": "章节卡·左对齐",
+  "zh": "章节卡",
+  "params": {
+   "kind": "chapter",
+   "style": "left"
+  },
+  "tags": [
+   "chapter",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.chapter.center",
+  "cat": "layout",
+  "name": "章节卡·居中",
+  "zh": "章节卡",
+  "params": {
+   "kind": "chapter",
+   "style": "center"
+  },
+  "tags": [
+   "chapter",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.chapter.right",
+  "cat": "layout",
+  "name": "章节卡·右对齐",
+  "zh": "章节卡",
+  "params": {
+   "kind": "chapter",
+   "style": "right"
+  },
+  "tags": [
+   "chapter",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.chapter.big",
+  "cat": "layout",
+  "name": "章节卡·大字",
+  "zh": "章节卡",
+  "params": {
+   "kind": "chapter",
+   "style": "big"
+  },
+  "tags": [
+   "chapter",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.chapter.small",
+  "cat": "layout",
+  "name": "章节卡·小字",
+  "zh": "章节卡",
+  "params": {
+   "kind": "chapter",
+   "style": "small"
+  },
+  "tags": [
+   "chapter",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.quote.left",
+  "cat": "layout",
+  "name": "引言卡·左对齐",
+  "zh": "引言卡",
+  "params": {
+   "kind": "quote",
+   "style": "left"
+  },
+  "tags": [
+   "quote",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.quote.center",
+  "cat": "layout",
+  "name": "引言卡·居中",
+  "zh": "引言卡",
+  "params": {
+   "kind": "quote",
+   "style": "center"
+  },
+  "tags": [
+   "quote",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.quote.right",
+  "cat": "layout",
+  "name": "引言卡·右对齐",
+  "zh": "引言卡",
+  "params": {
+   "kind": "quote",
+   "style": "right"
+  },
+  "tags": [
+   "quote",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.quote.big",
+  "cat": "layout",
+  "name": "引言卡·大字",
+  "zh": "引言卡",
+  "params": {
+   "kind": "quote",
+   "style": "big"
+  },
+  "tags": [
+   "quote",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.quote.small",
+  "cat": "layout",
+  "name": "引言卡·小字",
+  "zh": "引言卡",
+  "params": {
+   "kind": "quote",
+   "style": "small"
+  },
+  "tags": [
+   "quote",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.bigNumber.left",
+  "cat": "layout",
+  "name": "大数字·左对齐",
+  "zh": "大数字",
+  "params": {
+   "kind": "bigNumber",
+   "style": "left"
+  },
+  "tags": [
+   "bigNumber",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.bigNumber.center",
+  "cat": "layout",
+  "name": "大数字·居中",
+  "zh": "大数字",
+  "params": {
+   "kind": "bigNumber",
+   "style": "center"
+  },
+  "tags": [
+   "bigNumber",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.bigNumber.right",
+  "cat": "layout",
+  "name": "大数字·右对齐",
+  "zh": "大数字",
+  "params": {
+   "kind": "bigNumber",
+   "style": "right"
+  },
+  "tags": [
+   "bigNumber",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.bigNumber.big",
+  "cat": "layout",
+  "name": "大数字·大字",
+  "zh": "大数字",
+  "params": {
+   "kind": "bigNumber",
+   "style": "big"
+  },
+  "tags": [
+   "bigNumber",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.bigNumber.small",
+  "cat": "layout",
+  "name": "大数字·小字",
+  "zh": "大数字",
+  "params": {
+   "kind": "bigNumber",
+   "style": "small"
+  },
+  "tags": [
+   "bigNumber",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.kpiWall.left",
+  "cat": "layout",
+  "name": "KPI 墙·左对齐",
+  "zh": "KPI 墙",
+  "params": {
+   "kind": "kpiWall",
+   "style": "left"
+  },
+  "tags": [
+   "kpiWall",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.kpiWall.center",
+  "cat": "layout",
+  "name": "KPI 墙·居中",
+  "zh": "KPI 墙",
+  "params": {
+   "kind": "kpiWall",
+   "style": "center"
+  },
+  "tags": [
+   "kpiWall",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.kpiWall.right",
+  "cat": "layout",
+  "name": "KPI 墙·右对齐",
+  "zh": "KPI 墙",
+  "params": {
+   "kind": "kpiWall",
+   "style": "right"
+  },
+  "tags": [
+   "kpiWall",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.kpiWall.big",
+  "cat": "layout",
+  "name": "KPI 墙·大字",
+  "zh": "KPI 墙",
+  "params": {
+   "kind": "kpiWall",
+   "style": "big"
+  },
+  "tags": [
+   "kpiWall",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.kpiWall.small",
+  "cat": "layout",
+  "name": "KPI 墙·小字",
+  "zh": "KPI 墙",
+  "params": {
+   "kind": "kpiWall",
+   "style": "small"
+  },
+  "tags": [
+   "kpiWall",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.list.left",
+  "cat": "layout",
+  "name": "清单·左对齐",
+  "zh": "清单",
+  "params": {
+   "kind": "list",
+   "style": "left"
+  },
+  "tags": [
+   "list",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.list.center",
+  "cat": "layout",
+  "name": "清单·居中",
+  "zh": "清单",
+  "params": {
+   "kind": "list",
+   "style": "center"
+  },
+  "tags": [
+   "list",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.list.right",
+  "cat": "layout",
+  "name": "清单·右对齐",
+  "zh": "清单",
+  "params": {
+   "kind": "list",
+   "style": "right"
+  },
+  "tags": [
+   "list",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.list.big",
+  "cat": "layout",
+  "name": "清单·大字",
+  "zh": "清单",
+  "params": {
+   "kind": "list",
+   "style": "big"
+  },
+  "tags": [
+   "list",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.list.small",
+  "cat": "layout",
+  "name": "清单·小字",
+  "zh": "清单",
+  "params": {
+   "kind": "list",
+   "style": "small"
+  },
+  "tags": [
+   "list",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.timeline.left",
+  "cat": "layout",
+  "name": "年份轴·左对齐",
+  "zh": "年份轴",
+  "params": {
+   "kind": "timeline",
+   "style": "left"
+  },
+  "tags": [
+   "timeline",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.timeline.center",
+  "cat": "layout",
+  "name": "年份轴·居中",
+  "zh": "年份轴",
+  "params": {
+   "kind": "timeline",
+   "style": "center"
+  },
+  "tags": [
+   "timeline",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.timeline.right",
+  "cat": "layout",
+  "name": "年份轴·右对齐",
+  "zh": "年份轴",
+  "params": {
+   "kind": "timeline",
+   "style": "right"
+  },
+  "tags": [
+   "timeline",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.timeline.big",
+  "cat": "layout",
+  "name": "年份轴·大字",
+  "zh": "年份轴",
+  "params": {
+   "kind": "timeline",
+   "style": "big"
+  },
+  "tags": [
+   "timeline",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.timeline.small",
+  "cat": "layout",
+  "name": "年份轴·小字",
+  "zh": "年份轴",
+  "params": {
+   "kind": "timeline",
+   "style": "small"
+  },
+  "tags": [
+   "timeline",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.compare.left",
+  "cat": "layout",
+  "name": "对比·左对齐",
+  "zh": "对比",
+  "params": {
+   "kind": "compare",
+   "style": "left"
+  },
+  "tags": [
+   "compare",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.compare.center",
+  "cat": "layout",
+  "name": "对比·居中",
+  "zh": "对比",
+  "params": {
+   "kind": "compare",
+   "style": "center"
+  },
+  "tags": [
+   "compare",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.compare.right",
+  "cat": "layout",
+  "name": "对比·右对齐",
+  "zh": "对比",
+  "params": {
+   "kind": "compare",
+   "style": "right"
+  },
+  "tags": [
+   "compare",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.compare.big",
+  "cat": "layout",
+  "name": "对比·大字",
+  "zh": "对比",
+  "params": {
+   "kind": "compare",
+   "style": "big"
+  },
+  "tags": [
+   "compare",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.compare.small",
+  "cat": "layout",
+  "name": "对比·小字",
+  "zh": "对比",
+  "params": {
+   "kind": "compare",
+   "style": "small"
+  },
+  "tags": [
+   "compare",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.endcard.left",
+  "cat": "layout",
+  "name": "片尾卡·左对齐",
+  "zh": "片尾卡",
+  "params": {
+   "kind": "endcard",
+   "style": "left"
+  },
+  "tags": [
+   "endcard",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.endcard.center",
+  "cat": "layout",
+  "name": "片尾卡·居中",
+  "zh": "片尾卡",
+  "params": {
+   "kind": "endcard",
+   "style": "center"
+  },
+  "tags": [
+   "endcard",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.endcard.right",
+  "cat": "layout",
+  "name": "片尾卡·右对齐",
+  "zh": "片尾卡",
+  "params": {
+   "kind": "endcard",
+   "style": "right"
+  },
+  "tags": [
+   "endcard",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.endcard.big",
+  "cat": "layout",
+  "name": "片尾卡·大字",
+  "zh": "片尾卡",
+  "params": {
+   "kind": "endcard",
+   "style": "big"
+  },
+  "tags": [
+   "endcard",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.endcard.small",
+  "cat": "layout",
+  "name": "片尾卡·小字",
+  "zh": "片尾卡",
+  "params": {
+   "kind": "endcard",
+   "style": "small"
+  },
+  "tags": [
+   "endcard",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.lowerThird.left",
+  "cat": "layout",
+  "name": "下三分之一·左对齐",
+  "zh": "下三分之一",
+  "params": {
+   "kind": "lowerThird",
+   "style": "left"
+  },
+  "tags": [
+   "lowerThird",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.lowerThird.center",
+  "cat": "layout",
+  "name": "下三分之一·居中",
+  "zh": "下三分之一",
+  "params": {
+   "kind": "lowerThird",
+   "style": "center"
+  },
+  "tags": [
+   "lowerThird",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.lowerThird.right",
+  "cat": "layout",
+  "name": "下三分之一·右对齐",
+  "zh": "下三分之一",
+  "params": {
+   "kind": "lowerThird",
+   "style": "right"
+  },
+  "tags": [
+   "lowerThird",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.lowerThird.big",
+  "cat": "layout",
+  "name": "下三分之一·大字",
+  "zh": "下三分之一",
+  "params": {
+   "kind": "lowerThird",
+   "style": "big"
+  },
+  "tags": [
+   "lowerThird",
+   "版面"
+  ]
+ },
+ {
+  "id": "layout.lowerThird.small",
+  "cat": "layout",
+  "name": "下三分之一·小字",
+  "zh": "下三分之一",
+  "params": {
+   "kind": "lowerThird",
+   "style": "small"
+  },
+  "tags": [
+   "lowerThird",
+   "版面"
+  ]
+ }
+]

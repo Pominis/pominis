@@ -1,0 +1,1439 @@
+{
+ "version": 1,
+ "skills": [
+  {
+   "name": "motion-kit",
+   "kind": "skill",
+   "owner": "jasperliu",
+   "via": "openfilm",
+   "version": "2.1.0",
+   "license": "MIT",
+   "files": [
+    {
+     "path": "LICENSE",
+     "size": 1066,
+     "sha256": "90d2dd0d814ce542e316ed0d0a9ebee015ed11e02485fe3b577739472ff36cf9"
+    },
+    {
+     "path": "README.md",
+     "size": 1105,
+     "sha256": "4883478c50dd468386f7616a23f754b28a2c812958632184ce1721f41e58892d"
+    },
+    {
+     "path": "SKILL.md",
+     "size": 9749,
+     "sha256": "1063e9a45c10ea02d773668365263f7bfd469a0bc60c1fe47e7e11e2dd584e5f"
+    },
+    {
+     "path": "cover.jpg",
+     "size": 40904,
+     "sha256": "0e3a11615caf44fc48d92a941c1266088a2c21b4a8d92804acc1a0d9db2d43a9"
+    },
+    {
+     "path": "gallery.html",
+     "size": 11298,
+     "sha256": "7793bcfcfb962db229da2a31fe0d2d7b16971ca9509b0b4788357be338626a46"
+    },
+    {
+     "path": "lib/motion-charts.js",
+     "size": 16901,
+     "sha256": "78c860bf57a1f175d1672b15c4e27d98b0f524c4d01b33fffa9f1a06235fddec"
+    },
+    {
+     "path": "lib/motion-data.js",
+     "size": 21038,
+     "sha256": "cbccfaa2c9013117bf3828ea1db29e45fca112a87738cf23b9ecfcffaf17c3bc"
+    },
+    {
+     "path": "lib/motion-kit.css",
+     "size": 6565,
+     "sha256": "d2a9031f83f463d201005f5786b4c3157c957fcc87c08923c2e748609da3ea4d"
+    },
+    {
+     "path": "lib/motion-kit.js",
+     "size": 27605,
+     "sha256": "b4c3341f6b3fb794c5e3d7e21e6ecb196a0d8517772a51d159b4418739f670e0"
+    },
+    {
+     "path": "lib/motion-presets.js",
+     "size": 26121,
+     "sha256": "fb47a12ef9fe7d1cbeea0d5cce6a668363b6f426a1faa8e1b6b07f273d28c038"
+    },
+    {
+     "path": "lib/presets.data.js",
+     "size": 63169,
+     "sha256": "ca6c8de2c75567f6ba78cfbd737a181f1635c979affe65686245d66e68aeced3"
+    },
+    {
+     "path": "openfilm.json",
+     "size": 2151,
+     "sha256": "6ec6d1a070b30cb91a77014695131027e412e99bc1bb4413bd46a9d668b2f0bf"
+    },
+    {
+     "path": "presets.md",
+     "size": 6270,
+     "sha256": "e211423427d27ac6668e7b2b28ae4313ed47fa2d689de3b2685d1e2602b7580b"
+    },
+    {
+     "path": "presets/catalog.json",
+     "size": 95585,
+     "sha256": "ac4d4cc9b69b5c5b791b71877e0acdd3c80bb7b1f5b53234170fd188ad121aa3"
+    },
+    {
+     "path": "presets/chart.json",
+     "size": 10012,
+     "sha256": "d9ec0039f347df0b5df0398a153bf984fb9e21ef18ea639ef2223a7d3c97bcb9"
+    },
+    {
+     "path": "presets/index.md",
+     "size": 14429,
+     "sha256": "f644ec13e18bfed9d9b4ee61e48a21908ce24cb61760a320f62e1127a5bf213e"
+    },
+    {
+     "path": "presets/layout.json",
+     "size": 10637,
+     "sha256": "f45487b50581c01f3a30a2666a44ac39b49bff35257908f1df77e4ed32352063"
+    },
+    {
+     "path": "presets/music.md",
+     "size": 16450,
+     "sha256": "84e2643bee6f435436576680b7d536e0520c737cf0f328dd76779d2b1e23ad32"
+    },
+    {
+     "path": "presets/scene.json",
+     "size": 18094,
+     "sha256": "17de88829fbd80169157b04c0ec5021aa0a88c548de8e5f2ae8a3f6a29e26ac0"
+    },
+    {
+     "path": "presets/table.json",
+     "size": 10637,
+     "sha256": "bb93368a8734a1a4f5ac8947787a79031003463c521d25cb09129cb27f336776"
+    },
+    {
+     "path": "presets/texture.json",
+     "size": 11052,
+     "sha256": "588cef84b711dc9e3cff340e811cc07f4f2b41e201a42c6bdb132aeb9a847886"
+    },
+    {
+     "path": "presets/transition.json",
+     "size": 11537,
+     "sha256": "fcc418823a4c786a161dbc540ebb2f53da283a6eed88d4e0c84a7ae85f65d8b8"
+    },
+    {
+     "path": "presets/type.json",
+     "size": 12060,
+     "sha256": "2d1c711eb340967005148a4ff5d35669089550b1b788e57054cd4c1b8ce25a15"
+    },
+    {
+     "path": "scripts/beats.mjs",
+     "size": 7183,
+     "sha256": "dea1f7a9294126d00f5b99a66bb9c4c5ccc4768c53f72d637391dc19225d6972"
+    },
+    {
+     "path": "scripts/build.mjs",
+     "size": 7112,
+     "sha256": "a6cb1bbf1230562d37d4196c41540e23f9cb4e7f78875044179c188c9b354b1b"
+    },
+    {
+     "path": "scripts/scenes.data.mjs",
+     "size": 13346,
+     "sha256": "ff7ef185c2bb1a3ebfd5d0929ed9fe0cc34629ca925707339fc779cef9e121fb"
+    }
+   ]
+  },
+  {
+   "name": "video-remake",
+   "kind": "skill",
+   "owner": "openfilm",
+   "via": "openfilm",
+   "version": "1.1.1",
+   "license": "MIT",
+   "files": [
+    {
+     "path": "LICENSE",
+     "size": 1078,
+     "sha256": "4f39fecc5d074a4795bb7c55c5aaad1a4505b5e022ae6c2c3b55b4f26e7c43fc"
+    },
+    {
+     "path": "README.md",
+     "size": 12685,
+     "sha256": "1b8c267a7d4c3ba1ed141320e127d3b2535ede2773e586bfd88ccc25efe819f9"
+    },
+    {
+     "path": "README.zh-CN.md",
+     "size": 11076,
+     "sha256": "087f52ff4a2e3225b9b77bfc76f2dd00fdf9726d4d2828f0f389b8bad7bff58b"
+    },
+    {
+     "path": "SKILL.md",
+     "size": 14060,
+     "sha256": "daed9420ebf4ccde7cc04b902aeb47405c93f638cd897dd8406b977f72ed399d"
+    },
+    {
+     "path": "media/how-en.webp",
+     "size": 67204,
+     "sha256": "14a9e528a45a152a0fd46c6da0c0f67b6754486f88f96a8dc24fc63a5bf521b6"
+    },
+    {
+     "path": "media/how-zh-CN.webp",
+     "size": 54026,
+     "sha256": "cbce326c92f155c46199b37c03826f2d9786d704e8658a55af49dca377af13a1"
+    },
+    {
+     "path": "openfilm.json",
+     "size": 19106,
+     "sha256": "7b051e274558147c7a96c722d3c6ed5ac9e28de0fd1c59f40794c0e56c62f010"
+    },
+    {
+     "path": "scripts/measure.mjs",
+     "size": 164887,
+     "sha256": "0e2528eba0900a253ae462ccc5d2d077be1dec01961521cbb1f502565c7792a6"
+    }
+   ]
+  },
+  {
+   "name": "beat-cut",
+   "kind": "skill",
+   "owner": "webgrs",
+   "via": "openfilm",
+   "version": "0.4.1",
+   "license": "MIT",
+   "files": [
+    {
+     "path": "LICENSE",
+     "size": 1063,
+     "sha256": "2f981deb2b936182e2f50d3c36a9496dec3108306c754c290ce940796c1188de"
+    },
+    {
+     "path": "SKILL.md",
+     "size": 4292,
+     "sha256": "461369db9f37ddd20d8294117db2b94ded3b392573e80284480655f65c8823e8"
+    },
+    {
+     "path": "cover.jpg",
+     "size": 61526,
+     "sha256": "5a375d82be6da6a6415e6770cdb8ad75c2a4c2f9d7ad77d690b444d0d764f0d7"
+    },
+    {
+     "path": "openfilm.json",
+     "size": 7760,
+     "sha256": "8c2d769fa270b4929ed4d2a841367f1995606b08cd4537d9a540fb3ba29e6da6"
+    },
+    {
+     "path": "scripts/beats.mjs",
+     "size": 106467,
+     "sha256": "dc6d74d025e84ce1b3bd9863ba931c91b796a75f09ebb9cce6d4a88e2c0ad3e2"
+    }
+   ]
+  },
+  {
+   "name": "multicam-edit",
+   "kind": "skill",
+   "owner": "joshua_kens",
+   "via": "openfilm",
+   "version": "1.0.0",
+   "license": "MIT",
+   "files": [
+    {
+     "path": "LICENSE",
+     "size": 1068,
+     "sha256": "be541827f908dcb3675c7984293e4f80cbd27cf53ce83940b9b2f6dfba52fa81"
+    },
+    {
+     "path": "SKILL.md",
+     "size": 11486,
+     "sha256": "5e7a1183f44e56ed1d553b128aded51e45a600360859464901e283f423b9216c"
+    },
+    {
+     "path": "agents/openai.yaml",
+     "size": 292,
+     "sha256": "28582b4be1c3ae061aaa4236bc237ba0f28ea638330f1b921cdc7adbf34494bf"
+    },
+    {
+     "path": "cover.jpg",
+     "size": 175369,
+     "sha256": "42a56ca6eb745d36224ad15f6da237631bf66c17634a506169e288bd54b8ed42"
+    },
+    {
+     "path": "openfilm.json",
+     "size": 1860,
+     "sha256": "5e63b376585b584db6844ae483dc85039f3029e4431a2b0c7f317ec4bb397eed"
+    },
+    {
+     "path": "scripts/docx_marks.py",
+     "size": 6065,
+     "sha256": "95888b48a3ac227c2540dc22fd6bea24a3a9b0da416e4e43d08ba886f9f25619"
+    },
+    {
+     "path": "scripts/multicam_tracks.py",
+     "size": 9003,
+     "sha256": "c1e9561d1f635504454361969d26d0f4a4719e3ebd434687446899e5e8534f46"
+    }
+   ]
+  },
+  {
+   "name": "abstract-script-film",
+   "kind": "skill",
+   "owner": "ganda",
+   "via": "openfilm",
+   "version": "1.0.0",
+   "license": "MIT",
+   "files": [
+    {
+     "path": "LICENSE",
+     "size": 1062,
+     "sha256": "597d32e8e2b5395fc1606b646cca7b96f541b0f73fc2df3db4c325a2291ed926"
+    },
+    {
+     "path": "README.md",
+     "size": 489,
+     "sha256": "0eb069acb8a42fe51b8d1aa858477cd777a2c2e96ced72645c4d2df65db1c663"
+    },
+    {
+     "path": "SKILL.md",
+     "size": 2491,
+     "sha256": "0728ef6a969a88c68561f70ce35ba205bd85bafd5abb4608cb4b0047dd95f93b"
+    },
+    {
+     "path": "cover.jpg",
+     "size": 47584,
+     "sha256": "a9b784ef2673603854092e97fdd08059a9db804af2ec9b1ee6ca41e2b40399f6"
+    },
+    {
+     "path": "openfilm.json",
+     "size": 543,
+     "sha256": "31eb32c94ac06c64fd328345ee0ce00cee7da8aa64b1c7466ad9158a95d55f6b"
+    },
+    {
+     "path": "references/families.md",
+     "size": 1533,
+     "sha256": "09ecb61d55eff6abdd19cd0ef74befca89957958993b0989d9ae81e3a97b3c0e"
+    },
+    {
+     "path": "references/page-rules.md",
+     "size": 1498,
+     "sha256": "eaa12c19d62b03a32d400cdd362129263c5de878a993edb67393a726812c691e"
+    },
+    {
+     "path": "references/translation.md",
+     "size": 2835,
+     "sha256": "9a64078e7ef650814b65354980849fa853d96b4f0d118f6f7bbf341caac6258f"
+    },
+    {
+     "path": "templates/shot.html",
+     "size": 3888,
+     "sha256": "e603b08f4f8a635013e5f67a08f2b75b4913d4cbc17777cd052b00408af03e90"
+    }
+   ]
+  },
+  {
+   "name": "cartoon-3d-short",
+   "kind": "skill",
+   "owner": "user_0ba0bmqz",
+   "via": "openfilm",
+   "version": "1.0.2",
+   "license": "MIT",
+   "desktop": true,
+   "files": [
+    {
+     "path": "LICENSE",
+     "size": 1063,
+     "sha256": "0c88b6c1afe23ba94a2326eb289868fa4bb24edfd6994ad0c6bb7f2f2ed517e2"
+    },
+    {
+     "path": "README.md",
+     "size": 1919,
+     "sha256": "a8ff6378b1234b9a866adb7fad8ff00b4b0edc3009474335af94d307a214ed86"
+    },
+    {
+     "path": "SCRIPT_example.md",
+     "size": 1849,
+     "sha256": "f8ceb1eeddb64b47b98132be410558bf07ae7a53938807850d616b1605734fee"
+    },
+    {
+     "path": "SKILL.md",
+     "size": 4319,
+     "sha256": "31c0081168b4c709b6e8c1dfe7fafd744e4bb70307fd198822b8a6f3ad8d8904"
+    },
+    {
+     "path": "kit/build.js",
+     "size": 45727,
+     "sha256": "92cd2ce336101235618bd0cf58c8a2c9280b6734321db95faf4ce0c7bf24319c"
+    },
+    {
+     "path": "kit/cardshade.js",
+     "size": 6356,
+     "sha256": "d3f02ae31d5ba733243202737f7e16c1ce5a36696c59c889288b3f80c386e193"
+    },
+    {
+     "path": "kit/cast.js",
+     "size": 27953,
+     "sha256": "7f80b6fd95fb7ed52d642ae2266bc9118a7923e9a0dc877e2f2780256add8199"
+    },
+    {
+     "path": "kit/grade.js",
+     "size": 9522,
+     "sha256": "82ec0f00cff5722428efa4555cc6ccec06dea7d53758375486871de694326561"
+    },
+    {
+     "path": "kit/ink.js",
+     "size": 19801,
+     "sha256": "c9f3eb54206faf4fe82775a801973256f16123bc414650e7d034e7248058975a"
+    },
+    {
+     "path": "kit/kenney/models.js",
+     "size": 146,
+     "sha256": "20567a26574a1c77d0dc7b850d42f39dc699a8ad185daf56c1cb749d7b138922"
+    },
+    {
+     "path": "kit/lensblur.js",
+     "size": 7718,
+     "sha256": "28b9581ad4e8dd95f383e7355fb9b9029dcca1205e93cfb901213a35b5b564a2"
+    },
+    {
+     "path": "kit/lights.js",
+     "size": 2342,
+     "sha256": "6714695e27d510bc5c82c6625c8d687fa8e7e51b3d5111e18646f38df89f25f3"
+    },
+    {
+     "path": "kit/paint.js",
+     "size": 49954,
+     "sha256": "6239aa3f2c5b4163339bae56dc78b9132150fca66cb8d903be482e737b8dd3e4"
+    },
+    {
+     "path": "kit/shade.js",
+     "size": 5372,
+     "sha256": "92bb234ddc215c95b2c6289c8314cffdb85cc1e3fed1fa6a9f16614e195d0bfe"
+    },
+    {
+     "path": "kit/short.js",
+     "size": 6916,
+     "sha256": "e20ee6de55a29b292a6b3a35de83da099dc7b7a5ec9cdf328be4612e9b899e73"
+    },
+    {
+     "path": "kit/story.js",
+     "size": 20994,
+     "sha256": "20804b9915064a6634ac9d9e005fb2faa0be3df6ae51f742abc55ff79f8936be"
+    },
+    {
+     "path": "kit/toon.js",
+     "size": 54275,
+     "sha256": "c1bcba33985eb0ada1723fc8dce77932fe314c66eda42976c916c8979e612a2d"
+    },
+    {
+     "path": "kit/vendor/LICENSE-postprocessing.txt",
+     "size": 858,
+     "sha256": "b7650918449bd5fb011ce30ce0e5bcda27aa9639db1fb3aef8c67c32945237f2"
+    },
+    {
+     "path": "kit/vendor/LICENSE-three.txt",
+     "size": 1081,
+     "sha256": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
+    },
+    {
+     "path": "kit/vendor/jsm/loaders/GLTFLoader.js",
+     "size": 114190,
+     "sha256": "29b2b428119b5ed1e68d25ead1683ed61accee8070162b62df1142762d2c78ff"
+    },
+    {
+     "path": "kit/vendor/jsm/utils/BufferGeometryUtils.js",
+     "size": 33370,
+     "sha256": "d4af44e35e467b45759302ee4aa65d9c8abc2e62375e7ac103344789552ca057"
+    },
+    {
+     "path": "kit/vendor/postprocessing.js",
+     "size": 178329,
+     "sha256": "8e5aa29fdedd1e2605f32aea307077384a535d3079daa47367b8438fa17da39c"
+    },
+    {
+     "path": "kit/vendor/three.module.js",
+     "size": 1360090,
+     "sha256": "b5919a5bb08f65c013a385621b78fc263fd9d077f9f3a88d8841a69eeb51ff6b"
+    },
+    {
+     "path": "kit/world.js",
+     "size": 40900,
+     "sha256": "4124923487613f0725c9614801a9a4aa4438d2f189f29891475ab104ae9c5bd8"
+    },
+    {
+     "path": "openfilm.json",
+     "size": 1226,
+     "sha256": "c7ddd207f285ddc8c75323f9eec198b4fb552dfe0831657ed5a22745b6720e5a"
+    },
+    {
+     "path": "package.json",
+     "size": 275,
+     "sha256": "bae2fc24f723d5abff63203838fce28d5d7576a8009ba7469c8d98a46028756a"
+    },
+    {
+     "path": "reference/PIPELINE.md",
+     "size": 12024,
+     "sha256": "b707add8d8ca0f3468811e895532a108093d171c08f099732aa4f8a1d6226621"
+    },
+    {
+     "path": "reference/STYLE_BIBLE.md",
+     "size": 3615,
+     "sha256": "d7bc0a4c83689ecb8aa4ba045f1f8b03b3aa1bfab1d27aed2b0e06d8ca25de29"
+    },
+    {
+     "path": "reference/reports/characters.md",
+     "size": 48362,
+     "sha256": "789cee3f3c1bb77535fe3d32b68ac0e3c48555157b2b0423835f03311302203b"
+    },
+    {
+     "path": "reference/reports/depth.md",
+     "size": 32449,
+     "sha256": "a523e8f12a8ba6f37230957ea6596cd66640366d6b61243db5ba535c17ca295f"
+    },
+    {
+     "path": "reference/reports/grade.md",
+     "size": 27287,
+     "sha256": "451d6938af4f945afb55a107a4d6c1e90d5b2ae1a1ff8350f305a407b9acde38"
+    },
+    {
+     "path": "reference/reports/lighting.md",
+     "size": 42547,
+     "sha256": "524389ee191a741aae0ea902ce1b55982c3afd861c73d31c8f5c5a8aeb490321"
+    },
+    {
+     "path": "reference/reports/motion.md",
+     "size": 28092,
+     "sha256": "7b4b41b44f3dcdae9285a13ef589c6efd4f0353065e0e5c68acf2bc1964f25e8"
+    },
+    {
+     "path": "reference/reports/outlines.md",
+     "size": 36391,
+     "sha256": "27133318848da6e1a74975b43da5ba90cc00e30b9d50c0bd89b94d8aa845b897"
+    },
+    {
+     "path": "reference/reports/textures.md",
+     "size": 67164,
+     "sha256": "c4bc6266b3709548368df2b404a6970a570d9a4347ea405bd58bb3f7a75fe85a"
+    },
+    {
+     "path": "scripts/film.mjs",
+     "size": 12258,
+     "sha256": "b01b37ccbdc2043c7bd3942dc5c261db95f5b6323d03145f1707f1229f25cec5"
+    },
+    {
+     "path": "sound/cues.md",
+     "size": 50339,
+     "sha256": "baa8866f9b231764586050f378e2a28d4ce03140b6bf4b481d814ac5b5553489"
+    },
+    {
+     "path": "sound/dsp.py",
+     "size": 11468,
+     "sha256": "3b456f4653fde5f30b8a22aa53903e5d4b2b3ca508908978f210fb6934214355"
+    },
+    {
+     "path": "sound/instruments.py",
+     "size": 13122,
+     "sha256": "8f66ee6134daefc85021aadab1138a3ce480029c91fc4428d04cba6fd5737fee"
+    },
+    {
+     "path": "sound/mix.py",
+     "size": 16955,
+     "sha256": "759717256ae236a195ef5c50a133ff55100caaef99682cd1b05bc45142310f09"
+    },
+    {
+     "path": "sound/music.py",
+     "size": 20211,
+     "sha256": "7b57f796841878d978feee6466e3be2788a417973d1d446697a741b3c5da8604"
+    },
+    {
+     "path": "sound/sfx.py",
+     "size": 19826,
+     "sha256": "3522996f4a4cc66e074e4380d52f8283a79ae3fb71b0d5374b30d5171d70e1ae"
+    },
+    {
+     "path": "sound/sfx_gen.py",
+     "size": 25699,
+     "sha256": "656e0d04a8fbd05e1b8c9a8a96e201c6033783cb6961eba788544f05f294a651"
+    },
+    {
+     "path": "sound/timeline.py",
+     "size": 5473,
+     "sha256": "7f1fd4055cea6c30c723f3687645d7f109501ea61cd87c386061bf71152f3913"
+    },
+    {
+     "path": "sound/words.py",
+     "size": 2276,
+     "sha256": "3af955b3882d9dd9481cb92305a6bfdc26282b9a16304b89b3679a3f944246b7"
+    }
+   ]
+  },
+  {
+   "name": "code-to-video",
+   "kind": "workbench",
+   "owner": "user_2d83781f",
+   "via": "openfilm",
+   "version": "1.1.0",
+   "license": "MIT",
+   "desktop": true,
+   "files": [
+    {
+     "path": "LICENSE",
+     "size": 1070,
+     "sha256": "2bb751126fd47e661bbd3c67c7bdf08910b785e94a31d389381e488a96f61b06"
+    },
+    {
+     "path": "README.md",
+     "size": 15181,
+     "sha256": "f76755602f31ca91213a860d431bed4c3ffaf8c50e8edd6f93885944f378fd5f"
+    },
+    {
+     "path": "icon-dark.png",
+     "size": 154656,
+     "sha256": "64a66174e924a2cd0bd69fb30c48a7294f61794729fbbaef86a0ae0173f035d1"
+    },
+    {
+     "path": "icon.png",
+     "size": 126539,
+     "sha256": "cf95858aa881aa94612aea4bfbcbeae2ec6efc5ee340d9e5b3639ad2025d7d6c"
+    },
+    {
+     "path": "lib/audio-analysis.js",
+     "size": 14421,
+     "sha256": "0b52571aa419dab8e88b61e885d6ba99d2238a6f5afaf4348d4497a3cdbccfbd"
+    },
+    {
+     "path": "lib/cdp-render.js",
+     "size": 23317,
+     "sha256": "201f6c206abfade4f7c25b2d5ccb1d0d0382d29dbba3eb6456664f61f3f33e80"
+    },
+    {
+     "path": "lib/checks.js",
+     "size": 3280,
+     "sha256": "f62263b0a3568a17078c59bc0786c852bfb8560a74a6b54e56b35630dec610fd"
+    },
+    {
+     "path": "lib/cue-validate.js",
+     "size": 2990,
+     "sha256": "defdfda8cf26fa3ff3f7d9338a023df4b60d9ba68bdd606b5cac944b0c71fefa"
+    },
+    {
+     "path": "lib/director-review.js",
+     "size": 19001,
+     "sha256": "200524eaef77a49b0211049d4a5bb29ba2294fa04cb16780f281de0ba432f36f"
+    },
+    {
+     "path": "lib/ensure-samples.js",
+     "size": 1709,
+     "sha256": "ffcfe14aff153985a1cc6a13eb2915e48d2f0ff784937d1e4bc786fbff5573b9"
+    },
+    {
+     "path": "lib/measure-audio.js",
+     "size": 5285,
+     "sha256": "d366f85f2278d2599b16b14bb339caaaad4fde26830ff1a90e467d0d47dc9d19"
+    },
+    {
+     "path": "lib/paths.js",
+     "size": 1897,
+     "sha256": "31161d78a08bc86b775ff9e791f2f87361beff69227b430e3aa21906cfd9f81b"
+    },
+    {
+     "path": "lib/review-frames.js",
+     "size": 36585,
+     "sha256": "5fa9842207d281517f9309f2d8212473583626a5449a22369e1e0466b9600339"
+    },
+    {
+     "path": "lib/shot-analysis.js",
+     "size": 9347,
+     "sha256": "fde8741d491a46a722797cbeeceec1b2ed60c7f2d1db4e97d7486ae28f726d18"
+    },
+    {
+     "path": "lib/skills.js",
+     "size": 4397,
+     "sha256": "e3c95b5934c292aa742ae29a2b2b25fdf75ab8840505bf1376c37e8de8c2cece"
+    },
+    {
+     "path": "lib/verify-film.js",
+     "size": 19944,
+     "sha256": "551be3f5818f3618c9afce72febd0fa29b3e9735aa1303a70b340e0ed2e3f457"
+    },
+    {
+     "path": "mcp.json",
+     "size": 233,
+     "sha256": "b936fc154572544803780ad9aeedbac4dd9835e3014e72834e0b0016f3ac87db"
+    },
+    {
+     "path": "plugin.json",
+     "size": 4909,
+     "sha256": "7b95a91ed454c141afa4f86b1e4d41056a82ef4a73ef4e7740dcb98cd5606a2f"
+    },
+    {
+     "path": "server.js",
+     "size": 20917,
+     "sha256": "72fec0f24f5f2fb7d0e182aecf40c20b299cb28a5696b292fdba678dee66706b"
+    },
+    {
+     "path": "shared/3d-materials.md",
+     "size": 22706,
+     "sha256": "757dfc9823dff2ad474865dcac6610b1dbec784c23faa170e592fb5bbc0328e7"
+    },
+    {
+     "path": "shared/3d-modeling.md",
+     "size": 7448,
+     "sha256": "81a03d657db8098f992b68dc9bfcd1c66f821d2201aabd50cd737eee7fb8e983"
+    },
+    {
+     "path": "shared/3d-physics.md",
+     "size": 9434,
+     "sha256": "5dcbd6c8ac72560b5aef65ae168451cd1b3e151577213d52a17a1d75baf093b4"
+    },
+    {
+     "path": "shared/3d-rendering.md",
+     "size": 10001,
+     "sha256": "cef0c30a6ce8b3526a723aa140adb23b1d5ca283158157f99b37a5cf31876a12"
+    },
+    {
+     "path": "shared/3d-studio-lighting.md",
+     "size": 7762,
+     "sha256": "0ccb0dd56c004dcf2cc66089aa83887633e8fbb5a97cd8d508a5ab24cd7bcdbc"
+    },
+    {
+     "path": "shared/3d-surface-detail.md",
+     "size": 8242,
+     "sha256": "fa423f7a407d9b9dc3e27287abb0ae4f6d8662e92c4907247b9dfa0f211c7a83"
+    },
+    {
+     "path": "shared/art-direction.md",
+     "size": 8520,
+     "sha256": "f4cd24c6fed81016bd9b1b88d7d2a81d66bc3fa69237877e6036348a0ce80c6a"
+    },
+    {
+     "path": "shared/camera-motion.md",
+     "size": 12009,
+     "sha256": "e69b6254e736fb18ad565a2aeba00d8e5a95ca76d502c40e1c7c1de03f9cf661"
+    },
+    {
+     "path": "shared/cinematography.md",
+     "size": 11933,
+     "sha256": "1a70b551963e7ae348f38323f065becbfeef57c454daf5ee29d92425c5382139"
+    },
+    {
+     "path": "shared/cue-sheet.md",
+     "size": 2340,
+     "sha256": "e26b7266c98555d7f8811a8a5b57b03abb78c7bb40d3aeba9ef1c5ad1f405366"
+    },
+    {
+     "path": "shared/director-review.md",
+     "size": 7021,
+     "sha256": "fb7d15158c3cebef21cb21733f7de2e3b7b15a051528a0579daa38a09b8ebaa8"
+    },
+    {
+     "path": "shared/editing-rhythm.md",
+     "size": 9874,
+     "sha256": "5ff7418ac9fc684fb0441a1e63f2f1f519fecf91cd94206b3bc243cd6c712d21"
+    },
+    {
+     "path": "shared/foley-design.md",
+     "size": 5976,
+     "sha256": "ca20915565da15cabedf3a6d17ac919d7b3c0e1fee933c3aa3234f68f29d58dc"
+    },
+    {
+     "path": "shared/jury.md",
+     "size": 7187,
+     "sha256": "caae95b144beadb4886919433fa17bfe604603b954d85eb66ed029b5d381f88f"
+    },
+    {
+     "path": "shared/layering.md",
+     "size": 2842,
+     "sha256": "cf7a2fd22cbd91cdf2967d98b208511a77eb0a7216df8472eba0af000fe560a7"
+    },
+    {
+     "path": "shared/licensing.md",
+     "size": 1808,
+     "sha256": "18ec9ce3746bc00d22e97534a4b76c82b7a08ffebf946a51c359a4f3acdd4b46"
+    },
+    {
+     "path": "shared/lighting.md",
+     "size": 11045,
+     "sha256": "ce11d2d008f23662b03fd67140122cf9d6856fcbc402fb032666d2f355cf6a4b"
+    },
+    {
+     "path": "shared/mixing.md",
+     "size": 6340,
+     "sha256": "bac2106f65e454aa11fa1d777627493c4aed6df6e04656532d6bd0aac4474a1f"
+    },
+    {
+     "path": "shared/motion-canvas-revideo.md",
+     "size": 7790,
+     "sha256": "3abdaa571a76e39e777e3a509d78d4bd8bf2571bb32644646a3efc4291bfd288"
+    },
+    {
+     "path": "shared/music-composition.md",
+     "size": 8186,
+     "sha256": "07a2e7a5933f1a3106461bd90fa61ed3810e613964008f013b7f70e6bbace390"
+    },
+    {
+     "path": "shared/music-sfx.md",
+     "size": 6801,
+     "sha256": "6c4932087a4fc4fa803736d9bb4da74c25a00df99ebfc6d69034dd46dfceb858"
+    },
+    {
+     "path": "shared/palette.md",
+     "size": 2187,
+     "sha256": "d2601038e33d500b12d9b466915d6beb6277693ab050df2cc0c2dc9cde13b41b"
+    },
+    {
+     "path": "shared/pitfalls.md",
+     "size": 1759,
+     "sha256": "4377ab8611fbc7ca1f35bf9a1f64231c7b4f7579b727b42a4e7c6c66d1cbd037"
+    },
+    {
+     "path": "shared/product-film-corpus.md",
+     "size": 7887,
+     "sha256": "88a8e1826e227195b534fa7f5fe4ddbaa46a7ffd09886cf81af70cc8f9b32be7"
+    },
+    {
+     "path": "shared/product-film-motion.md",
+     "size": 17269,
+     "sha256": "68c9dc762b38396029ecbd9b9bdcb90789914fc52941d0f47edb7f003fdbcdb0"
+    },
+    {
+     "path": "shared/production-standard.md",
+     "size": 10480,
+     "sha256": "c09d284afbe04028d5d1e631c12c82b9cea6f171d9e6dfc226edb164bbde2dfd"
+    },
+    {
+     "path": "shared/prompt-template.md",
+     "size": 7761,
+     "sha256": "36d9242ce541c3d66341a72b5a572b94ec4de18f73b6f5b5ee05b1c6602c6843"
+    },
+    {
+     "path": "shared/render-pipeline.md",
+     "size": 8447,
+     "sha256": "287ef4115ed436d83b725d467a7296b73ab769a71d07265ff7b44b90d5dc723e"
+    },
+    {
+     "path": "shared/sound.md",
+     "size": 10286,
+     "sha256": "c9d93b1bc36c70e0197325c9fffad0905999b0e697e863b639dca87c2725a227"
+    },
+    {
+     "path": "shared/spatial-audio.md",
+     "size": 5609,
+     "sha256": "e2e1c1ad7ec2cb6a8080fd48a0c24dfa377d93d35f228fc5f2c767bf4ed66e1f"
+    },
+    {
+     "path": "shared/storytelling.md",
+     "size": 9661,
+     "sha256": "75de0a84fe2c968b885866a1af26c588744cf2709df610f151acc5e485e28454"
+    },
+    {
+     "path": "shared/styles.md",
+     "size": 6256,
+     "sha256": "a7a53e5ae10a93440477e70e6a8018318b7e32ad2ad1a65240321a6ed027c374"
+    },
+    {
+     "path": "shared/three-js-3d.md",
+     "size": 13769,
+     "sha256": "968cb22085f5b710f742e87b9e85e5e616860244d9d2c5322bd12f195fd29a79"
+    },
+    {
+     "path": "shared/upstream/rubric.md",
+     "size": 3676,
+     "sha256": "1cb93025d54407317c15005ad58bd47389baa9532f4ed359161247fb0def375a"
+    },
+    {
+     "path": "shared/upstream/template.md",
+     "size": 1945,
+     "sha256": "258709df6bfe71a53a1f9e05d6a130dece77751e667e096ed91d9809aaa24370"
+    },
+    {
+     "path": "shared/verification.md",
+     "size": 6701,
+     "sha256": "9bbc5eef57b76b3cd33c3a2010286b7602e03652f045ab95e3c0c45cb2de9ef3"
+    },
+    {
+     "path": "skills/code-to-video/LICENSE-mg-styles-15",
+     "size": 1071,
+     "sha256": "7f03fee9299a401615e13e2c636ead0394f47395da4f816ae60b35ed2d91a932"
+    },
+    {
+     "path": "skills/code-to-video/SKILL.md",
+     "size": 8927,
+     "sha256": "f8c5ef4393cb0b56aa0427601a3c2784cc78482625017401640be3cebda8a6c6"
+    },
+    {
+     "path": "skills/code-to-video/scripts/README.md",
+     "size": 2347,
+     "sha256": "742b61cbf5d57abc83168b1482e31fb263b02ffd13a76261568ef8aaa425ffe3"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/README.md",
+     "size": 23616,
+     "sha256": "62dcd694e096e2aebd34e351f95b4f4d78f92664d96b17182ea4a50b21d4c4bd"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/__init__.py",
+     "size": 1172,
+     "sha256": "89d4f29cb8c3df6ea57b125dbfd87c03bf48cabe7c065a538eb5b9df005dc02c"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/__main__.py",
+     "size": 128,
+     "sha256": "6824b3fffb52dc8f9d13cffa6d06180b269171df25bbfc8db8bebf0e9bf4742e"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/_dsp.py",
+     "size": 14307,
+     "sha256": "064e696309da09f2d3c3da8978fcf37e839d6eea8050cc4f356377b9d26b3716"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/chip.py",
+     "size": 7890,
+     "sha256": "b341891b7af8b904969f2bd957c5c36ac71f3b8f16b511f21091e32dd98b14e9"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/core.py",
+     "size": 18092,
+     "sha256": "7d5d767111c44bc51924d7769d36bcf3d79df9be0e8f5f3ff5f9dbbd5862e4a5"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/drums.py",
+     "size": 22645,
+     "sha256": "1d076727d05d8e8c7270bfbaf213806ff665b7415ff9570898a762ad4fa54b31"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/filters.py",
+     "size": 8021,
+     "sha256": "0569aa418c0d75324a2a2c841d303eaf936b84830282dac7ec21ff8e46e9dff2"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/fm.py",
+     "size": 8872,
+     "sha256": "05d6f32df3219cf5ad61873db78f88943da37d09c65f46ee9bd0f39bf98c1c9c"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/fx.py",
+     "size": 23398,
+     "sha256": "a96ea06c0baf8911667d4700040582365f09f2a602d051b38c6b62e11754b774"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/master.py",
+     "size": 6567,
+     "sha256": "35937be5aeb25d3f5b2ed90858dec60d9986e2200541d512978be09f6edd32b8"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/mix.py",
+     "size": 23510,
+     "sha256": "a8bb1a8acc08e29684c4cb62734af576b890c36a499d4d74c4932634bd87c3cd"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/osc.py",
+     "size": 5740,
+     "sha256": "30d24e51038533d79ce7da50f4cd813fc4968c2e5a39a2a2c6b5c5a104b3bc83"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/pluck.py",
+     "size": 11325,
+     "sha256": "38e1ada2e40100213c644e6d41e17b0fe457c61b06bc885b0e0a595bc9aec4b4"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/qc.py",
+     "size": 13295,
+     "sha256": "a712973d24cd778c1b2bd4e7bc76f85307ca7634fee8278d7110d3236851a425"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/recipes/__init__.py",
+     "size": 4298,
+     "sha256": "7bece8381e9712168b746fe88c8fb3c4ef1bd8c8169f8f6d6749628794809b63"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/recipes/base.py",
+     "size": 14122,
+     "sha256": "9a7540a975c9e82f3c7e318c4464395684423d2ef64c02a72fd9a57c04349895"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/recipes/chill.py",
+     "size": 12260,
+     "sha256": "6be32b135b09596aa45b16b5c26aa109f7a93db3d62a450fc019b66e8df48b4b"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/recipes/club.py",
+     "size": 23775,
+     "sha256": "d1039a2f2c416f51c7e8b7614df2324d91118802d8883a1453572aa5f8d49d41"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/recipes/fun.py",
+     "size": 10176,
+     "sha256": "bb75ffea2e95d89ebc6b8649630fc799bb2a1603517877e543212dfcf522a8ea"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/recipes/retro.py",
+     "size": 16580,
+     "sha256": "b353d9ab719a4120dbcb67f3c6563d6d76f3ccc779c19dbdc36e39476c9e44b9"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/recipes/world.py",
+     "size": 7049,
+     "sha256": "cdb008a1d28bc37163fdf419b4ddcfabe7a3fd7cbfebe7e1bebc23fe1db00d24"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/samples.py",
+     "size": 10398,
+     "sha256": "b68d5c783e62cdb82dd6377b99c46faee0803b8241ed73cbd8949c51be4897af"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/seq.py",
+     "size": 5073,
+     "sha256": "2093534a389c6e4ad8b7dc709ca5efb548e11c0f3438632ab21abd2adfb3a996"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/sfx.py",
+     "size": 58321,
+     "sha256": "7163cebe44d4e0745f448a82e63ad84fff42c06f7e6435af8b7db02027308740"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/sync.py",
+     "size": 3249,
+     "sha256": "5d185cca4e938db6338a322ec433dcea9616ea21f35f259efcd6a9aec9be17b2"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/synth.py",
+     "size": 21224,
+     "sha256": "0aad281c9a9b728868fd055d678e7a9b05b5d84ace0c5b69a2660674ea689ce4"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/theory.py",
+     "size": 14131,
+     "sha256": "5c0376094d39100c2f58e02aa2590909311229e70770301aa4d81854e53ae8b6"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/mgaudio/wind.py",
+     "size": 6420,
+     "sha256": "88703a82af82073c23927354360060d612838a77532ef9aec61e2925dc740366"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/samples/index.json",
+     "size": 125557,
+     "sha256": "ff43dcb0bf61d9263d7b9fc812fcdd9b56cd0b1a4c694eb2d942c96d98eeef64"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/tests/test_samples.py",
+     "size": 10311,
+     "sha256": "4ea1acecc0f048ba84abdf22cc2742fe060a187b8024fee8514e8f025a5aab4a"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/tools/build_samples.py",
+     "size": 5394,
+     "sha256": "fd89fec96a8c651c4a8056d26b18fb5449dfd30fed5967a693d6478c5d72e666"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/tools/download_vcsl.sh",
+     "size": 243,
+     "sha256": "8128f32b1fb847abaf701320ca6dbd62f4f58f0eb6bbb96995806774296aefab"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/tools/fetch_missing_samples.py",
+     "size": 5141,
+     "sha256": "256e3bbc19767bb928fa94f8e7989f625cb3fd1fe61b927514529aa7bbc93045"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/tools/select_vcsl.py",
+     "size": 3593,
+     "sha256": "7a5342935268defc198e54d2bcd2e3b4a2818326f7669ec0148466317831ef97"
+    },
+    {
+     "path": "skills/code-to-video/scripts/audio/tools/vcsl_list.tsv",
+     "size": 120959,
+     "sha256": "def6be8ea32d7553b47139634cc2023f68e43a95dd58c5bbfc834693c50c1522"
+    },
+    {
+     "path": "skills/code-to-video/scripts/harness/preview.html",
+     "size": 4403,
+     "sha256": "1252d456a9c4da9a32a65bf6a27ac0ce4b96d274c3bf14428c243c55fd5861e2"
+    },
+    {
+     "path": "skills/code-to-video/scripts/requirements.txt",
+     "size": 399,
+     "sha256": "71c2e1aabb551d51adba101dfa2f80f31cde6186589ec4a711804d590c41c5e1"
+    },
+    {
+     "path": "skills/style-01-flat-vector/examples.md",
+     "size": 1632,
+     "sha256": "f50f7eca5b83608b4dcd7ab0b1f524012c35407464a5bd3dfb61d2d61b752583"
+    },
+    {
+     "path": "skills/style-01-flat-vector/full.md",
+     "size": 9118,
+     "sha256": "ae7fba2812aac78fd900f6980710861dea543610e380021b203a01f64817cf4e"
+    },
+    {
+     "path": "skills/style-01-flat-vector/principles.md",
+     "size": 364,
+     "sha256": "cc73873a934ad039310f03bfbce100af10b59292f11106df97e6976518e817ae"
+    },
+    {
+     "path": "skills/style-01-flat-vector/techniques.md",
+     "size": 766,
+     "sha256": "c05eecd86d34d0fe98415d1e2e88a9ece2434d956123c8ac89992537b2c3d021"
+    },
+    {
+     "path": "skills/style-02-line-art/examples.md",
+     "size": 1250,
+     "sha256": "4560e5f1884196a785fc7e41ef4b1ddece95403d273e47144458c2e52a68f859"
+    },
+    {
+     "path": "skills/style-02-line-art/full.md",
+     "size": 8627,
+     "sha256": "118b9682d3d7388b4e2fa8756682bc6f2cde3a7f2f5d5b4556771ef70e188090"
+    },
+    {
+     "path": "skills/style-02-line-art/principles.md",
+     "size": 331,
+     "sha256": "4cab75d1d5a5d6b652429f96708d007699168161455e72277d38b796cfdce291"
+    },
+    {
+     "path": "skills/style-02-line-art/techniques.md",
+     "size": 750,
+     "sha256": "b1b783ad6223d2916b0ca223654c781ccfeb199f3848da7bbb26128520306859"
+    },
+    {
+     "path": "skills/style-03-isometric/examples.md",
+     "size": 1344,
+     "sha256": "ac1ed4d1a885d9368320cc029c9a47b680da11e337d113cc72291bc9e0eb6f2f"
+    },
+    {
+     "path": "skills/style-03-isometric/full.md",
+     "size": 8831,
+     "sha256": "e964c455e89d55f76392bdcfd3f8dec68378b9581b94e90d8461b9e128fb97c2"
+    },
+    {
+     "path": "skills/style-03-isometric/principles.md",
+     "size": 356,
+     "sha256": "251c74e13c46fa52a8757838c87577ca6803e8d941528c81235434480ac6bd85"
+    },
+    {
+     "path": "skills/style-03-isometric/techniques.md",
+     "size": 718,
+     "sha256": "20fb176734dbfca70863285d1e34b842c250e9342d5182c2c4611d3a774ac44d"
+    },
+    {
+     "path": "skills/style-04-3d-render/examples.md",
+     "size": 1229,
+     "sha256": "985c3b14eafcc34a4fe33cf2356270e8fe6340e86bd51d1630aa62b99ba2fbd2"
+    },
+    {
+     "path": "skills/style-04-3d-render/full.md",
+     "size": 10574,
+     "sha256": "f7114c763e48fbeb6f41b9e7381cebd442a7701fe0763166bcd3ceb108b94c9d"
+    },
+    {
+     "path": "skills/style-04-3d-render/principles.md",
+     "size": 356,
+     "sha256": "6cfb6ee77973ccb2bed292c45adb94b41133cc03f86aad4eb1b3a542b413ac22"
+    },
+    {
+     "path": "skills/style-04-3d-render/techniques.md",
+     "size": 905,
+     "sha256": "237fdab01806be8f9a11be54de2914e44883a17d1d90a75405fc4eeacc4c7b1c"
+    },
+    {
+     "path": "skills/style-05-cel-boil/examples.md",
+     "size": 1055,
+     "sha256": "595c73eff0210d858f5bdfe5b8da28939a3afdedf5f6b71cadcf8425721f4cb9"
+    },
+    {
+     "path": "skills/style-05-cel-boil/full.md",
+     "size": 8667,
+     "sha256": "6e075ceafb4638b3fdf90a0873fd0bc7fe55149ae18acfa8bc144adf0a2ae7e2"
+    },
+    {
+     "path": "skills/style-05-cel-boil/principles.md",
+     "size": 361,
+     "sha256": "2ff612b487ff60b167fdfb8067765a10db13e8740046a3ab938cff3d09eec101"
+    },
+    {
+     "path": "skills/style-05-cel-boil/techniques.md",
+     "size": 740,
+     "sha256": "d8719158b644a291f55eb5d1bf4f31caa96fefa2bbad4d3f2a92cd8d76b588b2"
+    },
+    {
+     "path": "skills/style-06-collage/examples.md",
+     "size": 1029,
+     "sha256": "42f42a4925ed09a9a707ec90e6e8572f4f4e8814f09fafbc847035d2aa87005a"
+    },
+    {
+     "path": "skills/style-06-collage/full.md",
+     "size": 8599,
+     "sha256": "85f83247579d5bbfb5a5b49bbf8abe36e80a8a061102096012ccf00038aa01c8"
+    },
+    {
+     "path": "skills/style-06-collage/principles.md",
+     "size": 369,
+     "sha256": "90dcc3f19c3a26676dd272d3b8dc29f8abc607a63d16b6eccce4bf8c40ad72c0"
+    },
+    {
+     "path": "skills/style-06-collage/techniques.md",
+     "size": 718,
+     "sha256": "06837834ce32cfc577ecf77fbb72f8fbb6b1fd4b96a2a59fc4020f9b9b9f5f62"
+    },
+    {
+     "path": "skills/style-07-liquid/examples.md",
+     "size": 1026,
+     "sha256": "e745d91c0a6a0a15b80f0ae688e1530775dc318478d37af8f6e5f4e0f3cabf10"
+    },
+    {
+     "path": "skills/style-07-liquid/full.md",
+     "size": 8472,
+     "sha256": "0e195a01659a5efe936be7c0f9b3979599ba6c662982ba628ab1fc916e21d6fa"
+    },
+    {
+     "path": "skills/style-07-liquid/principles.md",
+     "size": 317,
+     "sha256": "ded923a8bd357ba128133721e7c3e7f19d392b38fbdbccec6a60831b8a52e1d8"
+    },
+    {
+     "path": "skills/style-07-liquid/techniques.md",
+     "size": 722,
+     "sha256": "3a7bb8b034c3722fb1b885203c82ec98af39bb62b5c6eeb152f8905efc36d921"
+    },
+    {
+     "path": "skills/style-08-morph/examples.md",
+     "size": 917,
+     "sha256": "985cda857b83d88935d3d65b7073f2eb7e2e226d1b77a06d0010d6a9079ce64b"
+    },
+    {
+     "path": "skills/style-08-morph/full.md",
+     "size": 8287,
+     "sha256": "d4088fa14e133ce278423db54ffd2974db56c53459259746898d04a97a232ddf"
+    },
+    {
+     "path": "skills/style-08-morph/principles.md",
+     "size": 373,
+     "sha256": "722d2b44cebe1abc331622edf2521280a3cd894c6dd9256f6b609bc2e1b5316c"
+    },
+    {
+     "path": "skills/style-08-morph/techniques.md",
+     "size": 701,
+     "sha256": "3292addc52df9a7940968bfba228688e7d8817ef881b0fc65c760404675cbb4d"
+    },
+    {
+     "path": "skills/style-09-bauhaus/examples.md",
+     "size": 1239,
+     "sha256": "5825d892aceb6f50343a06e4248db7ae31e779cae487e73121162451fd474531"
+    },
+    {
+     "path": "skills/style-09-bauhaus/full.md",
+     "size": 8831,
+     "sha256": "19cc858309a5ef5590e5f2cbadfdf222e66031815c5ccbb2df024bd8b322e55c"
+    },
+    {
+     "path": "skills/style-09-bauhaus/principles.md",
+     "size": 330,
+     "sha256": "efff369924f31a40c7910767738ee48f6f4a03fd631b3e5624a260fd9e6b984a"
+    },
+    {
+     "path": "skills/style-09-bauhaus/techniques.md",
+     "size": 701,
+     "sha256": "38e4a76bacfe2a2b3f8d382eb052a36d8c2c1fa53851b347548d7ca077721cda"
+    },
+    {
+     "path": "skills/style-10-synthwave/examples.md",
+     "size": 1042,
+     "sha256": "e29010395d727477d75b8b49da5d36aea32a0d89c7cda0a7a9ad4ee260e1b481"
+    },
+    {
+     "path": "skills/style-10-synthwave/full.md",
+     "size": 8810,
+     "sha256": "82fdeeeec855a081a1de1edcd56a58f75e55e11f109268622fbb38cc226cf5eb"
+    },
+    {
+     "path": "skills/style-10-synthwave/principles.md",
+     "size": 347,
+     "sha256": "d4ad7bdd50a249a0689075c81d6f5d5eaab094758504c6e1db8bfa336b034164"
+    },
+    {
+     "path": "skills/style-10-synthwave/techniques.md",
+     "size": 748,
+     "sha256": "003c4cd346955b23ca6a7aa7b3292d8c91ea2f76a9072b5a12fcb6004dc8e329"
+    },
+    {
+     "path": "skills/style-12-aurora-glass/examples.md",
+     "size": 1057,
+     "sha256": "90ebd9b221d6995975f9d3d3b1432b8222e5e95a698e70ba8196ea3c8d0bc865"
+    },
+    {
+     "path": "skills/style-12-aurora-glass/full.md",
+     "size": 8713,
+     "sha256": "9a1f43b29a7c46a383f82172b40e6d205735b5c765d8e6125742713cea390512"
+    },
+    {
+     "path": "skills/style-12-aurora-glass/principles.md",
+     "size": 332,
+     "sha256": "f6d9071c0641816146bfc927f690e33aa930de2b05ee41cafd6d3df1ad5f663f"
+    },
+    {
+     "path": "skills/style-12-aurora-glass/techniques.md",
+     "size": 768,
+     "sha256": "081032852880b929b9cc4d68a3e376c90d8071807ea76436cb04c0d5d0ad9bcf"
+    },
+    {
+     "path": "skills/style-16-cyber-op/examples.md",
+     "size": 2013,
+     "sha256": "47cb91ae41769846ad214490fa8599d247c59f7704752de63c82a0230b29600b"
+    },
+    {
+     "path": "skills/style-16-cyber-op/full.md",
+     "size": 5310,
+     "sha256": "28eb816ec73b2ccde41d17f979abff400de01a87395079f49229fed7ee326b0d"
+    },
+    {
+     "path": "skills/style-16-cyber-op/principles.md",
+     "size": 343,
+     "sha256": "3865bfc471a640f59e71611321ffe3b7166f934bc07249eb0066bf1916b77f31"
+    },
+    {
+     "path": "skills/style-16-cyber-op/techniques.md",
+     "size": 751,
+     "sha256": "8b781ccdf0aef2d5136d551fda852d8a828ed2648d7a6e52f44067a59aa0d4ad"
+    },
+    {
+     "path": "skills/style-18-hanazi/examples.md",
+     "size": 1213,
+     "sha256": "186e069f80d11d9020ffc3086ea0b4964a2e80c6ca782a15f2f7590269442171"
+    },
+    {
+     "path": "skills/style-18-hanazi/full.md",
+     "size": 8792,
+     "sha256": "682796236f29870ab59ed4a6847745f82d8721ebbaef2710e89a33fa61593da3"
+    },
+    {
+     "path": "skills/style-18-hanazi/principles.md",
+     "size": 299,
+     "sha256": "70e43e3fdf5d6467aa05bbe992f667f002dafb0dc6fc538770073a941845885b"
+    },
+    {
+     "path": "skills/style-18-hanazi/techniques.md",
+     "size": 718,
+     "sha256": "d81fe1b686981686db07a6f97fe1d7f614c31ebec7b61bd0060d8e66df8e010d"
+    },
+    {
+     "path": "skills/style-19-paperclip/examples.md",
+     "size": 1170,
+     "sha256": "c28332f0b317876a6c586893fa65334d5180ba21ab8c583ff43db3e05e3c4164"
+    },
+    {
+     "path": "skills/style-19-paperclip/full.md",
+     "size": 8894,
+     "sha256": "882b63ed43c4ba7b1522c2e6f7aac9e42a55b8774ec6611e6794a860ccae514b"
+    },
+    {
+     "path": "skills/style-19-paperclip/principles.md",
+     "size": 314,
+     "sha256": "e865d95a44077512537aebec268c599c747e9cab1f041b9b3bf42cd334ec05ec"
+    },
+    {
+     "path": "skills/style-19-paperclip/techniques.md",
+     "size": 700,
+     "sha256": "d630d3c6f7cd3ad40f982c79939c03066788d0ad3fd05d07c63810cb5685da1f"
+    },
+    {
+     "path": "skills/style-20-pixel/examples.md",
+     "size": 1102,
+     "sha256": "698e3af638886093fb88d547cef033b53e461990117ff325001d249a3d66a29f"
+    },
+    {
+     "path": "skills/style-20-pixel/full.md",
+     "size": 8453,
+     "sha256": "e5b676cc2f221e96bf28d48b603eb65550c317725460bbd582ea4dd066f023e0"
+    },
+    {
+     "path": "skills/style-20-pixel/principles.md",
+     "size": 313,
+     "sha256": "fd992b47d282537af09385b81bcff4f1a829b5129ebea2c7920cac68111b9be0"
+    },
+    {
+     "path": "skills/style-20-pixel/techniques.md",
+     "size": 681,
+     "sha256": "172b3f414d0acb7631f9fd255a44cef13b1416169de1523f7341bc69af8605b7"
+    },
+    {
+     "path": "skills/style-22-hud/examples.md",
+     "size": 1096,
+     "sha256": "02418a3b196b2094b2153d981d12efecec9d90764656b4f5fd2c66b95ed159ca"
+    },
+    {
+     "path": "skills/style-22-hud/full.md",
+     "size": 8617,
+     "sha256": "104e47ede20535cdc74bc2ae500623aefa7ecee102b99ade0c1be971728523ed"
+    },
+    {
+     "path": "skills/style-22-hud/principles.md",
+     "size": 341,
+     "sha256": "3ef0e4797b1d95cb2bde71a3af8647d8c7949c19a8b8dc399992e76357df187c"
+    },
+    {
+     "path": "skills/style-22-hud/techniques.md",
+     "size": 714,
+     "sha256": "872834c085a65b09914625ca401fa9bb1249124c7494d472ad48ada379a4948d"
+    },
+    {
+     "path": "skills/style-23-product-film/examples.md",
+     "size": 1732,
+     "sha256": "ec5961738652c2a34a21b953913762b24a0c9d4ea69b857cfdd270228e6d1c9c"
+    },
+    {
+     "path": "skills/style-23-product-film/full.md",
+     "size": 15100,
+     "sha256": "93965e7e26f83c628e188e40ec7891e4e8dc0324f2544355d5f621c7b51bf0b4"
+    },
+    {
+     "path": "skills/style-23-product-film/principles.md",
+     "size": 338,
+     "sha256": "77f71719b54cf53680da8dc36be3611986517116e19b864e9effb3d13f8ea541"
+    },
+    {
+     "path": "skills/style-23-product-film/techniques.md",
+     "size": 819,
+     "sha256": "e471cfdfb6534ec710688a58b3969d2f2c89da4d461814cb8acaf8d4cb947e54"
+    },
+    {
+     "path": "skills/style-24-screen-lens/examples.md",
+     "size": 1277,
+     "sha256": "97b3059f4c84af15b423ed8f6ee9885da8f6d2dc7101b597a42a2c4be03647f2"
+    },
+    {
+     "path": "skills/style-24-screen-lens/full.md",
+     "size": 13258,
+     "sha256": "df72112188cd82261f9c58c67911934123fad38a17801b74c43abc58779dd1e9"
+    },
+    {
+     "path": "skills/style-24-screen-lens/lens.glsl",
+     "size": 7588,
+     "sha256": "54cb1ca0869e20b765721f7f94c00472d8f5802cb1e1d24f2789e79da542e10a"
+    },
+    {
+     "path": "skills/style-24-screen-lens/lens.template.html",
+     "size": 23398,
+     "sha256": "b5ec06fef1263a29aabe850c5511fb9d195a4ae1c360bb580e07cf0beff91314"
+    },
+    {
+     "path": "skills/style-24-screen-lens/principles.md",
+     "size": 385,
+     "sha256": "201e9b3a52bda8e15862e1977c3fc582ea9f87c84841bd8546dba8d47bc834c6"
+    },
+    {
+     "path": "skills/style-24-screen-lens/techniques.md",
+     "size": 813,
+     "sha256": "199417e9f4cb883d47b84ff2f7fb5afd0b5d796f1b3df4a6a880e681ecaf193d"
+    },
+    {
+     "path": "tools/mg_samples.py",
+     "size": 3445,
+     "sha256": "4935fb0fa062714b1d8d858accf74767c2b212f77f3c29610d2805079cacdf5c"
+    }
+   ]
+  }
+ ],
+ "trustedSigned": {
+  "trusted": [
+   "riverisbuilding/screening"
+  ],
+  "at": "2026-11-29T17:41:11.401Z",
+  "signature": "jFEYI1uuFX3f3BNXoYn9mMYb9gtCC7DRkSdndgCGEk06BPJgpi2ni-oM5lVMDUigDHATm_8c4InluGaOM7kEBw"
+ }
+}

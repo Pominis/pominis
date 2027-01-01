@@ -1,0 +1,8 @@
+{
+  "extends": "../plugins/tsconfig.json",
+  "compilerOptions": {
+    "types": ["../packages/openfilm/node_modules/vite/client"]
+  },
+  "include": ["page", "../plugins/story/src", "../plugins/story/studio", "../plugins/story/player", "../story-kit/src"],
+  "exclude": ["**/*.test.ts", "**/*.test.tsx", "page/vite.config.ts"]
+}

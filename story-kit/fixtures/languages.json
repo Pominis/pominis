@@ -1,0 +1,346 @@
+{
+ "format": "interactive-story",
+ "formatVersion": 1,
+ "episode": {
+  "aspect": "9:16",
+  "title": {
+   "en": "The dinner nobody asked for",
+   "zh-Hans": "没有人请过的一顿饭",
+   "zh-Hant": "沒有人請過的一頓飯",
+   "ja": "誰も頼んでいない夕食",
+   "ko": "아무도 부르지 않은 저녁 식사",
+   "fr": "Le dîner que personne n’avait demandé",
+   "es": "La cena que nadie pidió",
+   "pt-BR": "O jantar que ninguém pediu",
+   "vi": "Bữa tối không ai mời",
+   "ru": "Ужин, о котором никто не просил",
+   "ar": "العشاء الذي لم يطلبه أحد",
+   "hi": "वह दावत जो किसी ने नहीं माँगी",
+   "th": "มื้อเย็นที่ไม่มีใครขอ"
+  },
+  "genre": {
+   "en": "A family comedy",
+   "zh-Hans": "家庭喜剧",
+   "zh-Hant": "家庭喜劇",
+   "ja": "家族コメディ",
+   "ko": "가족 코미디",
+   "fr": "Une comédie de famille",
+   "es": "Una comedia familiar",
+   "pt-BR": "Uma comédia de família",
+   "vi": "Hài kịch gia đình",
+   "ru": "Семейная комедия",
+   "ar": "كوميديا عائلية",
+   "hi": "पारिवारिक कॉमेडी",
+   "th": "ละครตลกครอบครัว"
+  },
+  "synopsis": {
+   "en": "A family dinner, and a guest nobody invited. The door opens slowly.",
+   "zh-Hans": "一顿家宴，来了一个谁也没有请的客人。门慢慢地开了。",
+   "zh-Hant": "一頓家宴，來了一個誰也沒有請的客人。門慢慢地開了。",
+   "ja": "家族の夕食に、誰も招いていない客がやって来る。ドアがゆっくりと開く。",
+   "ko": "가족 저녁 식사에 아무도 초대하지 않은 손님이 찾아온다. 문이 천천히 열린다.",
+   "fr": "Un dîner de famille, et une invitée que personne n’a conviée. La porte s’ouvre lentement.",
+   "es": "Una cena familiar y una invitada a la que nadie llamó. La puerta se abre despacio.",
+   "pt-BR": "Um jantar de família e uma convidada que ninguém chamou. A porta se abre devagar.",
+   "vi": "Một bữa cơm gia đình, và một vị khách không ai mời. Cánh cửa từ từ mở ra.",
+   "ru": "Семейный ужин и гостья, которую никто не звал. Дверь медленно открывается.",
+   "ar": "عشاء عائلي، وضيفة لم يدعُها أحد. يُفتح الباب ببطء.",
+   "hi": "एक पारिवारिक दावत, और एक मेहमान जिसे किसी ने नहीं बुलाया। दरवाज़ा धीरे-धीरे खुलता है।",
+   "th": "มื้อเย็นของครอบครัว กับแขกที่ไม่มีใครเชิญ ประตูค่อย ๆ เปิดออก"
+  }
+ },
+ "languages": {
+  "default": "en",
+  "text": [
+   "en",
+   "zh-Hans",
+   "zh-Hant",
+   "ja",
+   "ko",
+   "fr",
+   "es",
+   "pt-BR",
+   "vi",
+   "ru",
+   "ar",
+   "hi",
+   "th"
+  ]
+ },
+ "credits": {
+  "author": "Pominis",
+  "remix": true,
+  "license": "CC-BY-4.0",
+  "ai": "generated"
+ },
+ "people": [
+  {
+   "name": {
+    "en": "The father",
+    "zh-Hans": "父亲",
+    "zh-Hant": "父親",
+    "ja": "父",
+    "ko": "아버지",
+    "fr": "Le père",
+    "es": "El padre",
+    "pt-BR": "O pai",
+    "vi": "Người cha",
+    "ru": "Отец",
+    "ar": "الأب",
+    "hi": "पिताजी",
+    "th": "คุณพ่อ"
+   }
+  },
+  {
+   "name": {
+    "en": "Mr. Lee",
+    "zh-Hans": "李先生",
+    "zh-Hant": "李先生",
+    "ja": "李さん",
+    "ko": "이 선생님",
+    "fr": "M. Lee",
+    "es": "el señor Lee",
+    "pt-BR": "o senhor Lee",
+    "vi": "ông Lee",
+    "ru": "г-н Ли",
+    "ar": "السيد لي",
+    "hi": "श्री ली",
+    "th": "คุณลี"
+   }
+  },
+  {
+   "name": {
+    "en": "the woman in grey",
+    "zh-Hans": "灰衣女人",
+    "zh-Hant": "灰衣女人",
+    "ja": "灰色の服の女",
+    "ko": "회색 옷의 여자",
+    "fr": "la femme en gris",
+    "es": "la mujer de gris",
+    "pt-BR": "a mulher de cinza",
+    "vi": "người phụ nữ áo xám",
+    "ru": "женщина в сером",
+    "ar": "المرأة ذات الرداء الرمادي",
+    "hi": "सलेटी साड़ी वाली औरत",
+    "th": "ผู้หญิงในชุดสีเทา"
+   }
+  }
+ ],
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "kind": "scene",
+   "next": "s2",
+   "title": {
+    "en": "The door opens",
+    "zh-Hans": "门开了",
+    "zh-Hant": "門開了",
+    "ja": "ドアが開く",
+    "ko": "문이 열린다",
+    "fr": "La porte s’ouvre",
+    "es": "Se abre la puerta",
+    "pt-BR": "A porta se abre",
+    "vi": "Cửa mở",
+    "ru": "Дверь открывается",
+    "ar": "يُفتح الباب",
+    "hi": "दरवाज़ा खुलता है",
+    "th": "ประตูเปิดออก"
+   },
+   "text": {
+    "en": "The door opens slowly.\nThe father: Who invited her?\nMr. Lee (quietly): Nobody. Sit down, please, all of you.\nthe woman in grey: I was told there would be soup.",
+    "zh-Hans": "门慢慢地开了。\n父亲：谁请她来的？\n李先生（小声）:没有人。大家先坐下吧。\n灰衣女人：有人告诉我，今晚有汤喝。",
+    "zh-Hant": "門慢慢地開了。\n父親：誰請她來的？\n李先生（小聲）：沒有人。大家先坐下吧。\n灰衣女人：有人告訴我，今晚有湯喝。",
+    "ja": "ドアがゆっくりと開く。\n父：誰が彼女を呼んだんだ？\n李さん（小声で）：誰も。みなさん、まずは座ってください。\n灰色の服の女：今夜はスープがあると聞いたのですが。",
+    "ko": "문이 천천히 열린다.\n아버지: 누가 저 여자를 불렀어?\n이 선생님 (조용히): 아무도요. 다들 앉으세요.\n회색 옷의 여자: 오늘 저녁에 수프가 있다고 들었는데요.",
+    "fr": "La porte s’ouvre lentement.\nLe père : Qui l’a invitée ?\nM. Lee (à voix basse) : Personne. Asseyez-vous, je vous en prie.\nla femme en gris : On m’avait dit qu’il y aurait de la soupe.",
+    "es": "La puerta se abre despacio.\nEl padre: ¿Quién la ha invitado?\nel señor Lee (en voz baja): Nadie. Siéntense todos, por favor.\nla mujer de gris: Me dijeron que habría sopa.",
+    "pt-BR": "A porta se abre devagar.\nO pai: Quem a convidou?\no senhor Lee (baixinho): Ninguém. Sentem-se todos, por favor.\na mulher de cinza: Disseram-me que haveria sopa.",
+    "vi": "Cánh cửa từ từ mở ra.\nNgười cha: Ai đã mời cô ta?\nông Lee (nói khẽ): Không ai cả. Mời mọi người ngồi xuống.\nngười phụ nữ áo xám: Tôi nghe nói tối nay có súp.",
+    "ru": "Дверь медленно открывается.\nОтец: Кто её пригласил?\nг-н Ли (тихо): Никто. Садитесь, пожалуйста, все.\nженщина в сером: Мне сказали, что будет суп.",
+    "ar": "يُفتح الباب ببطء.\nالأب: من دعاها؟\nالسيد لي (بصوت خافت): لا أحد. اجلسوا جميعًا، من فضلكم.\nالمرأة ذات الرداء الرمادي: قيل لي إن هناك حساءً الليلة، الساعة 9:30.",
+    "hi": "दरवाज़ा धीरे-धीरे खुलता है।\nपिताजी: इसे किसने बुलाया?\nश्री ली (धीरे से): किसी ने नहीं। आप सब बैठ जाइए।\nसलेटी साड़ी वाली औरत: मुझे बताया गया था कि आज सूप मिलेगा।",
+    "th": "ประตูค่อย ๆ เปิดออก\nคุณพ่อ: ใครเชิญเธอมา\nคุณลี (เบา ๆ): ไม่มีใครครับ เชิญทุกคนนั่งลงก่อน\nผู้หญิงในชุดสีเทา: มีคนบอกฉันว่าคืนนี้มีซุปร้อน ๆ ให้กินจนอิ่ม"
+   }
+  },
+  "s2": {
+   "kind": "scene",
+   "next": "c1",
+   "title": {
+    "en": "The table",
+    "zh-Hans": "餐桌",
+    "zh-Hant": "餐桌",
+    "ja": "食卓",
+    "ko": "식탁",
+    "fr": "La table",
+    "es": "La mesa",
+    "pt-BR": "A mesa",
+    "vi": "Bàn ăn",
+    "ru": "Стол",
+    "ar": "المائدة",
+    "hi": "मेज़",
+    "th": "โต๊ะอาหาร"
+   },
+   "text": {
+    "en": "Nobody moves.\nMr. Lee: She can have my chair.",
+    "zh-Hans": "谁也没有动。\n李先生：她可以坐我的椅子。",
+    "zh-Hant": "誰也沒有動。\n李先生：她可以坐我的椅子。",
+    "ja": "誰も動かない。\n李さん：私の椅子に座ってもらいましょう。",
+    "ko": "아무도 움직이지 않는다.\n이 선생님: 제 의자에 앉으시면 됩니다.",
+    "fr": "Personne ne bouge.\nM. Lee : Elle peut prendre ma chaise.",
+    "es": "Nadie se mueve.\nel señor Lee: Puede sentarse en mi silla.",
+    "pt-BR": "Ninguém se mexe.\no senhor Lee: Ela pode ficar com a minha cadeira.",
+    "vi": "Không ai nhúc nhích.\nông Lee: Cô ấy có thể ngồi ghế của tôi.",
+    "ru": "Никто не двигается.\nг-н Ли: Пусть садится на мой стул.",
+    "ar": "لا أحد يتحرّك.\nالسيد لي: يمكنها أن تجلس على كرسيّي.",
+    "hi": "कोई नहीं हिलता।\nश्री ली: वे मेरी कुर्सी ले सकती हैं।",
+    "th": "ไม่มีใครขยับ\nคุณลี: ให้เธอนั่งเก้าอี้ของผมก็ได้ครับ"
+   }
+  },
+  "c1": {
+   "kind": "choice",
+   "timer": 20,
+   "default": "wait",
+   "prompt": {
+    "en": "Everyone is looking at you.",
+    "zh-Hans": "所有人都看着你。",
+    "zh-Hant": "所有人都看著你。",
+    "ja": "みんながあなたを見ている。",
+    "ko": "모두가 당신을 보고 있다.",
+    "fr": "Tout le monde vous regarde.",
+    "es": "Todos te miran.",
+    "pt-BR": "Todos estão olhando para você.",
+    "vi": "Mọi người đều nhìn bạn.",
+    "ru": "Все смотрят на вас.",
+    "ar": "الجميع ينظر إليك.",
+    "hi": "सब आपकी ओर देख रहे हैं।",
+    "th": "ทุกคนกำลังมองมาที่คุณ"
+   },
+   "options": [
+    {
+     "id": "stand",
+     "to": "e1",
+     "label": {
+      "en": "Give her your soup",
+      "zh-Hans": "把你的汤给她",
+      "zh-Hant": "把你的湯給她",
+      "ja": "自分のスープを差し出す",
+      "ko": "내 수프를 준다",
+      "fr": "Lui donner votre soupe",
+      "es": "Darle tu sopa",
+      "pt-BR": "Dar a ela a sua sopa",
+      "vi": "Đưa cho cô ấy bát súp của bạn",
+      "ru": "Отдать ей свой суп",
+      "ar": "أعطِها حساءك",
+      "hi": "उसे अपना सूप दे दें",
+      "th": "ยกซุปของคุณให้เธอ"
+     }
+    },
+    {
+     "id": "wait",
+     "to": "e2",
+     "label": {
+      "en": "Wait",
+      "zh-Hans": "等一等",
+      "zh-Hant": "等一等",
+      "ja": "待つ",
+      "ko": "기다린다",
+      "fr": "Attendre",
+      "es": "Esperar",
+      "pt-BR": "Esperar",
+      "vi": "Chờ xem",
+      "ru": "Подождать",
+      "ar": "انتظر",
+      "hi": "रुकें",
+      "th": "รอดูก่อน"
+     }
+    }
+   ]
+  },
+  "e1": {
+   "kind": "ending",
+   "title": {
+    "en": "Two spoons",
+    "zh-Hans": "两把勺子",
+    "zh-Hant": "兩把勺子",
+    "ja": "二本のスプーン",
+    "ko": "숟가락 두 개",
+    "fr": "Deux cuillères",
+    "es": "Dos cucharas",
+    "pt-BR": "Duas colheres",
+    "vi": "Hai chiếc thìa",
+    "ru": "Две ложки",
+    "ar": "ملعقتان",
+    "hi": "दो चम्मच",
+    "th": "ช้อนสองคัน"
+   },
+   "summary": {
+    "en": "She eats, and nobody asks her name. In the morning the bowls are washed.",
+    "zh-Hans": "她吃了，没有人问她的名字。第二天早上，碗都洗好了。",
+    "zh-Hant": "她吃了，沒有人問她的名字。第二天早上，碗都洗好了。",
+    "ja": "彼女は食べ、誰も名前を聞かなかった。朝になると、器はすべて洗ってあった。",
+    "ko": "그녀는 먹었고, 아무도 이름을 묻지 않았다. 아침이 되자 그릇이 모두 씻겨 있었다.",
+    "fr": "Elle mange, et personne ne demande son nom. Au matin, les bols sont lavés.",
+    "es": "Ella come y nadie le pregunta el nombre. Por la mañana, los cuencos están lavados.",
+    "pt-BR": "Ela come, e ninguém pergunta seu nome. De manhã, as tigelas estão lavadas.",
+    "vi": "Cô ấy ăn, và không ai hỏi tên. Sáng hôm sau, bát đĩa đã được rửa sạch.",
+    "ru": "Она ест, и никто не спрашивает её имени. Утром вся посуда вымыта.",
+    "ar": "أكلت، ولم يسألها أحد عن اسمها. وفي الصباح كانت الأطباق مغسولة.",
+    "hi": "वह खाती है, और कोई उसका नाम नहीं पूछता। सुबह सारे कटोरे धुले मिलते हैं।",
+    "th": "เธอกินซุปจนหมด และไม่มีใครถามชื่อเธอ รุ่งเช้า ชามทุกใบถูกล้างเรียบร้อย"
+   },
+   "remarks": [
+    {
+     "by": {
+      "en": "Mr. Lee",
+      "zh-Hans": "李先生",
+      "zh-Hant": "李先生",
+      "ja": "李さん",
+      "ko": "이 선생님",
+      "fr": "M. Lee",
+      "es": "El señor Lee",
+      "pt-BR": "O senhor Lee",
+      "vi": "Ông Lee",
+      "ru": "Г-н Ли",
+      "ar": "السيد لي",
+      "hi": "श्री ली",
+      "th": "คุณลี"
+     },
+     "text": {
+      "en": "You did not look at the clock.",
+      "zh-Hans": "你没有看钟。",
+      "zh-Hant": "你沒有看鐘。",
+      "ja": "時計を見ませんでしたね。",
+      "ko": "시계를 보지 않으셨네요.",
+      "fr": "Vous n’avez pas regardé l’heure.",
+      "es": "No miró el reloj.",
+      "pt-BR": "Você não olhou o relógio.",
+      "vi": "Bạn đã không nhìn đồng hồ.",
+      "ru": "Вы не посмотрели на часы.",
+      "ar": "لم تنظر إلى الساعة.",
+      "hi": "आपने घड़ी की ओर नहीं देखा।",
+      "th": "คุณไม่ได้มองนาฬิกาเลย"
+     }
+    }
+   ]
+  },
+  "e2": {
+   "kind": "ending",
+   "title": {
+    "en": "Cold soup",
+    "zh-Hans": "汤凉了",
+    "zh-Hant": "湯涼了",
+    "ja": "冷めたスープ",
+    "ko": "식은 수프",
+    "fr": "La soupe froide",
+    "es": "Sopa fría",
+    "pt-BR": "Sopa fria",
+    "vi": "Súp nguội",
+    "ru": "Холодный суп",
+    "ar": "حساء بارد",
+    "hi": "ठंडा सूप",
+    "th": "ซุปที่เย็นแล้ว"
+   }
+  }
+ },
+ "clips": {}
+}

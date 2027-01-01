@@ -1,0 +1,409 @@
+/*
+ * What the story remembers: sentences made of small pickers (StoryRules.tsx),
+ * the panel that lists the things (StoryMemory.tsx) and the marks on the graph.
+ * Colours and sizes are the Story page's (story.css).
+ */
+
+/* ---------------------------------------------------------------- sentences */
+.ps-rule {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid #ffffff24;
+  color: #aaaaaa;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ps-rule-line,
+.ps-rule-part {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  margin: 0;
+}
+.ps-rule > p {
+  margin: 0;
+}
+.ps-rule > p > b {
+  color: var(--ps-text);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.ps-rule-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 100%;
+  padding-left: 10px;
+}
+.ps-pick {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+.ps-pick select {
+  appearance: none;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 200px;
+  height: 26px;
+  overflow: hidden;
+  border: 1px solid var(--ps-line);
+  border-radius: 7px;
+  background: #282828;
+  color: var(--ps-text);
+  font-size: 12px !important;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  /* as wide as what is chosen, not as the longest thing in the list */
+  field-sizing: content;
+}
+.ps-pick select:hover:not(:disabled) {
+  border-color: #ffffff38;
+}
+.ps-pick select:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+.ps-pick select:focus-visible,
+.ps-number:focus-visible,
+.ps-rule-add:focus-visible,
+.ps-place:focus-visible,
+.ps-thing-head:focus-visible {
+  outline: 2px solid #aaaaaa;
+  outline-offset: 1px;
+}
+.ps-number {
+  box-sizing: border-box;
+  width: 62px;
+  height: 26px;
+  padding: 0 4px 0 8px;
+  border: 1px solid var(--ps-line);
+  border-radius: 7px;
+  background: var(--ps-input);
+  color: var(--ps-text);
+  font-size: 12px !important;
+}
+.ps-number:invalid {
+  border-color: var(--settings-warning);
+}
+.ps-input.ps-reason {
+  flex: 1 1 140px;
+  min-width: 0;
+  min-height: 26px;
+  height: 26px;
+  font-size: 12px !important;
+}
+.ps-rule .ps-icon-button {
+  width: 20px;
+  height: 20px;
+}
+.ps-rule-adds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding-left: 10px;
+}
+.ps-rule-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ps-muted);
+  font-size: 12px !important;
+  cursor: pointer;
+}
+.ps-rule-add:hover:not(:disabled) {
+  color: var(--ps-text);
+}
+.ps-rule-add:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* the cases of a branch: a sentence, then where it goes */
+.ps-case {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 6px 8px;
+  padding: 9px 8px 8px;
+  border: 1px solid var(--ps-line);
+  border-radius: 9px;
+  background: var(--ps-input);
+}
+.ps-case > .ps-letter {
+  margin-top: 6px;
+}
+.ps-case > .ps-rule {
+  padding-left: 0;
+  border-left: 0;
+}
+.ps-case-foot {
+  display: flex;
+  grid-column: 2;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.ps-case-foot > :first-child {
+  margin-right: auto;
+}
+.ps-icon-button.is-down svg {
+  transform: rotate(180deg);
+}
+
+/* ---------------------------------------------------------------- something new to remember */
+.ps-thing-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ffffff24;
+  border-radius: 10px;
+  background: #212121;
+}
+.ps-thing-form :is(.ps-label, .ps-hint) {
+  margin: 0;
+}
+.ps-thing-form .ps-input {
+  min-height: 32px;
+}
+.ps-thing-values {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.ps-thing-values .ps-rule-add {
+  align-self: flex-start;
+}
+.ps-thing-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ---------------------------------------------------------------- the list */
+.ps-places {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ps-things {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ps-thing {
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-input);
+}
+.ps-thing[data-open] {
+  border-color: #ffffff2a;
+}
+.ps-thing-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  text-align: left;
+}
+.ps-thing-head:hover {
+  background: #ffffff08;
+}
+.ps-thing-head > svg {
+  flex: none;
+  color: #aaaaaa;
+}
+.ps-thing-head[aria-expanded="true"] > svg:last-child {
+  transform: rotate(180deg);
+}
+.ps-thing-text {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+.ps-thing-text b {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-thing-text small {
+  color: var(--ps-muted);
+  font-size: 11px;
+}
+.ps-thing-body {
+  display: grid;
+  gap: 13px;
+  padding: 4px 11px 12px;
+}
+.ps-thing-body .ps-segmented button {
+  font-size: 12px !important;
+}
+.ps-thing-value {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ps-icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ps-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ps-inline-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ps-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ps-places {
+  gap: 1px;
+  margin: 0 -6px;
+}
+.ps-place {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #aaaaaa;
+  font-size: 12px !important;
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.ps-place:hover {
+  background: #ffffff0d;
+  color: var(--ps-text);
+}
+.ps-place svg {
+  flex: none;
+  color: #aaaaaa;
+}
+.ps-confirm p {
+  white-space: pre-line;
+}
+
+/* ---------------------------------------------------------------- the choice's picture */
+.ps-preview .psp-option {
+  cursor: text;
+}
+
+/* ---------------------------------------------------------------- marks on the graph */
+.ps-marks {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  color: #aaaaaa;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+}
+.ps-mark {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.ps-mark svg {
+  flex: none;
+}
+.ps-mark > span:not(.sr-only) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-option.has-marks {
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 1px 8px;
+  height: 46px;
+}
+.ps-option.has-marks .ps-option-label {
+  flex: 1 1 30%;
+}
+.ps-option .ps-marks {
+  flex: 1 0 100%;
+  padding-left: 26px;
+}
+/* on a scene: a line of its own at the bottom edge of the card, over the end of a long text */
+.ps-scene > .ps-marks {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  left: 1px;
+  padding: 4px 10px 6px;
+  border-radius: 0 0 11px 11px;
+  background: var(--ps-node-bg);
+}
+.ps-scene:has(> .ps-marks) {
+  padding-bottom: 26px;
+}
+/* zoomed out, a scene's words are larger, and so is this line */
+.ps-story[data-far] .ps-scene > .ps-marks {
+  padding: 5px 11px 8px;
+  font-size: 15px;
+  line-height: 20px;
+}
+.ps-story[data-far] .ps-scene > .ps-marks svg {
+  width: 15px;
+  height: 20px;
+}
+
+/* the card of an ending: what characters say about the viewer, and the words of a talk */
+.ps-remark {
+  display: grid;
+  gap: 5px;
+  margin: 0 0 10px;
+  padding: 8px;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+}
+.ps-remark-head {
+  display: flex;
+  gap: 6px;
+}
+.ps-remark .ps-textarea {
+  min-height: 0;
+}
+.ps-remark > .ps-text-button {
+  justify-self: start;
+}
+.ps-talk-fields {
+  display: grid;
+  gap: 6px;
+}

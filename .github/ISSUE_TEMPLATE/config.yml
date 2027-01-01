@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A question, or a story to show · 提问，或展示作品
+    url: https://github.com/Pominis/pominis/discussions
+    about: What does not need a repair. 不需要修复的事都在这里。
+  - name: A security problem · 安全问题
+    url: https://github.com/Pominis/pominis/security/advisories/new
+    about: Not in public, please. 请不要公开发。
