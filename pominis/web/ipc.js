@@ -59,7 +59,9 @@
       const where = res.headers.get('x-pominis-in');
       if (!where) return res;
       const press = { path: new URL(what?.url ?? what, location.href).pathname, method: how?.method, body: how?.body };
+      if (window.openfilmWeb.noted(press)) return window.openfilmWeb.refused();
       if (where !== 'press' || window.openfilmWeb.pressed(press)) signIn(where === 'home' ? '/' : undefined, null, press);
+      await window.openfilmWeb.over?.();
       return window.openfilmWeb.refused();
     };
   }

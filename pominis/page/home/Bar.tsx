@@ -8,12 +8,12 @@ import './home.css';
 import * as React from 'react';
 import { COMMUNITY_ICON as Community } from '../../../packages/openfilm/studio/ui/src/components/feature-kinds.tsx';
 import { useOpenFilmAccount, useProviders } from '../../../packages/openfilm/studio/ui/src/lib/providers.ts';
-import { useT } from '../../../packages/openfilm/studio/ui/src/i18n/index.ts';
+import { useLanguageChoice, useT } from '../../../packages/openfilm/studio/ui/src/i18n/index.ts';
 import { Tooltip } from '../../../packages/openfilm/studio/ui/src/components/Tooltip.tsx';
 import { shortcutHint } from '../../../packages/openfilm/studio/ui/src/lib/shortcut-hint.ts';
 import { settleWorkbenches } from '../../../packages/openfilm/studio/ui/src/studio/hub.ts';
 import { BRAND } from '../../brand.mjs';
-import { by } from '../tongue.ts';
+import { by, tongue } from '../tongue.ts';
 import { online, useEarly } from '../online.ts';
 import { away, inBrowser, sitePage } from './Films.tsx';
 import { Mark, Word } from './Mark.tsx';
@@ -235,8 +235,22 @@ export function House() {
             <Mark size={20} />
             <Word size={22} />
           </a>
+          <OnPhone />
         </div>
       </div>
+    </div>
+  );
+}
+/** On a telephone there is no bar at the left, where these stand at a computer. */
+function OnPhone() {
+  const [, choose] = useLanguageChoice();
+  return (
+    <div className="pmb-phone">
+      <a {...toSite('/pricing')}>{by({ zh: '定价', en: 'Pricing', ja: '料金', ko: '요금', es: 'Precios' })}</a>
+      <a {...toSite('/support')}>{by({ zh: '帮助', en: 'Help', ja: 'ヘルプ', ko: '도움말', es: 'Ayuda' })}</a>
+      <button type="button" lang={tongue() === 'zh' ? 'en' : 'zh'} onClick={() => choose(tongue() === 'zh' ? 'en' : 'zh-CN')}>
+        {tongue() === 'zh' ? 'English' : '中文'}
+      </button>
     </div>
   );
 }

@@ -111,7 +111,7 @@ const WORDS = {
     writerHow: 'Writing model. Change it in Settings',
     models: 'Media models',
     modelsHow: 'Models for pictures, video, voices and music',
-    ahead: 'First scene in total',
+    ahead: 'First scene, in total:',
     quick: { clips: 'My own clips', script: 'Script to shots', swap: 'Cast swap', motion: 'Motion', voice: 'Voice' },
     makes: {
       clips: 'Each clip becomes a scene',

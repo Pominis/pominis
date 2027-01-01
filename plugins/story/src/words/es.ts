@@ -500,6 +500,7 @@ export const es: Words = {
     see: (where) => `Ir a «${where}»`,
     wrong: {
       no_ffmpeg: "ffmpeg no está en este ordenador, así que no se pueden empaquetar imágenes y sonidos. Instálalo e inténtalo de nuevo.",
+      "sign-in": "Inicia sesión para hacerlo.",
       no_wifi: "No hay Wi-Fi. Conecta este ordenador a la de casa o la oficina y pulsa otra vez.",
       disk_full: "El disco está lleno. Haz sitio e inténtalo de nuevo.",
       story_open: "Una ruta de la historia no lleva a ninguna parte. Conéctala antes.",

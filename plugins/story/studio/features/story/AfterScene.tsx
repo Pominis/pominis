@@ -1,5 +1,5 @@
 /** What comes when a scene is over, in the scene itself: the question and its options, each with where it leads, or the scene or the ending it goes on to. The same things stand on their own cards on the board; written here, they are written there. */
-import { useContext, useRef } from "react";
+import { useContext, useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowRight, ChevronDown, Clock, Plus } from "lucide-react";
 import { LIMITS, TIMEOUT, links, type ChoiceNode, type Op, type SceneNode, type Story } from "./core/index.ts";
 import { MenuButton } from "./board/Bars.tsx";
@@ -85,6 +85,15 @@ export function AfterScene({ story, id, readOnly, titleOf, edit, onNew, onLead, 
   const t = useT();
   const actions = useContext(NodeActionsContext);
   const box = useRef<HTMLElement>(null);
+  /** What is typed next is the words of an answer, and no shortcut of the board: of the first one, or of the last (-1). */
+  const write = (which: number) =>
+    void window.setTimeout(() => {
+      const field = [...(box.current?.querySelectorAll<HTMLTextAreaElement>(".pb-way textarea") ?? [])].at(which);
+      field?.focus({ preventScroll: true });
+      field?.select();
+    }, 60);
+  /** An empty line above closes as soon as one presses elsewhere, and the button moves from under the finger: the press stays its own. */
+  const holds = (event: ReactPointerEvent) => (event.target as HTMLElement).closest("button")?.setPointerCapture(event.pointerId);
   const next = (story.nodes[id] as SceneNode).next;
   const to = next !== undefined && Object.hasOwn(story.nodes, next) ? story.nodes[next] : undefined;
 
@@ -97,15 +106,10 @@ export function AfterScene({ story, id, readOnly, titleOf, edit, onNew, onLead, 
     const ways = links(choice).filter((link) => link.name !== undefined);
     const add = () => {
       if (!edit([{ op: "addOption", node: next, label: t("story.new.option") }])) return;
-      window.setTimeout(() => {
-        const fields = box.current?.querySelectorAll<HTMLTextAreaElement>(".pb-way textarea");
-        const last = fields?.[fields.length - 1];
-        last?.focus({ preventScroll: true });
-        last?.select();
-      }, 60);
+      write(-1);
     };
     return (
-      <section ref={box} className="pb-after nodrag" data-testid="scene-after">
+      <section ref={box} className="pb-after nodrag" data-testid="scene-after" onPointerDown={holds}>
         <h4>
           {t("story.after.title")}
           <Written
@@ -156,7 +160,7 @@ export function AfterScene({ story, id, readOnly, titleOf, edit, onNew, onLead, 
   }
 
   return (
-    <section ref={box} className="pb-after nodrag" data-testid="scene-after">
+    <section ref={box} className="pb-after nodrag" data-testid="scene-after" onPointerDown={holds}>
       <h4>{t("story.after.title")}</h4>
       <div className="pb-ways">
         {to && (
@@ -167,7 +171,12 @@ export function AfterScene({ story, id, readOnly, titleOf, edit, onNew, onLead, 
           </div>
         )}
         {!readOnly && (
-          <button type="button" className="pb-way is-add" data-testid="after-choice" onClick={() => onNew(id, HANDLE_NEXT, "choice")}>
+          <button
+            type="button"
+            className="pb-way is-add"
+            data-testid="after-choice"
+            onClick={() => (onNew(id, HANDLE_NEXT, "choice"), write(0))}
+          >
             <Plus size={15} /> {t("story.node.addOption")}
           </button>
         )}

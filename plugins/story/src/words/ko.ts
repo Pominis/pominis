@@ -479,6 +479,7 @@ export const ko: Words = {
     see: (where) => `“${where}”(으)로 가기`,
     wrong: {
       no_ffmpeg: "이 컴퓨터에 ffmpeg가 없어 그림과 소리를 묶을 수 없습니다. 설치한 뒤 다시 시도하세요.",
+      "sign-in": "로그인하면 사용할 수 있습니다.",
       no_wifi: "Wi-Fi를 찾지 못했습니다. 이 컴퓨터를 집이나 사무실 Wi-Fi에 연결하고 다시 누르세요.",
       disk_full: "디스크가 가득 찼습니다. 공간을 비우고 다시 시도하세요.",
       story_open: "이어지지 않는 루트가 있습니다. 먼저 연결하세요.",

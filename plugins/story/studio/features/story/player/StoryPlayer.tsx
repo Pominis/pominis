@@ -418,8 +418,14 @@ export function StoryPlayer(props: StoryPlayerProps) {
       else if (action.type === "previous") controller.previous();
       else controller.restart();
     };
+    /* the board under the Studio's Play tab keeps the space bar for itself (it moves the board), so here it is heard before everybody else; the rest after them */
+    const onSpace = (event: KeyboardEvent) => void (event.code === "Space" && onKey(event));
+    window.addEventListener("keydown", onSpace, true);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onSpace, true);
+      window.removeEventListener("keydown", onKey);
+    };
   }, [controller, keyboard, tongue, wake]);
 
   useImperativeHandle(

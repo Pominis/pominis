@@ -73,12 +73,12 @@ function episodes({ episode, nodes }) {
   );
 }
 var spoken = words();
-document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "script", href: "./assets/index-8b32b691.js" }));
+document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "script", href: "./assets/index-441418e3.js" }));
 try {
   if (!asked) throw new Error("the address needs ?story=, the folder of a story or its .json file");
   const story = completed(JSON.parse(await get(address)), address.href);
   window.pominisEpisode = { folder, manifest: JSON.stringify(story), texts: {}, words: await spoken, beside: episodes(story) };
-  document.head.append(Object.assign(document.createElement("script"), { src: "./assets/index-8b32b691.js" }));
+  document.head.append(Object.assign(document.createElement("script"), { src: "./assets/index-441418e3.js" }));
 } catch (error) {
   const chinese = /^zh/.test(query.get("lang") ?? navigator.language);
   const [title, why] = ["p", "small"].map((name) => document.createElement(name));

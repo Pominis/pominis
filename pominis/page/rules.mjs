@@ -163,6 +163,12 @@ const COMMUNITY = [
   { file: `${UI}components/library/FilmCard.tsx`, from: '{playing && film.video ? (', to: '{playing && clip ? (' },
   { file: `${UI}components/library/FilmCard.tsx`, from: '<video src={film.video} ', to: '<video src={clip} ' },
   { file: `${UI}components/chat-home/Inspiration.tsx`, first: `import { clipOf } from '${PAGE}works.ts';` },
+  // whoever types a word looks among all films: the words offered under the field are of all of them, whatever kind is open
+  {
+    file: `${UI}components/chat-home/Inspiration.tsx`,
+    from: 'const selected = pick.group ? videos',
+    to: 'const selected = pick.group && !words ? videos',
+  },
   {
     file: `${UI}components/chat-home/Inspiration.tsx`,
     from: 'const preview = film.playback?.preview || film.video;',
@@ -311,7 +317,16 @@ export const RULES = [
           to: '        <Credits className={styles.panelButton} onPick={onPick} />\n        {studio}\n      </div>\n',
         },
         // their page of the account: who one is, and the way to ours on the website, where the credits, the plan and the account are. What their app draws over it reads OpenFilm's own bills
-        { file: ACCOUNT, first: `import { faceColour } from '${PAGE}works.ts'; import { sitePage } from '${PAGE}home/Films.tsx';` },
+        {
+          file: ACCOUNT,
+          first: `import { faceColour } from '${PAGE}works.ts'; import { sitePage } from '${PAGE}home/Films.tsx'; import { online } from '${PAGE}online.ts'; import { by } from '${PAGE}tongue.ts';`,
+        },
+        // online nothing is made or kept without an account: "Everything works as it is" is the sentence of one's own computer
+        {
+          file: ACCOUNT,
+          from: "t('settings.account.signingIn') : t('settings.account.localHint');",
+          to: "t('settings.account.signingIn') : online() ? by({ zh: '登录后即可创作并保存作品。', en: 'Sign in to make and save your work.', ja: 'ログインすると、作品を作って保存できます。', ko: '로그인하면 작품을 만들고 저장할 수 있습니다.', es: 'Inicia sesión para crear y guardar tus obras.' }) : t('settings.account.localHint');",
+        },
         { file: ACCOUNT, from: 'studioHost?.settings?.accountView && own.accountId;', to: '(false as boolean) && own.accountId;' },
         { file: ACCOUNT, from: 'href="https://openfilm.dev/account#usage"', to: "href={sitePage('/w/account/credits')}" },
         {
@@ -771,7 +786,23 @@ export const RULES = [
   {
     file: `${UI}components/settings/SettingsModal.tsx`,
     first:
-      "import { online } from '../../../../../../../pominis/page/online.ts'; import { DesktopMark } from '../../../../../../../pominis/page/DesktopMark.tsx'; import { modelsWord } from '../../../../../../../pominis/page/desktop.ts';",
+      "import { guest, online } from '../../../../../../../pominis/page/online.ts'; import { DesktopMark } from '../../../../../../../pominis/page/DesktopMark.tsx'; import { modelsWord } from '../../../../../../../pominis/page/desktop.ts';",
+  },
+  // a film's picture as its card has it, which the Studio keeps and gives out itself: the other address is the community's, and online only the server reaches it
+  { file: `${UI}lib/project-sources.ts`, from: 'export type Example = {\n', to: 'export type Example = {\n  picture?: string;\n' },
+  ...[
+    ['...(e.poster ? { picture: picture(e.poster) }', '...(e.picture ?? e.poster ? { picture: picture((e.picture ?? e.poster)!) }'],
+    [
+      '{example.poster ? <img src={example.poster} alt=""',
+      '{example.picture ?? example.poster ? <img src={(example.picture ?? example.poster)!} alt=""',
+    ],
+    ['picture: e.poster ? <img src={e.poster} alt=""', 'picture: e.picture ?? e.poster ? <img src={(e.picture ?? e.poster)!} alt=""'],
+  ].map(([from, to]) => ({ file: `${UI}components/library/PluginsPane.tsx`, from, to })),
+  // a visitor has nothing there: the room shown would be that of everybody's example
+  {
+    file: `${UI}components/settings/SettingsModal.tsx`,
+    from: '        <StorageEntry onOpen={onStorage} />\n',
+    to: '        {guest() ? null : <StorageEntry onOpen={onStorage} />}\n',
   },
   {
     file: `${UI}components/settings/SettingsModal.tsx`,

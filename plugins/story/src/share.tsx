@@ -171,6 +171,7 @@ const ZH = {
   see: (where: string) => `前往「${where}」`,
   wrong: {
     no_ffmpeg: "此电脑未安装 ffmpeg，无法打包图片和声音。安装后请重试。",
+    "sign-in": "登录后即可使用。",
     no_wifi: "未检测到 Wi-Fi。请将此电脑连接到 Wi-Fi 后重试。",
     disk_full: "磁盘空间不足，请清理后重试。",
     story_open: "故事中有路线未连接，请先连接。",
@@ -284,6 +285,7 @@ const EN: typeof ZH = {
   see: (where) => `Go to “${where}”`,
   wrong: {
     no_ffmpeg: "ffmpeg is not on this computer, so pictures and sounds cannot be packed. Install it and try again.",
+    "sign-in": "Sign in to do this.",
     no_wifi: "No Wi-Fi found. Connect this computer to Wi-Fi and try again.",
     disk_full: "The disk is full. Free up some space and try again.",
     story_open: "A path in the story leads nowhere. Connect it first.",
