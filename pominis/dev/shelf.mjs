@@ -69,6 +69,7 @@ const SHELF = [
     out: [/^reference\/reports\/CONTEXT\.md$/],
     edits: [
       ['openfilm.json', /,\n {2}"cover": [^\n]*/, ''],
+      ['openfilm.json', /,\n {2}"platforms": \[[^\]]*\]/, ''], // it runs on Linux as well, and so online
       // ffmpeg writes 24 bits with a head that Python's `wave` reads from 3.12 on only; the Studio online has 3.11
       ['sound/mix.py', '48 kHz 24-bit out (ffmpeg)', '48 kHz 16-bit out (ffmpeg)'],
       ['sound/mix.py', '"-c:a", "pcm_s24le"', '"-c:a", "pcm_s16le"'],

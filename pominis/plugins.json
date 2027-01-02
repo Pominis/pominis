@@ -456,8 +456,8 @@
     },
     {
      "path": "openfilm.json",
-     "size": 1226,
-     "sha256": "c7ddd207f285ddc8c75323f9eec198b4fb552dfe0831657ed5a22745b6720e5a"
+     "size": 1177,
+     "sha256": "37ef6b1b0ccb26eab47cfeae7843c4be229371f95e06ba0219ec1e1a16de2aa9"
     },
     {
      "path": "package.json",

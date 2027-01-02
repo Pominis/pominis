@@ -5,10 +5,6 @@
   "category": "recipe",
   "icon": "film",
   "license": "MIT",
-  "platforms": [
-    "macos",
-    "windows"
-  ],
   "requires": [
     "film",
     "media"
