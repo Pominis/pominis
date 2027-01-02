@@ -504,7 +504,83 @@ test('said to the AI: a thing becomes a tag that says what it is and how to use 
   });
 });
 
-test('the keys are the film\'s until the Library is in hand: Space plays it, the arrows go from one thing to the next, ⌘F looks for one, Escape steps back and closes', { skip, timeout: 150_000 }, async () => {
+for (const mode of ['chat', 'studio']) {
+  test(`${mode}: Space previews the selected file in Assets and controls the film again after leaving Assets`, { skip, timeout: 120_000 }, async () => {
+    await withFilm({ mode }, async ({ page }) => {
+      const bar = page.locator(mode === 'chat' ? '[data-screening-controls]' : '[data-project-player]');
+      const play = bar.locator('button[aria-label="Play"]');
+      const pause = bar.locator('button[aria-label="Pause"]');
+      await bar.filter({ hasText: /0:09/ }).waitFor();
+      await page.keyboard.press('Space');
+      await pause.waitFor();
+      await page.locator('[data-navigation-page="library"]').click();
+      const assets = page.locator('[data-library-page]');
+      const photo = assets.locator('[data-thing="f:saved/Harbour/boats.jpg"]');
+      await play.waitFor({ state: 'attached' });
+      await assets.locator('[data-library-body]').press('Space');
+      assert.equal(await page.locator('[data-asset-viewer]').count(), 0, 'no selection');
+      assert.equal(await pause.count(), 0);
+      const search = assets.locator('[data-library-search]');
+      await search.press('Space');
+      assert.equal(await search.inputValue(), ' ');
+      await search.fill('');
+      await photo.click();
+      const viewer = page.locator('[data-asset-viewer="saved/Harbour/boats.jpg"]');
+      await page.keyboard.down('Space');
+      await until(async () => await viewer.count() || await pause.count(), 'Space was handled');
+      assert.equal(await pause.count(), 0, 'the project behind Assets must stay paused');
+      await viewer.waitFor();
+      await page.keyboard.down('Space');
+      await page.keyboard.up('Space');
+      assert.equal(await viewer.isVisible(), true, 'holding Space keeps the preview open');
+      await page.keyboard.press('Space');
+      await viewer.waitFor({ state: 'detached' });
+      await assets.locator('[data-thing="f:saved/Harbour/talk.m4a"]').click();
+      await page.keyboard.press('Space');
+      const audio = page.locator('[data-asset-viewer="saved/Harbour/talk.m4a"] [data-viewer-sound]');
+      await audio.waitFor();
+      assert.equal(await pause.count(), 0);
+      await page.keyboard.press('Escape');
+      await audio.waitFor({ state: 'detached' });
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      await assets.waitFor({ state: 'detached' });
+      await page.keyboard.press('Space');
+      await pause.waitFor();
+      await page.keyboard.press('Space');
+      await play.waitFor();
+    });
+  });
+
+  test(`${mode}: Space in the file library beside a project previews the file, including when the source monitor is open`, { skip, timeout: 120_000 }, async () => {
+    const before = at => ffmpeg('-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=10:duration=20', '-pix_fmt', 'yuv420p', at('saved/Harbour/sail.mp4'));
+    await withFilm({ mode, before }, async ({ page, open, kind, thing, view }) => {
+      await open();
+      await kind('files');
+      await thing('boats.jpg').click();
+      await view.waitFor();
+      await page.keyboard.press('Space');
+      const viewer = page.locator('[data-asset-viewer="saved/Harbour/boats.jpg"]');
+      await viewer.waitFor();
+      await page.keyboard.press('Space');
+      await viewer.waitFor({ state: 'detached' });
+      await thing('sail.mp4').click();
+      await view.locator('video').waitFor();
+      await page.keyboard.press('Space');
+      const clip = page.locator('[data-asset-viewer="saved/Harbour/sail.mp4"] [data-viewer-clip] video');
+      await clip.waitFor();
+      await until(() => clip.evaluate(video => !video.paused), 'the selected video plays in the preview');
+      await page.keyboard.press('Space');
+      await until(() => clip.evaluate(video => video.paused), 'only the preview pauses');
+      await page.keyboard.press('Escape');
+      await clip.waitFor({ state: 'detached' });
+      assert.equal(await page.locator('[data-screening-controls], [data-project-player]').locator('[aria-label="Pause"]').count(), 0);
+      assert.equal(await page.locator('[data-film-library][data-shown]').count(), 1);
+    });
+  });
+}
+
+test('the library keys: the arrows go from one thing to the next, ⌘F looks for one, Escape steps back and closes', { skip, timeout: 150_000 }, async () => {
   await withFilm({}, async ({ page, room, open, kind, body, film }) => {
     const was = await film();
     await open();
@@ -528,6 +604,26 @@ test('the keys are the film\'s until the Library is in hand: Space plays it, the
     await until(async () => (await field.inputValue()) === '', 'the words go first');
     for (let i = 0; i < 3 && await page.locator('[data-film-library][data-shown]').count(); i += 1) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
     await page.locator('[data-film-library][data-shown]').waitFor({ state: 'detached' });
+  });
+});
+
+test('leaving Cut for Chat stops a playing source video and gives Space to Screening', { skip, timeout: 90_000 }, async () => {
+  const before = (at) => ffmpeg('-f', 'lavfi', '-i', 'testsrc2=size=160x90:rate=15:duration=30', '-c:v', 'libx264', at('library/Sea film/assets/source.mp4'));
+  await withFilm({ before }, async ({ page, room, open, kind, view }) => {
+    await open();
+    await kind('film');
+    await room.locator('[data-media-key$="source.mp4"]').click();
+    const video = await view.locator('video').elementHandle();
+    await page.waitForFunction(el => !el.paused && el.currentTime > 0, video);
+    await page.locator('[data-app-mode-option="chat"]').click();
+    const controls = page.locator('[data-screening-controls]');
+    await controls.getByText('/ 0:09', { exact: true }).waitFor();
+    await page.waitForFunction(el => el.paused, video);
+    /* The sidebar keeps its own keyboard shortcuts until focus leaves it. */
+    await page.locator('[data-app-mode-option="chat"]').blur();
+    await page.keyboard.press('Space');
+    await controls.getByRole('button', { name: 'Pause', exact: true }).waitFor();
+    assert.equal(await video.evaluate(el => el.paused), true);
   });
 });
 
@@ -791,5 +887,52 @@ test('what has to come first is said to be coming, and is not shown once it was 
     await thing('Morning').click();
     await page.locator('[data-film-tried="music"]:not([data-getting])').waitFor({ state: 'attached' });
     await until(async () => (await thing('Morning').getAttribute('data-plays')) === 'playing', 'one that comes is heard with the film');
+  });
+});
+
+const sendVoice = (page, project, one) => page.evaluate(({ project, one }) => {
+  const key = 'openfilm.library.reveal';
+  const newValue = JSON.stringify({ project, revealed: { category: 'voice', one }, at: Date.now() });
+  localStorage.setItem(key, newValue);
+  window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
+}, { project: project.id, one });
+
+test('a cloned voice sent from All models is selected in the project', { skip, timeout: 110_000 }, async () => {
+  await withFilm({}, async ({ page, room, open, project }) => {
+    await page.route('**/api/library/voices', route => route.fulfill({ json: { version: 1, providers: [], voices: [] } }));
+    await page.route('**/api/voices', route => route.fulfill({ json: {
+      services: [{ id: 'openfilm', name: 'OpenFilm', connected: true, models: [] }],
+      voices: [{
+        provider: 'openfilm', id: 'my:ready', uid: 'ready', name: 'ready', mine: true, kind: 'clone', available: true,
+        status: 'ready', language: 'en', models: ['inworld/inworld-tts-2'], tags: [], sample: null, previewUrl: null,
+      }],
+    } }));
+    await open();
+    // The Tools page sends the voice key without a model under the default filter.
+    await sendVoice(page, project, 'o:ready');
+    const voice = room.locator('[data-thing="o:ready"]').first();
+    await voice.waitFor();
+    await until(() => voice.evaluate(el => el.hasAttribute('data-picked')), 'the project selects the requested clone', 5000);
+  });
+});
+
+test('a voice in another language opens under All models and a search replaces the recorder', { skip, timeout: 110_000 }, async () => {
+  await withFilm({}, async ({ page, room, open, project }) => {
+    const voice = (id, language) => ({ provider: 'example', id, name: id, gender: 'f', language, tags: [], sample: null });
+    await page.route('**/api/library/voices', route => route.fulfill({ json: {
+      version: 1, providers: [{ id: 'example', name: 'Example', models: [] }],
+      voices: [voice('Rose', 'en'), voice('Sol', 'es')],
+    } }));
+    await page.reload();
+    await open();
+    await sendVoice(page, project, 'voice:example/Sol');
+    await room.locator('[data-thing="voice:example/Sol"][data-picked]').waitFor();
+    await room.locator('[data-film-record]').click();
+    const recorder = room.locator('[data-film-pane="record"]');
+    await recorder.waitFor();
+    await room.locator('input[data-library-search]').fill('Rose');
+    await recorder.waitFor({ state: 'detached' });
+    await room.locator('[data-thing="voice:example/Rose"]').waitFor();
+    assert.equal(await room.locator('[data-thing="voice:example/Sol"]').count(), 0);
   });
 });

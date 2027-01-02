@@ -49,11 +49,13 @@ const SEGMENT = /^[^\u0000-\u001f\u007f*?[\]\\]+$/;
  * module is loaded here, when it is needed, not with this one: it reaches the providers, whose local one reads
  * src/local-models.mjs as it loads, and that reads the library, which reads this through src/skills.mjs.
  * @param {{ owner: string, name: string }} film
+ * @param {string | null} folder @param {string | null} before
  */
-async function remixed(film) {
-  const { accountKey, ask } = await import('./community-share.mjs');
+async function remixed(film, folder, before) {
+  const { accountKey, ask, remixOrigin } = await import('./community-share.mjs');
   const key = await accountKey().catch(() => null);
-  if (!key) return;
+  if (!key || key !== before) return;
+  if (folder) await remixOrigin(key, folder, `example:${film.owner}/${film.name}`).catch(() => {});
   await ask('PUT', `/v1/community/remixes?id=${encodeURIComponent(`example:${film.owner}/${film.name}`)}`, { key, timeoutMs: 15_000 }).catch(() => {});
 }
 
@@ -416,6 +418,7 @@ export function createFetches({ library, open, preview, maxBytes, timeoutMs }) {
       /** @type {FetchJob} */
       const job = { id, url: String(url).trim(), label, ...(hosted && videoOnly ? { videoOnly } : {}), state: 'running', phase: 'lookup', percent: null, bytes: 0, total: null };
       jobs.set(id, { job, control });
+      const member = hosted ? import('./community-keepsakes.mjs').then(m => m.communityMember()).catch(() => null) : null;
       const fetched = hosted
         ? (process.env.POMINIS_COMMUNITY ? fetchHostedStory : fetchHostedProject)(hosted, { preview, videoOnly, library: library(), signal: control.signal, ...(maxBytes ? { maxBytes } : {}), onProgress: (p) => Object.assign(job, p) })
         : fetchProject(/** @type {RepoSource} */ (source), {
@@ -423,8 +426,11 @@ export function createFetches({ library, open, preview, maxBytes, timeoutMs }) {
           onProgress: (p) => Object.assign(job, p),
         });
       void fetched
-        .then(open)
-        .then((project) => { Object.assign(job, { state: 'done', project }); if (hosted) remixed(hosted).catch(() => {}); })
+        .then(async folder => {
+          const project = await open(folder);
+          Object.assign(job, { state: 'done', project });
+          if (hosted) remixed(hosted, videoOnly ? null : folder, await member).catch(() => {});
+        })
         .catch((e) => Object.assign(job, { state: 'failed', error: errorText(e), code: e instanceof FetchError ? (hosted && ['network', 'access'].includes(e.code) ? `community-${e.code}` : e.code) : 'failed' }))
         .finally(() => setTimeout(() => jobs.delete(id), KEEP_MS).unref());
       return { ...job };

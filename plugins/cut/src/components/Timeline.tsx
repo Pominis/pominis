@@ -74,7 +74,7 @@ import {
 } from 'openfilm/studio';
 import { libraryItemOfClip } from '@openfilm/film/page';
 import { clipThumbId, CoverTile, indexClipThumbs, thumbIntoOrigin, type FilmCoverTile } from '@openfilm/film/page';
-import { THUMB_CELL_PX } from '../lib/thumb-cache';
+import { sameClipThumbs, THUMB_CELL_PX } from '../lib/thumb-cache';
 import { switchesOf, useTimelinePrefs, writeTimelinePref } from '../lib/timeline-prefs';
 import { draftNumbersOf, sameClip, type ChatPoint, type DraftMarks } from '../lib/chat-marks';
 import { bladeAllAt, bladeAt, planNudge, planOverwriteTrack, sideTargets, speedTarget, splitAllTargets, splitsAt, splitTargets, type BladeTarget } from '../lib/timeline-nav';
@@ -163,8 +163,6 @@ export interface MarkerLaneView {
 }
 /** The info strip at the top of a clip (name + length). */
 const INFO_H = 15;
-/** While scrubbing, how often the timeline renders itself for the time (ms): the line itself moves each frame. */
-const SCRUB_STATE_MS = 100;
 /**
  * The minimum audio band at the bottom of a video clip: its own sound draws its waveform here; a video without
  * sound keeps the band empty but still takes its height, so neighboring videos' preview bands line up. A page or
@@ -631,6 +629,8 @@ export interface TimelineProps {
   playing: boolean;
   /** While dragging the playhead: move the picture, do not settle. */
   onScrubPreview: (ms: number) => void;
+  /** Bracket a ruler gesture, including cancellation or removing the timeline mid-drag. */
+  onScrubbingChange?: (active: boolean) => void;
   /** On release, settle within the film and optionally keep a later paste target. */
   onScrubCommit: (ms: number, parkedMs?: number) => void;
   /** Silently preview a hovered frame without moving the playhead; null restores its picture. */
@@ -844,11 +844,11 @@ export interface TimelineCommands {
   /** Consume the mouse preview position when starting playback. */
   takeSkim: () => number | null;
   /**
-   * ⌘B: split the selected clips at the playhead; with nothing selected, the clip under it on the main track, else on
+   * ⌘B: split at the mouse preview when visible, else at the playhead; with nothing selected, the clip under it on the main track, else on
    * the targeted track (the one last pressed), else on the topmost track seen. The clips linked to them go too.
    */
   split: () => void;
-  /** ⇧⌘B: split every clip under the playhead, on every unlocked track. */
+  /** ⇧⌘B: split every clip under the preview or playhead, on every unlocked track. */
   splitAll: () => void;
   /** ⌘X: copy the selected clips, then delete them (as ⌫ does: with the magnet the main track closes up). */
   cut: () => void;
@@ -1072,6 +1072,7 @@ export const Timeline = React.memo(function Timeline({
   clock,
   playing,
   onScrubPreview,
+  onScrubbingChange,
   onScrubCommit,
   onSkimPreview,
   onSeek,
@@ -1149,8 +1150,10 @@ export const Timeline = React.memo(function Timeline({
   /* "now" for event handlers is read from a ref: as a dependency it would rebuild callbacks twenty times a second
      while playing and defeat the memoized children */
   const timeMsRef = React.useRef(timeMs);
+  const seekRef = React.useRef<HTMLDivElement | null>(null);
+  const scrubCleanup = React.useRef<(() => void) | null>(null);
   /* with a clock, "now" comes from the clock: while playing, timeMs stays at the time playback started */
-  timeMsRef.current = clock ? clock.get() : timeMs;
+  if (!scrubCleanup.current) timeMsRef.current = clock ? clock.get() : timeMs;
   React.useEffect(() => {
     if (!clock) return undefined;
     const sync = () => { timeMsRef.current = clock.get(); };
@@ -1278,13 +1281,12 @@ export const Timeline = React.memo(function Timeline({
     window.addEventListener('pointermove', move, { passive: true });
     window.addEventListener('pointerup', up);
   }, [selectOne]);
-  /* scrubbing: the knob is filled while held, hollow at rest */
-  const [scrubbing, setScrubbing] = React.useState(false);
-  const scrubCleanup = React.useRef<(() => void) | null>(null);
   React.useEffect(() => () => scrubCleanup.current?.(), []);
-  /** The timeline's local time while scrubbing (null = follow `timeMs`). */
+  /** While dragging, only entering or leaving the paste area changes the playhead's contents. */
   const [scrubMs, setScrubMs] = React.useState<number | null>(null);
-  /* a scrub moves the playhead itself each frame (see PlayheadTrack `moveRef`); scrubMs follows a few times a second */
+  const scrubbing = scrubMs != null;
+  const tailLabel = React.useRef<HTMLSpanElement>(null);
+  /* a scrub moves the playhead itself each frame (see PlayheadTrack `moveRef`) */
   const playheadMove = React.useRef<((x: number) => void) | null>(null);
   /* select or split: a mode, because a rough cut is a dozen cuts in a row */
   const [selectedMode, setMode] = React.useState<TimelineMode>('select');
@@ -1885,12 +1887,17 @@ export const Timeline = React.memo(function Timeline({
     return rulerMarks(fromMs, toMs, steps);
   }, [emptyEdit, view.left, view.width, coverInset, pxPerMs, extentMs, steps, zooming]);
 
+  /* The scrollable tail grows and shrinks during a drag. Only the pointer handlers need its latest limit;
+     changing their identity on every move invalidates all the visible clips. */
+  const extentRef = React.useRef(extentMs);
+  extentRef.current = extentMs;
   const msAtClientX = React.useCallback((clientX: number): number => {
+    const extentMs = extentRef.current;
     /* scroll read now (not view.left): while scrubbing during playback the timeline follows the playhead by itself */
     const ms = timeAtPx(canvasXAt(clientX), pxPerMs, extentMs);
     /* on a frame: a click and a split land where the arrow keys would, not 11 ms past it */
     return Math.min(extentMs, frameMs(frameAt(ms, fps), fps));
-  }, [canvasXAt, pxPerMs, extentMs, fps]);
+  }, [canvasXAt, pxPerMs, fps]);
 
   const [skimming, setSkimming] = React.useState(() => {
     try { return localStorage.getItem('openfilm.timeline.skimming') === '1'; } catch { return false; }
@@ -1914,15 +1921,18 @@ export const Timeline = React.memo(function Timeline({
       return !was;
     });
   }, [clearSkim]);
+  const activeSkim = React.useCallback(() => skimming && !playing && !rootRef.current?.closest('[inert]')
+    && scrollRef.current?.checkVisibility?.({ visibilityProperty: true }) ? skimMs.current : null, [skimming, playing]);
   const takeSkim = React.useCallback(() => {
-    const at = skimming && !playing && !rootRef.current?.closest('[inert]')
-      && scrollRef.current?.checkVisibility?.({ visibilityProperty: true }) ? skimMs.current : null;
+    const at = activeSkim();
     clearSkim();
     return at;
-  }, [skimming, playing, clearSkim]);
+  }, [activeSkim, clearSkim]);
   const skimPointer = React.useCallback((e: React.PointerEvent) => {
+    /* A modifier held does not let the preview go: the keys that act on it (⌘B, ⇧⌘B) are pressed with one, often with
+       the mouse still on its way, and the cut must be where the preview shows. A zoom on its way does (⌘-scroll). */
     if (!onSkimPreview || !skimming || !playable || playing || mode !== 'select' || e.pointerType !== 'mouse'
-      || e.buttons || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || inHandRef.current
+      || e.buttons || inHandRef.current || zoomingRef.current
       || (e.target as Element).closest('[data-trim], [data-fade-handle], [data-volume-line], [data-marker], [data-clip-marker], [data-keyframe]')
       || document.querySelector('[role="dialog"], [role="menu"], [data-popover-panel]')) {
       clearSkim();
@@ -1937,6 +1947,8 @@ export const Timeline = React.memo(function Timeline({
       skimRaf.current = 0;
       const ms = skimMs.current;
       if (ms == null) return;
+      /* a zoom began in this same frame: the line would be drawn at the scale before it */
+      if (zoomingRef.current) { clearSkim(); return; }
       if (skimLine.current) {
         skimLine.current.style.display = '';
         skimLine.current.style.transform = `translate3d(${coverInset + ms * pxPerMs - (scrollRef.current?.scrollLeft ?? 0)}px,0,0)`;
@@ -1967,16 +1979,21 @@ export const Timeline = React.memo(function Timeline({
     return Math.abs(canvasXAt(clientX) - ms * pxPerMs);
   }, [canvasXAt, pxPerMs]);
 
+  /* Mark the hit element alone. Styling every descendant while the pointer crosses the
+     playhead forces the browser to recompute styles for thousands of unrelated clips. */
+  const hotTarget = React.useRef<Element | null>(null);
+  const showScrubCursor = React.useCallback((next: Element | null) => {
+    if (hotTarget.current === next) return;
+    hotTarget.current?.removeAttribute('data-tl-playhead-hot');
+    hotTarget.current = next;
+    next?.setAttribute('data-tl-playhead-hot', '');
+  }, []);
   /** Right after a seek the playhead is under the pointer: show the scrub cursor without waiting for a move. */
   const warmPlayheadAt = React.useCallback((clientX: number, clientY: number, atMs: number) => {
     const el = scrollRef.current?.parentElement;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const inside = clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
-    const hot = inside && playable && hasLanes
-      && playheadGapPx(clientX, atMs) <= PLAYHEAD_GRAB_PX;
-    el.classList.toggle('tl-playhead-hot', hot);
-  }, [playable, hasLanes, playheadGapPx]);
+    const target = document.elementFromPoint(clientX, clientY);
+    showScrubCursor(el?.contains(target) && playable && hasLanes && playheadGapPx(clientX, atMs) <= PLAYHEAD_GRAB_PX ? target : null);
+  }, [playable, hasLanes, playheadGapPx, showScrubCursor]);
 
   const movePlayheadAt = React.useCallback((ms: number) => {
     playheadMove.current?.(coverInset + ms * pxPerMs - (scrollRef.current?.scrollLeft ?? 0) + PLAYHEAD_BLEED);
@@ -2004,26 +2021,40 @@ export const Timeline = React.memo(function Timeline({
     const pointer = e.pointerId;
     const startX = e.clientX;
     let dragged = false;
-    const targets = snap ? snapTargetsFor(allBlocks, '', 0, undefined, snapPointsMs).filter((t) => t.kind !== 'playhead') : [];
+    /* A click never snaps. Build the edge list only once the pointer actually starts dragging. */
+    let targets: SnapTarget[] | undefined;
     const timeAt = (clientX: number): number => {
       const raw = msAtClientX(clientX);
-      const at = dragged && targets.length ? snapMs(raw, targets, pxPerMs).ms : raw;
+      if (dragged && snap) targets ??= snapTargetsFor(allBlocks, '', 0, undefined, snapPointsMs).filter((t) => t.kind !== 'playhead');
+      const at = targets ? snapMs(raw, targets, pxPerMs).ms : raw;
       return rulerTimeMs(at, totalMs, prefsRef.current.magnet);
     };
     let atX = startX;
-    let lastState = performance.now();
-    const frames = scrubFrames(() => timeAt(atX), (at) => {
-      /* the line every frame, outside React; what else shows the time here, a few times a second */
-      movePlayheadAt(at);
-      const now = performance.now();
-      if (now - lastState >= SCRUB_STATE_MS) { lastState = now; setScrubMs(at); }
-    }, (at) => onScrubPreview(Math.min(at, totalMs)));
+    const duration = formatTimecode(totalMs);
+    const tell = (at: number) => {
+      timeMsRef.current = Math.min(at, totalMs);
+      // Keep the focused slider current without rendering the whole timeline on each frame.
+      const text = formatTimecode(at);
+      seekRef.current?.setAttribute('aria-valuenow', String(Math.round(at)));
+      seekRef.current?.setAttribute('aria-valuetext', `${text} / ${duration}`);
+      if (at > totalMs && tailLabel.current) tailLabel.current.textContent = text;
+    };
+    const tailSide = (at: number) => at <= totalMs ? 0 : at * pxPerMs - (scrollRef.current?.scrollLeft ?? 0) + coverInset > laneW / 2 ? -1 : 1;
+    let tail = 0;
+    const frames = scrubFrames(() => timeAt(atX), movePlayheadAt, (at) => {
+      tell(at);
+      const side = tailSide(at);
+      if (tail !== side) { tail = side; setScrubMs(at); }
+      onScrubPreview(Math.min(at, totalMs));
+    });
+    tail = tailSide(frames.initial);
+    onScrubbingChange?.(true);
+    tell(frames.initial);
     setScrubMs(frames.initial);
     onScrubPreview(Math.min(frames.initial, totalMs));
-    setScrubbing(true);
     movePlayheadAt(frames.initial);
-    /* the scrub cursor holds for the whole drag (an !important class), or clips under the line take it */
-    document.body.classList.add('tl-scrubbing');
+    /* Keep the scrub cursor over the entire window until pointerup. */
+    document.body.setAttribute('data-tl-scrubbing', '');
     /* auto-scroll at the edges, then recompute the time under the pointer */
     const edge = edgeAutoScroll(scrollRef, frames.queue);
     const move = (ev: PointerEvent) => {
@@ -2042,13 +2073,14 @@ export const Timeline = React.memo(function Timeline({
       window.removeEventListener('blur', finish);
       edge.stop();
       frames.stop();
-      document.body.classList.remove('tl-scrubbing');
+      document.body.removeAttribute('data-tl-scrubbing');
       scrubCleanup.current = null;
+      onScrubbingChange?.(false);
     };
     const finish = () => {
       const at = frames.finish();
       cleanup();
-      setScrubbing(false);
+      tell(at);
       setScrubMs(null);
       onScrubCommit(Math.min(at, totalMs), at > totalMs ? at : undefined);
       return at;
@@ -2066,7 +2098,7 @@ export const Timeline = React.memo(function Timeline({
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
     window.addEventListener('blur', finish);
-  }, [msAtClientX, onScrubCommit, onScrubPreview, playable, warmPlayheadAt, snap, allBlocks, snapPointsMs, pxPerMs, totalMs, movePlayheadAt]);
+  }, [msAtClientX, onScrubCommit, onScrubPreview, onScrubbingChange, playable, warmPlayheadAt, snap, allBlocks, snapPointsMs, pxPerMs, totalMs, movePlayheadAt, coverInset, laneW]);
 
   /** The range being pulled on the ruler, before it is the editor's (drawn from here, not re-rendering the editor). */
   const [rangeDraft, setRangeDraft] = React.useState<FilmRange | null>(null);
@@ -2311,6 +2343,7 @@ export const Timeline = React.memo(function Timeline({
   const hoverRuler = React.useCallback((e: React.PointerEvent) => {
     if (!onReferRuler || !playable) return;
     rulerPointerX.current = e.clientX;
+    if (scrubCleanup.current) return;
     setRulerHoverMs(referKeyHeld(e) ? Math.max(0, Math.min(totalMs, msAtClientX(e.clientX))) : null);
   }, [onReferRuler, playable, totalMs, msAtClientX]);
   React.useEffect(() => {
@@ -2387,16 +2420,10 @@ export const Timeline = React.memo(function Timeline({
     startScrub(e);
   }, [isPlayheadHit, startScrub]);
 
-  /**
-   * The scrub cursor follows the same hit area. A class, not state (a re-render per pointer move is not worth a cursor);
-   * the class is !important so it wins over clips' own cursors.
-   */
   const hotPlayhead = React.useCallback((e: React.PointerEvent) => {
-    if (!e.buttons) e.currentTarget.classList.toggle('tl-playhead-hot', isPlayheadHit(e));
-  }, [isPlayheadHit]);
-  const coldPlayhead = React.useCallback((e: React.PointerEvent) => {
-    e.currentTarget.classList.remove('tl-playhead-hot');
-  }, []);
+    if (!e.buttons) showScrubCursor(e.target instanceof Element && isPlayheadHit(e) ? e.target : null);
+  }, [isPlayheadHit, showScrubCursor]);
+  const coldPlayhead = React.useCallback(() => showScrubCursor(null), [showScrubCursor]);
 
   /**
    * In split mode, the blade line under the pointer — what a cut is aimed by. Drawn only where a cut is possible
@@ -2437,6 +2464,7 @@ export const Timeline = React.memo(function Timeline({
   const bladeAtClientX = React.useCallback((blockId: string, clientX: number, playheadMs = timeMsRef.current): BladeTarget | null => {
     const spot = splitSpots?.get(blockId);
     if (!spot || !(pxPerMs > 0)) return null;
+    const extentMs = extentRef.current;
     const rawMs = timeAtPx(canvasXAt(clientX), pxPerMs, extentMs);
     let targets: readonly SnapTarget[] = [];
     if (snap) {
@@ -2453,13 +2481,14 @@ export const Timeline = React.memo(function Timeline({
         : cached.targets;
     }
     return bladeAt(spot, rawMs, targets, pxPerMs, fps, extentMs);
-  }, [splitSpots, pxPerMs, canvasXAt, extentMs, snap, allBlocks, snapPointsMs, fps]);
+  }, [splitSpots, pxPerMs, canvasXAt, snap, allBlocks, snapPointsMs, fps]);
   const bladeAllAtClientX = React.useCallback((clientX: number, playheadMs = timeMsRef.current): BladeTarget | null => {
     if (mode !== 'split' || !(pxPerMs > 0)) return null;
+    const extentMs = extentRef.current;
     const rawMs = timeAtPx(canvasXAt(clientX), pxPerMs, extentMs);
     const targets = snap ? snapTargetsFor(allBlocks, null, playheadMs, undefined, snapPointsMs) : [];
     return bladeAllAt(tracks, rawMs, targets, pxPerMs, fps, extentMs);
-  }, [mode, pxPerMs, canvasXAt, extentMs, snap, allBlocks, snapPointsMs, tracks, fps]);
+  }, [mode, pxPerMs, canvasXAt, snap, allBlocks, snapPointsMs, tracks, fps]);
   React.useLayoutEffect(() => {
     bladeTargetsRef.current = null;
     hideBlade();
@@ -3054,12 +3083,15 @@ export const Timeline = React.memo(function Timeline({
     e.preventDefault();
     e.stopPropagation();
     if (lockedIds.has(block.id)) return;
-    /* right-click in the selection = the whole selection; outside it = select this clip (and its linked clips) first */
-    const ids = selected.includes(block.id) ? selected : withLinked([block.id]);
-    const picked = tracks.flatMap((tr) => tr.blocks).filter((b) => ids.includes(b.id));
-    if (!selected.includes(block.id)) setSelected(ids);
+    /* A cached clip's menu must see the current selection without rebuilding every clip on each click. */
+    const current = selectedRef.current;
+    const inside = current.includes(block.id);
+    const ids = inside ? current : withLinked([block.id]);
+    const chosen = new Set(ids);
+    const picked = allBlocks.filter((b) => chosen.has(b.id));
+    if (!inside) setSelected(ids);
     setMenu({ x: e.clientX, y: e.clientY, blocks: picked, lane: null, atMs: msAtClientX(e.clientX), clicked: block });
-  }, [lockedIds, selected, tracks, setSelected, withLinked, msAtClientX]);
+  }, [lockedIds, allBlocks, setSelected, withLinked, msAtClientX]);
 
   const openLaneMenu = React.useCallback((e: React.MouseEvent, lane: string | null) => {
     e.preventDefault();
@@ -3096,7 +3128,6 @@ export const Timeline = React.memo(function Timeline({
    * A press on the ruler or the tracks focuses the timeline, so its keys (←/→ a frame, ⇧ a second) work after a click, not only
    * after Tab. After the press: the browser's own mousedown would move focus back to the page. Not from a text field.
    */
-  const seekRef = React.useRef<HTMLDivElement | null>(null);
   const focusTimeline = React.useCallback((e: React.PointerEvent) => {
     if (e.button !== 0 || isTypingTarget(e.target)) return;
     /* a press in something portaled out of the timeline (a marker's card) is not on it; a marker's pin opens its card,
@@ -3863,9 +3894,14 @@ export const Timeline = React.memo(function Timeline({
     if (!assetHint?.ghosts.has(id)) return null;
     return assetHint.ghosts.get(id) ?? { startMs: 0, endMs: 0, gone: true };
   }, [drag.placedOf, assetHint]);
-  const clipElements = React.useMemo(() => new Map<string, { pose: string; node: React.ReactElement<React.HTMLAttributes<HTMLDivElement>> }>(), [
+  /* A single arriving poster or thumbnail changes the pictures of its own clip. Keep the other
+     visible clips, their handlers and waveforms even when the parent hands down a new index. */
+  const clipElements = React.useMemo(() => new Map<string, {
+    pose: string; strip: ReadonlyMap<number, string> | undefined; poster: string | undefined;
+    node: React.ReactElement<React.HTMLAttributes<HTMLDivElement>>;
+  }>(), [
     tracks, pxPerMs, waveUrl, mode, msAtClientX, bladeAtClientX, bladeAllAtClientX, hideBlade, onSplit,
-    clipThumbs, posters, mediaTrouble, failedPages, t, openBlockMenu, onEditBlocks, collapseIfClick, selectOne, setSelected,
+    t, openBlockMenu, onEditBlocks, collapseIfClick, selectOne, setSelected,
     drag.start, drag.can, withLinked, runSplit, pickForTrim, startFade, startVolume, startKey, startKeyLine, onEditOps,
   ]);
   const movingClips = drag.preview?.mode === 'move' && !drag.preview.landed;
@@ -3959,13 +3995,18 @@ export const Timeline = React.memo(function Timeline({
             /* the thumbnail window, cut to this clip: clips outside it get the same numbers and do not rebuild */
             const blockLeft = startMs * pxPerMs;
             const blockW = (endMs - startMs) * pxPerMs;
-            const overHeads = movingClips && (floating || drag.preview?.following?.has(block.id)) && blockLeft < floatingScrollLeft;
+            /* Keep the cache key false for stationary clips, even when a move has no following map. */
+            const overHeads = movingClips && blockLeft < floatingScrollLeft && (floating || Boolean(drag.preview?.following?.has(block.id)));
             const winFrom = overHeads ? 0 : Math.max(0, Math.min(blockW, thumbWindow.from - blockLeft));
             const winTo = Math.max(0, Math.min(blockW, thumbWindow.to - blockLeft));
             /* clips more than a screen out of view, or on a row far from it, are not drawn, except those in hand,
                moving or selected */
             const far = !near || (view.width > 0 && (blockLeft + blockW < thumbWindow.from || blockLeft > thumbWindow.to));
-            if (far && !lifting && !live && !picked) return null;
+            if (far && !lifting && !live && !picked) {
+              // Do not retain old strips after their clips leave the overscan window.
+              clipElements.delete(block.id);
+              return null;
+            }
             /* `length`: the clip has no length (see TimelineBlock.noLength), and the film cannot be drawn until it has */
             const trouble = block.noLength ? 'length' : block.src ? mediaTrouble?.get(block.src) : undefined;
             /* a page that could not be drawn: why, in its title and on it */
@@ -4003,8 +4044,12 @@ export const Timeline = React.memo(function Timeline({
                information. 1 px narrower: clips end to end must read as two; the gap is on the right so the start
                still lines up with the ruler */
             const left = Math.round(startMs * pxPerMs);
+            const strip = clipThumbs.get(clipThumbId(block));
+            const poster = block.src ? posters?.[block.src] : undefined;
             const cached = clipElements.get(block.id);
-            if (cached?.pose === pose) return overHeads ? floatOverHeads(cached.node, left, laneIndex) : cached.node;
+            if (cached?.pose === pose && cached.poster === poster && sameClipThumbs(cached.strip, strip)) {
+              return overHeads ? floatOverHeads(cached.node, left, laneIndex) : cached.node;
+            }
             const width = Math.max(2, Math.round(endMs * pxPerMs) - left - 1);
             /* a line of the library's words (a row of them, or one among other clips): drawn as a caption track is, its
                words, no pictures */
@@ -4017,8 +4062,6 @@ export const Timeline = React.memo(function Timeline({
             const color = block.label ? labelColor(block.label) : textRow ? 'var(--clip-text)' : sticker ? 'var(--clip-sticker)' : laid ? `var(--clip-${laid})`
               : block.kind === 'video' && block.src && filmSrcIsStill(block.src) ? 'var(--clip-image)' : block.color ?? KIND_COLOR[block.kind];
             const able = drag.can(block);
-            const strip = clipThumbs.get(clipThumbId(block));
-            const poster = block.src ? posters?.[block.src] : undefined;
             const trimFromMs = block.inMs ?? Math.round((block.anchor?.trimFrom ?? 0) * 1000);
             /* thumbnails are keyed by the source's ms: a sped-up clip covers `speed` times as much source as film */
             const ownSpeed = block.speed && block.speed > 0 ? block.speed : 1;
@@ -4191,9 +4234,9 @@ export const Timeline = React.memo(function Timeline({
                   if (able.move) drag.start(e, block, 'move', inGroup ? current : own);
                 }}
                 onContextMenu={(e) => openBlockMenu(e, block)}
-                onPointerEnter={() => { hoverBlockRef.current?.(block); setPointedBlock(block.id); }}
+                onPointerEnter={() => { if (!scrubCleanup.current) { hoverBlockRef.current?.(block); setPointedBlock(block.id); } }}
                 /* after a box or a drag the pointer may already be on it: the next move says so */
-                onPointerMove={() => setPointedBlock(block.id)}
+                onPointerMove={() => { if (!scrubCleanup.current) setPointedBlock(block.id); }}
                 onPointerLeave={() => { hoverBlockRef.current?.(null); setPointedBlock((id) => (id === block.id ? null : id)); }}
               >
                 {compact ? null : (
@@ -4537,7 +4580,7 @@ export const Timeline = React.memo(function Timeline({
                 ) : null}
               </div>
             );
-            clipElements.set(block.id, { pose, node });
+            clipElements.set(block.id, { pose, strip, poster, node });
             return overHeads ? floatOverHeads(node, left, laneIndex) : node;
           })}
         {/* something of the Library tried on the film: where it would go */}
@@ -4838,8 +4881,10 @@ export const Timeline = React.memo(function Timeline({
   /* the commands keys bound outside call (see TimelineProps.commandsRef) */
   React.useEffect(() => {
     if (!commandsRef) return undefined;
-    const all = () => tracks.flatMap((tr) => tr.blocks);
-    const picked = () => all().filter((b) => selectedRef.current.includes(b.id));
+    const picked = () => {
+      const ids = new Set(selectedRef.current);
+      return allBlocks.filter((b) => ids.has(b.id));
+    };
     commandsRef.current = {
       rippleTrimStart: () => rippleTrimToPlayhead('start'),
       rippleTrimEnd: () => rippleTrimToPlayhead('end'),
@@ -4853,13 +4898,16 @@ export const Timeline = React.memo(function Timeline({
       toggleSkimming,
       takeSkim,
       split: () => {
-        const atMs = timeMsRef.current;
+        const atMs = activeSkim() ?? timeMsRef.current;
         const found = splitTargets(tracks, selectedRef.current, atMs, targetLaneRef.current);
         /* the clips linked to them too (runSplit leaves out those the playhead is not inside) */
         const ids = new Set(withLinked(found.map((b) => b.id)));
-        if (found.length) void runSplit(all().filter((b) => ids.has(b.id)), atMs);
+        if (found.length) void runSplit(allBlocks.filter((b) => ids.has(b.id)), atMs);
       },
-      splitAll: () => { void runSplit(splitAllTargets(tracks, timeMsRef.current), timeMsRef.current); },
+      splitAll: () => {
+        const atMs = activeSkim() ?? timeMsRef.current;
+        void runSplit(splitAllTargets(tracks, atMs), atMs);
+      },
       cut: () => {
         const clips = picked().filter((b) => b.loc);
         if (!clips.length) return;
@@ -4903,7 +4951,7 @@ export const Timeline = React.memo(function Timeline({
       },
     };
     return () => { commandsRef.current = null; };
-  }, [commandsRef, tracks, selectSide, rippleTrimToPlayhead, closeGap, linkBlocks, unlinkBlocks, togglePref, toggleSkimming, takeSkim, withLinked, setSelected, runSplit, onCopy, magnetRemove, runPlan, zoomToStable, onEditOps, t]);
+  }, [commandsRef, tracks, allBlocks, selectSide, rippleTrimToPlayhead, closeGap, linkBlocks, unlinkBlocks, togglePref, toggleSkimming, activeSkim, takeSkim, withLinked, setSelected, runSplit, onCopy, magnetRemove, runPlan, zoomToStable, onEditOps, t]);
 
   /** A fade's entry for a clip's edge: put there at its default length, in one step. */
   const transitionEntries = React.useCallback((cut: CutRef, kinds: readonly TransitionKind[]): ContextMenuEntry[] => kinds.map((kind) => ({
@@ -5773,7 +5821,7 @@ export const Timeline = React.memo(function Timeline({
             {beyond ? (
               <>
                 <div className="absolute inset-y-0 left-0 border-l border-dashed" style={{ borderColor: 'var(--tl-playhead)' }} />
-                <span data-zoom-keep="" className="absolute top-0 whitespace-nowrap rounded bg-[var(--bg-raised)] px-1 py-0.5 font-mono text-[11px] tabular-nums text-[var(--tl-playhead)]"
+                <span ref={tailLabel} data-zoom-keep="" className="absolute top-0 whitespace-nowrap rounded bg-[var(--bg-raised)] px-1 py-0.5 font-mono text-[11px] tabular-nums text-[var(--tl-playhead)]"
                   style={playheadX - scrollLeft > laneW / 2 ? { right: 9 } : { left: 9 }}>
                   {formatTimecode(rulerMs)}
                 </span>
@@ -5802,7 +5850,9 @@ export const Timeline = React.memo(function Timeline({
         <div aria-hidden className="pointer-events-none absolute z-[34] overflow-hidden"
           style={{ left: headW, right: 0, top: TOOLBAR_H, bottom: H_SCROLL_H }}>
           <div ref={skimLine} data-timeline-skimmer="" className="absolute inset-y-0 w-px bg-[var(--accent)]" style={{ display: 'none' }}>
-            <span ref={skimLabel} className="absolute left-1 top-0 rounded bg-[var(--bg-raised)] px-1 py-0.5 font-mono text-[10px] tabular-nums text-[var(--accent)]" />
+            {/* over the ruler with the refer key held, the moment a click would refer is drawn there: its time is read, not this one */}
+            <span ref={skimLabel} className="absolute left-1 top-0 rounded bg-[var(--bg-raised)] px-1 py-0.5 font-mono text-[10px] tabular-nums text-[var(--accent)]"
+              style={rulerHoverMs != null ? { visibility: 'hidden' } : undefined} />
           </div>
         </div>
       ) : null}

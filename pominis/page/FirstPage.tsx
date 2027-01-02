@@ -31,6 +31,10 @@ import { NARROW, useNarrow } from './Phone.tsx';
 import { firstThere } from './home/first.ts';
 import { assetsWord } from './home/Bar.tsx';
 import { Idea, bringThem, said as saidIn, whoWas, type IdeaBox } from './home/Idea.tsx';
+import { VoiceButton, voicePlaceholder } from '../../apps/desktop/chat/src/components/VoiceButton.tsx';
+import { VoiceRow } from '../../apps/desktop/chat/src/components/VoiceRow.tsx';
+import { useT as useChatT } from '../../apps/desktop/chat/src/i18n/index.ts';
+import { isSpeaking, useSpoken } from '../../apps/desktop/chat/src/lib/voice.ts';
 import { handed as picked } from './home/handed.ts';
 import { onHanded } from '../../packages/openfilm/studio/ui/src/lib/chat-hand.ts';
 import { subjectOf } from './home/things.ts';
@@ -735,7 +739,18 @@ export function FirstPage({
   );
   /* words go along to the other way, and come from there; whoever was picked with "@" stays with the story */
   useBox('story', who.length || script || after ? '' : text, write);
-  const hint = after ? say.nextHint : asks === 'script' ? say.scriptHint : say.hint;
+  /* on a telephone one line holds no more */
+  const brief = {
+    zh: '描述你的故事',
+    en: 'Describe your story',
+    ja: 'ストーリーを書いてください',
+    ko: '이야기를 적어 주세요',
+    es: 'Describe tu historia',
+  };
+  /* said instead of typed, as in OpenFilm's own boxes */
+  const voice = useSpoken(box, text, () => form.current?.requestSubmit());
+  const chatT = useChatT();
+  const hint = after ? say.nextHint : asks === 'script' ? say.scriptHint : narrow ? by(brief) : say.hint;
   const paid = go && !handed && !busy && !waits && (script || after || text.trim());
   return (
     <div ref={root} className="pmh" data-testid="first-page">
@@ -782,7 +797,7 @@ export function FirstPage({
                 ) : null}
               </div>
             ) : null}
-            <div data-home-layout="">
+            <div data-home-layout="" data-speaking={isSpeaking(voice) || undefined}>
               <div data-home-input="">
                 <Idea
                   ref={box}
@@ -790,7 +805,7 @@ export function FirstPage({
                   who={who}
                   disabled={busy}
                   label={after ? say.nextTitle(after.number) : say.title}
-                  hint={hint}
+                  hint={voicePlaceholder(voice, chatT) ?? hint}
                   signIn={guest() ? (mine) => signIn(MINE, { mine, pictures }) : null}
                   onChange={(now, picked) => {
                     setText(now);
@@ -841,22 +856,25 @@ export function FirstPage({
                   ]}
                 />
                 {paid ? <Cost sum={go.amount} currency={go.currency} most /> : null}
-                <button
-                  type="submit"
-                  data-home-send=""
-                  className="pmh-send"
-                  disabled={busy || waits || (!script && !after && !text.trim())}
-                  data-testid="first-go"
-                  aria-label={busy || waits ? say.going : say.go}
-                  title={handed && go?.currency === 'credits' && text.trim() ? say.most(go.amount) : say.go}
-                >
-                  {busy || waits ? (
-                    <Loader2 size={18} className="animate-spin" aria-hidden />
-                  ) : (
-                    <ArrowUp size={19} strokeWidth={2.1} aria-hidden />
-                  )}
-                </button>
+                <VoiceButton voice={voice} round>
+                  <button
+                    type="submit"
+                    data-home-send=""
+                    className="pmh-send"
+                    disabled={busy || waits || (!script && !after && !text.trim())}
+                    data-testid="first-go"
+                    aria-label={busy || waits ? say.going : say.go}
+                    title={handed && go?.currency === 'credits' && text.trim() ? say.most(go.amount) : say.go}
+                  >
+                    {busy || waits ? (
+                      <Loader2 size={18} className="animate-spin" aria-hidden />
+                    ) : (
+                      <ArrowUp size={19} strokeWidth={2.1} aria-hidden />
+                    )}
+                  </button>
+                </VoiceButton>
               </div>
+              {isSpeaking(voice) ? <VoiceRow voice={voice} round /> : null}
             </div>
           </div>
         </div>

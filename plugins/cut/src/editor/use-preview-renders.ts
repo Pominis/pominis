@@ -12,8 +12,8 @@ const chunks = (ranges: [number, number][]) => ranges.flatMap(([a, b]) => {
   for (let start = a; start < b - .000001 && result.length < 1000; start += 4) result.push([start, Math.min(b, start + 4)]);
   return result;
 });
-export function usePreviewRenders({ projectId, folder, fps, playing, on, film, files, preview, duration: filmDuration }: {
-  projectId: string; folder: string; fps: number; playing: boolean; on: boolean; film: unknown; files: unknown; preview: RefObject<PreviewHandle | null>; duration?: number;
+export function usePreviewRenders({ projectId, folder, fps, playing, on, lowMemory, film, files, preview, duration: filmDuration }: {
+  projectId: string; folder: string; fps: number; playing: boolean; on: boolean; lowMemory: boolean; film: unknown; files: unknown; preview: RefObject<PreviewHandle | null>; duration?: number;
 }) {
   const end = useRef(filmDuration); end.current = filmDuration;
   const [editing, setEditing] = useState(false);
@@ -33,44 +33,73 @@ export function usePreviewRenders({ projectId, folder, fps, playing, on, film, f
     for (const [a] of report.detailSpans ?? []) { if (!rendered.some((r) => a >= r.a && a < r.b)) addHeat(heat.current, [[a, 20, 20]]); }
     const next = lateNow(); setLate((old) => sameStretches(old, next) ? old : next);
   }, []);
+  useEffect(() => { revision.current++; setMade([]); }, [film, files]);
   useEffect(() => {
     heat.current = new Map(); known.current = []; stopped.current = false; setLate([]); setMade([]); setError(false);
     if (!(fps > 0)) return;
-    let alive = true;
-    void fetch(`${endpoint}?fps=${fps}`).then((r) => r.ok ? r.json() : null).then((answer) => {
-      if (!alive || !answer?.late?.length) return;
-      known.current = answer.late; setLate(lateNow()); setMade(answer.ranges ?? []);
-    }).catch(() => {});
-    return () => { alive = false; };
-  }, [endpoint, fps]);
-  useEffect(() => { revision.current++; setMade([]); }, [film, files]);
-  useEffect(() => {
-    let timer = 0, on = false;
-    const idle = () => { window.clearTimeout(timer); timer = window.setTimeout(() => { on = false; setEditing(false); }, 1200); };
-    const active = () => { if (!on) { on = true; setEditing(true); } idle(); };
-    window.addEventListener('pointerdown', active, true); window.addEventListener('pointerup', idle, true);
-    window.addEventListener('keydown', active, true); window.addEventListener('wheel', active, true);
-    return () => { window.clearTimeout(timer); window.removeEventListener('pointerdown', active, true); window.removeEventListener('pointerup', idle, true); window.removeEventListener('keydown', active, true); window.removeEventListener('wheel', active, true); };
-  }, []);
-  useEffect(() => { if (!on || playing || editing) void command('pause').catch(() => setError(true)); }, [on, playing, editing, command]);
-  useEffect(() => {
-    if (!on || !late.length || !(fps > 0) || stopped.current) return;
-    let alive = true, timer = 0;
     const version = revision.current;
+    const request = new AbortController();
+    void fetch(`${endpoint}?fps=${fps}`, { signal: request.signal }).then((r) => r.ok ? r.json() : null).then((answer) => {
+      if (request.signal.aborted || stopped.current || !answer?.late?.length) return;
+      known.current = joinStretches([...known.current, ...answer.late]);
+      setLate(lateNow());
+      if (version === revision.current) setMade(answer.ranges ?? []);
+    }).catch(() => {});
+    return () => request.abort();
+  }, [endpoint, fps]);
+  /* Most films have no detailed preview work. Do not redraw the editor on every gesture just to pause
+     an empty render queue. */
+  const hasWork = late.length > 0;
+  useEffect(() => {
+    if (!on || lowMemory || !hasWork) { setEditing(false); return; }
+    let timer = 0, busy = false;
+    const idle = () => { window.clearTimeout(timer); timer = window.setTimeout(() => { busy = false; setEditing(false); }, 1200); };
+    const active = () => { if (!busy) { busy = true; setEditing(true); } idle(); };
+    /* A drag can last much longer than the idle delay. Ordinary hover must not keep aborting renders. */
+    const drag = (event: PointerEvent) => { if (event.buttons) active(); };
+    window.addEventListener('pointerdown', active, true); window.addEventListener('pointerup', idle, true);
+    window.addEventListener('pointermove', drag, true);
+    window.addEventListener('keydown', active, true); window.addEventListener('wheel', active, true);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pointerdown', active, true); window.removeEventListener('pointerup', idle, true);
+      window.removeEventListener('pointermove', drag, true);
+      window.removeEventListener('keydown', active, true); window.removeEventListener('wheel', active, true);
+    };
+  }, [on, lowMemory, hasWork]);
+  const paused = !on || lowMemory || (hasWork && (playing || editing));
+  useEffect(() => { if (paused) void command('pause').catch(() => setError(true)); }, [paused, command]);
+  useEffect(() => {
+    /* pause already stopped the worker. Sending ranges too would synchronously fingerprint the whole
+       project in Studio, even with scheduling disabled. Revalidate them once editing and playback stop. */
+    if (paused || !late.length || !(fps > 0) || stopped.current) return;
+    let timer = 0;
+    const request = new AbortController();
+    const version = revision.current;
+    // The first request after any edit or file event always checks the full project. Only subsequent
+    // polls of the same work can report progress without walking the project folder again.
+    let pending: string[] | undefined;
     const ask = async () => {
       try {
-        const response = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ranges: late, fps, playing: playing || editing }) });
+        const response = await fetch(endpoint, { method: 'POST', signal: request.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ranges: late, fps, pending }) });
         if (!response.ok) throw new Error();
-        const answer = await response.json();
-        if (!alive || version !== revision.current) return;
-        setMade(answer.ranges ?? []); setError(false);
-        /* while it plays (or is edited) nothing is rendered, so nothing changes: asked again once it stops */
-        if (!(playing || editing) && answer.ranges?.some((r: MadePreview) => r.state === 'waiting' || r.state === 'making')) timer = window.setTimeout(() => void ask(), 800);
-      } catch { if (alive) setError(true); }
+        const answer: { ranges?: MadePreview[]; progress?: Pick<MadePreview, 'key' | 'state' | 'ratio'>[] } = await response.json();
+        if (request.signal.aborted || version !== revision.current) return;
+        if (answer.progress) {
+          const progress = new Map(answer.progress.map((r) => [r.key, r]));
+          setMade((old) => old.map((r) => ({ ...r, ...progress.get(r.key) })));
+        } else {
+          const ranges: MadePreview[] = answer.ranges ?? [];
+          setMade(ranges);
+          pending = ranges.filter((r) => r.state === 'waiting' || r.state === 'making').map((r) => r.key);
+        }
+        setError(false);
+        if (pending?.length) timer = window.setTimeout(() => void ask(), 800);
+      } catch { if (!request.signal.aborted) setError(true); }
     };
-    timer = window.setTimeout(() => void ask(), playing || editing ? 0 : 1200);
-    return () => { alive = false; window.clearTimeout(timer); };
-  }, [on, late, fps, playing, editing, endpoint, film, files]);
+    timer = window.setTimeout(() => void ask(), 1200);
+    return () => { request.abort(); window.clearTimeout(timer); };
+  }, [paused, late, fps, endpoint, film, files]);
   const request = useCallback((ranges: [number, number][]) => {
     stopped.current = false; void command('retry').catch(() => {}); known.current = joinStretches([...known.current, ...ranges]); setLate(lateNow()); setError(false);
   }, [command]);
@@ -84,6 +113,6 @@ export function usePreviewRenders({ projectId, folder, fps, playing, on, film, f
   const total = made.length || late.length, ready = made.filter((r) => r.state === 'ready').length;
   const duration = made.reduce((n, r) => n + r.b - r.a, 0);
   const progress = duration ? made.reduce((n, r) => n + (r.b - r.a) * (r.state === 'ready' ? 1 : r.ratio ?? 0), 0) / duration : 0;
-  const phase: PreviewRenderControl['phase'] = error || made.some((r) => r.state === 'failed') ? 'failed' : total && ready === total ? 'ready' : (playing || editing) && total ? 'paused' : made.some((r) => r.state === 'making') ? 'making' : total ? 'waiting' : 'idle';
+  const phase: PreviewRenderControl['phase'] = error || made.some((r) => r.state === 'failed') ? 'failed' : total && ready === total ? 'ready' : (playing || editing || lowMemory) && total ? 'paused' : made.some((r) => r.state === 'making') ? 'making' : total ? 'waiting' : 'idle';
   return { onPlayed, request, cancel: () => stop(false), clear: () => stop(true), phase, progress, ready, total, made, error: made.find((r) => r.reason)?.reason };
 }

@@ -22,6 +22,12 @@ import { OUT } from '../out.mjs';
 /** Under the film's name: `/-/work/…` (the door hands it here, ../out.mjs). */
 export const AT = '/-/work/';
 const SILENT_MS = 25_000; // a tab that works says something every second or two; a computer that slept is asked again when it wakes
+/**
+ * So long an assistant that wants to look at a page waits for somebody who sits before the Studio: since it was closed, and since it went behind another
+ * window. Then it goes on without looking: who has written down an idea and left finds a story, and no assistant that stood still the whole time.
+ */
+const PATIENCE = { closed: 60_000, behind: 180_000 };
+const NOT_LOOKED = 'Nobody sits before the Studio, so nothing can be looked at now. Go on without looking; look when they are back.';
 const MADE = new URL('../draw/made.js', import.meta.url);
 const TYPES = {
   '.mp4': 'video/mp4',
@@ -51,7 +57,7 @@ const EXACT = `<script>(()=>{const top=new URL(location.href).searchParams.has('
 /** In a page that is photographed: it is the outermost, as it would be in a window of its own, and what goes wrong in it is said to the frame around it. */
 const LISTENS = `(()=>{const outer=parent,up=(said)=>outer.postMessage({source:'pominis-look',said},'*');if(!window.frameElement?.hasAttribute('data-page'))return;Object.defineProperty(window,'parent',{configurable:true,get:()=>window});addEventListener('error',(e)=>{if(e.message)up({kind:'error',text:e.message})});addEventListener('unhandledrejection',(e)=>up({kind:'error',text:String(e.reason?.message??e.reason)}));const say=console.error;console.error=(...a)=>{up({kind:'console',type:'error',text:a.map(String).join(' ')});say.apply(console,a)}})()`;
 
-export function openDesk({ port, secret, log = () => {}, wake = () => {}, anybody = () => true }) {
+export function openDesk({ port, secret, log = () => {}, wake = () => {}, anybody = () => true, patience = PATIENCE }) {
   /** @type {any[]} */
   const works = [];
   const taken = new Map();
@@ -95,15 +101,25 @@ export function openDesk({ port, secret, log = () => {}, wake = () => {}, anybod
         (Date.now() - one.at < 90_000 || [...taken.values()].some((work) => work.tab === id)) && needs.every((need) => one.can[need]),
     );
   let there = Date.now();
+  /** When a tab that can show a page was last in front, or had one to show. */
+  let sat = Date.now();
+  const sits = () =>
+    anybody() &&
+    ([...hands.values()].some((one) => one.can.look && one.seen && !one.away && Date.now() - one.at < 20_000) ||
+      [...taken.values()].some((work) => work.kind === 'look'));
+  const leftAlone = () => Date.now() - sat > (present(['look']) ? patience.behind : patience.closed);
   const watch = setInterval(() => {
     /* a tab in the background hardly speaks, and need not: what it has begun stays its own until it is closed */
     for (const work of taken.values())
       if (Date.now() - work.heard > SILENT_MS && !hands.get(work.tab)?.away) back(work, 'its tab is silent');
     if (present()) there = Date.now();
+    if (sits()) sat = Date.now();
     /* small things need not wait for somebody to open the Studio: whoever asked may do them another way (tools.mjs) */
     for (const work of [...works])
       if (work.small && !work.id && Date.now() - work.laid > 5000 && !present(work.needs))
         end(work, { failed: 'nobody has the Studio open', code: 'nobody' });
+      else if (work.kind === 'look' && !work.id && Date.now() - work.laid > 5000 && leftAlone())
+        end(work, { failed: NOT_LOOKED, code: 'nobody' });
       else if (Date.now() - (work.said ?? work.laid) > 20_000) {
         /* a line that says nothing for five minutes is cut: whoever waits for a tab waits as long as it takes */
         work.said = Date.now();
@@ -171,7 +187,14 @@ export function openDesk({ port, secret, log = () => {}, wake = () => {}, anybod
     } catch {
       /* no word of ours */
     }
-    if (what?.take) hands.set(tab.id, { ...hands.get(tab.id), at: Date.now(), can: { ...hands.get(tab.id)?.can, ...what.can } });
+    if (what?.take)
+      hands.set(tab.id, {
+        ...hands.get(tab.id),
+        at: Date.now(),
+        can: { ...hands.get(tab.id)?.can, ...what.can },
+        seen: what.seen !== false,
+      });
+    if (sits()) sat = Date.now();
     if (typeof what?.away === 'boolean') {
       hands.set(tab.id, { can: {}, ...hands.get(tab.id), at: Date.now(), away: what.away });
       for (const work of taken.values()) if (work.tab === tab.id) work.heard = Date.now();

@@ -1,6 +1,6 @@
 # Changes to OpenFilm's files
 
-Pominis Studio is a modified version of [OpenFilm](https://github.com/openfilm/openfilm) (MIT): release 0.6.1 plus 12 commits (c3270bc3, 2026-12-30). Most of our work is in files of our own. This page lists every file of OpenFilm's that we changed, and why. How a newer release is merged: [README.md](README.md#taking-a-newer-openfilm).
+Pominis Studio is a modified version of [OpenFilm](https://github.com/openfilm/openfilm) (MIT): release 1.0.0 (e5d80d05, 2027-01-01). Most of our work is in files of our own. This page lists every file of OpenFilm's that we changed, and why. How a newer release is merged: [README.md](README.md#taking-a-newer-openfilm).
 
 ## Changed lines: 60 places in 20 files
 
@@ -15,7 +15,6 @@ Each place is marked `pominis:`; `git grep "pominis:" -- packages apps plugins/c
 | `apps/desktop/src/pi-steady-prompt.test.mjs` | import, one assertion | The test of the system prompt expects our guidance after OpenFilm's. |
 | `packages/openfilm/src/browser.mjs` | `launch` | Online, a page is captured in the user's own tab instead of a Chromium on the server (`pominis/web/tab/browser.mjs`). Nothing changes on your own computer. |
 | `packages/openfilm/studio/server/community-share.mjs` | `entryComments` | Comments are requested with the account's key, because only viewers who have reached an ending may read them. |
-| `packages/openfilm/studio/server/agent-files.mjs`, its test, and `fetch-repo.mjs`, `fetch-hosted.mjs` where they use it | from OpenFilm 0.6.3 | A project fetched from GitHub or from the community brings no files that tell an assistant what to do. |
 | `packages/openfilm/studio/server/fetch-repo.mjs` | `fetchHostedStory` | "Remix" opens a story, which is a single file (`pominis/community/bring.mjs`). |
 | `packages/openfilm/studio/server/get.mjs` | `RESUMABLE` | The page no longer offers to collect an OpenRouter picture after a failure: there is no job to collect. |
 | | `quoteGet` | Passes on what the service says beside a price. |
@@ -42,7 +41,7 @@ Each place is marked `pominis:`; `git grep "pominis:" -- packages apps plugins/c
 | | last line, on `AUTH` | Requests no longer name OpenFilm as the caller. |
 | `plugins/openrouter/openrouter.test.mjs` | one assertion | Expects a model that the list above adds. |
 
-`plugins/openrouter/plugin.json` repeats the added models; OpenFilm's `scripts/service-plugins.mjs --write` generates it from the code. JSON has no comments, so it is not marked. `pnpm-lock.yaml` has entries for our two plugins.
+`plugins/openrouter/plugin.json` repeats the added models; OpenFilm's `scripts/service-plugins.mjs --write` generates it from the code. JSON has no comments, so it is not marked. `pnpm-lock.yaml` has entries for our two plugins. `apps/desktop/package.json` and the lock file still name `@anthropic-ai/sandbox-runtime`, which OpenFilm took out with 0.6.2 (see the box, below).
 
 ## Other files
 
@@ -59,6 +58,10 @@ OpenFilm's page, server and desktop app are also adapted while they are built or
 - `pominis/app/names.mjs`: our name in place of OpenFilm's where the Studio speaks of itself. Authors, licences and links keep theirs.
 
 The build stops when a rule no longer matches.
+
+**The box around our own assistant.** In OpenFilm 0.6.1 the built-in assistant ran its commands in a sandbox of the system; since 0.6.2 it "works with full access", as the person's own Claude Code or Codex does. Ours stays in its box on the person's own computer: a command sees the project, the system and the doors of its conversation, no other file, no other address and no key. The code is in `pominis/web/box/` (from OpenFilm 0.6.1, MIT), six rules in `pominis/app/names.mjs` put it into `pi-agent.mjs`, and `pominis/dev/test.sh box` tests it against the real sandbox. Online, the whole Studio is in a container.
+
+**Left out.** What needs OpenFilm's own service and its accounts: the New Year festival with its prizes, wishes and private screenings (OpenFilm's own build switch, which stays off), and its badges (`pominis/page/noAwards.tsx`; nothing is counted for them).
 
 ## Candidates for OpenFilm
 

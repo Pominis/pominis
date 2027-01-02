@@ -3,8 +3,9 @@
  * Place keys drive the same tabs, file locations and deep links everywhere.
  */
 import * as React from 'react';
+import { openInAssets } from '@/lib/library-reveal';
 import {
-  ArrowLeft, FolderX, Shapes, FileQuestion, Hash, Layers, Plus, Sparkles, Star, Trash2, Upload, X, PanelLeft, PanelRight, Info, FolderOpen, MoreHorizontal,
+  ArrowLeft, FolderX, Shapes, FileQuestion, Hash, Layers, Plus, Sparkles, Star, Trash2, Upload, X, PanelLeft, PanelRight, FolderOpen, MoreHorizontal,
 } from 'lucide-react';
 import { useLanguage, useT } from '@/i18n';
 import { studioHost } from '@/lib/host';
@@ -12,7 +13,7 @@ import { useCurrentAccount } from '@/lib/community-profiles';
 import { libraryMeta, matchesRule, useProjectAssets, useLibraryShelf, type LibraryRule } from '@/lib/library-meta';
 import { relOf, useLibraryPlaces } from '@/lib/library-places';
 import { inOwnPacks, inOwnPacksRel, OWN_KINDS, OWN_PACKS } from '@/lib/own-packs';
-import { openPlugins } from '@/lib/plugins-window';
+import { browseMaterials, browsePlugins, browseTools } from '@/lib/plugins-window';
 import { readResourceView, RESOURCE_VIEW_KEY, type ResourceView } from '@/lib/resource-center';
 import { importIntoSaved, pickFromComputer, refreshSaved, SAVED, savedActions, savedSources, starSaved, useSavedListing, useStarredSaved } from '@/lib/saved';
 import { sideHistory } from '@/lib/side-history';
@@ -25,12 +26,12 @@ import { mediaImportError, mediaPickerTitle, type ImportMode } from './media-imp
 import { Toast, useToast } from './Toast';
 import { MEDIA_SORTS, MediaPool, type ImportProgress, type MediaPoolCommands, type MediaSort } from './MediaPool';
 import { FileReview, type Review } from './library/FileReview';
+import { RightSidebarToggle } from './library-page/RightSidebarToggle';
 import { FileTags } from './library/FileTags';
 import { LibraryFileNav } from './library/LibraryFileNav';
 import { collectionItems, AutoOpen, LibraryInspector, takeIntoProject } from './library/LibraryInspector';
 import { byOpenFilm, makerName, nameOf, toggleFavorite, useLibraryFavorites, useLibraryIndex } from '@/lib/library';
 import { LibraryDrawer, type LibraryActions } from './library/LibraryDrawer';
-import { openInAssets } from './library/LibraryKind';
 import { LibraryTabs } from './library/LibraryTabs';
 import { PluginsPane } from './library/LazyPluginsPane';
 import { api } from '@/api';
@@ -564,7 +565,7 @@ export function LibraryPage({ projectId, docked, home }: LibraryProps) {
         setBarMenu({ x: r.left, y: r.bottom, items: collectionItems(shelf, chosen.map(f => f.path), t('desktopNavigation.libNewCollectionName'), madeCollection) });
       })}
       {command('tag', <Hash size={16} />, t('desktopNavigation.libAddTags'), false, () => { keepDetails(true); setTagFocus(n => n + 1); })}
-      {command('info', <Info size={16} />, t('desktopNavigation.libDetailsPane'), false, () => keepDetails(!detailsOn))}
+      <RightSidebarToggle className="files-command" data-files-command="info" open={detailsOn} onClick={() => keepDetails(!detailsOn)} />
       {command('actions', <MoreHorizontal size={17} />, t('desktopNavigation.libCommands'), false, el => {
         const r = el.getBoundingClientRect();
         setBarMenu({ x: r.left, y: r.bottom, items: fileMenu(chosen).slice(1) });
@@ -607,7 +608,7 @@ export function LibraryPage({ projectId, docked, home }: LibraryProps) {
               /* Assets' kinds (every one but the voices): New asset pack the main thing, Get from the Community beside it */
               const makes = Boolean(kindSpot && (OWN_KINDS as readonly string[]).includes(kindSpot.cat));
               return <>
-                <button type="button" className={makes ? 'side-page-quiet' : 'side-page-primary'} onClick={() => openPlugins(!kindSpot || kindSpot.cat === 'voice' ? { line: 'assets' } : { line: `kind:${kindSpot.cat}` as `kind:${'sound'}` })}>
+                <button type="button" className={makes ? 'side-page-quiet' : 'side-page-primary'} onClick={() => browseMaterials(kindSpot && kindSpot.cat !== 'voice' ? kindSpot.cat : 'media')}>
                   <Shapes size={15} strokeWidth={1.8} aria-hidden />{t('assetDrawer.getMore')}
                 </button>
                 {makes ? <button type="button" className="side-page-primary" data-library-new-pack="" onClick={() => newPack.current?.()}><Plus size={15} strokeWidth={2} aria-hidden />{t('assetDrawer.newPack')}</button> : null}
@@ -620,7 +621,7 @@ export function LibraryPage({ projectId, docked, home }: LibraryProps) {
                   <Upload size={14} strokeWidth={2.2} aria-hidden />{t('assetDrawer.importAny')}
                 </button>
               ) : null}
-              <button type="button" className="side-page-primary" onClick={() => openPlugins(toolSort === 'skills' ? { line: 'skills' } : { line: 'plugins', sub: toolSort })}>
+              <button type="button" className="side-page-primary" onClick={() => toolSort === 'skills' ? browseTools('skills') : toolSort === 'connectors' ? browseTools('connectors') : browsePlugins()}>
                 <Shapes size={15} strokeWidth={1.8} aria-hidden />{t(toolSort === 'skills' ? 'libraryPage.communitySkills' : 'assetDrawer.getMore')}
               </button>
             </> : null} />}
@@ -631,24 +632,20 @@ export function LibraryPage({ projectId, docked, home }: LibraryProps) {
                 <LibraryDrawer key={spot} only={kindSpot.cat} browse={!docked} newPackRef={newPack}
                   initialPack={packGroup} onView={(list, at) => setViewing({ list, at })}
                   onPicked={(item) => { setAssetShown({ kind: 'item', item }); opened_(true); }}
-                  searchEnd={kindSpot.cat === 'voice' ? null : (
-                    <Tooltip label={t('desktopNavigation.libDetailsPane')} side="bottom">
-                      <button type="button" className="files-details-toggle library-drawer-toggle" aria-pressed={detailsOn} aria-label={t('desktopNavigation.libDetailsPane')} onClick={() => keepDetails(!detailsOn)}>
-                        <PanelRight size={16} strokeWidth={1.7} aria-hidden />
-                      </button>
-                    </Tooltip>
+                  searchEnd={kindSpot.cat === 'voice' || detailsOn ? null : (
+                    <RightSidebarToggle className="files-details-toggle library-drawer-toggle" open={false} onClick={() => keepDetails(true)} />
                   )}
                   media={() => <SavedPane scope={browseScope} onView={viewFiles} onPick={(file) => { setAssetShown({ kind: 'file', file, sources: savedSources }); opened_(true); }} />} mediaScope={browseScope} onMediaScope={setBrowseScope}
                   onUpload={() => {}} onKeep={() => {}} actions={browseActions} templateStatus={NO_STATUS} previewBar={null} previewPicture={null}
                   dismissRef={browseDismiss} onPreviewStart={() => {}} onDownloadFailed={() => {}} onServices={() => {}} projectId={projectId} {...docked} />
               </div>
-              {detailsOn && assetShown && kindSpot.cat !== 'voice' ? <>
+              {detailsOn && kindSpot.cat !== 'voice' ? <>
                 <PaneEdge value={detailsWidth} onChange={setDetailsWidth} min={240} max={520} fallback={300} invert label={t('desktopNavigation.libResize')} />
                 <aside className="library-details" aria-label={t('desktopNavigation.libDetailsPane')} data-asset-pane="">
                   <div className="library-details-head">
                     <h2>{t('desktopNavigation.libDetailsPane')}</h2>
                     <AutoOpen on={auto.on} onToggle={auto.onToggle} />
-                    <button type="button" className="side-page-icon" aria-label={t('switcher.close')} onClick={() => keepDetails(false)}><X size={16} aria-hidden /></button>
+                    <RightSidebarToggle open onClick={() => keepDetails(false)} />
                   </div>
                   {assetShown ? (() => {
                     const v = assetShown;

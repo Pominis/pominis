@@ -197,6 +197,7 @@ export function filmDetours({ page, id, words, say, shot, pause, until, story, z
       const last = id('next');
       const go = page.locator('[data-testid=next][data-kind=done] [data-testid=to-video]:not([disabled])');
       await until(async () => (await go.count()) && /\$/.test(await words(go)), 150000);
+      await pause(2500); // as long as a hand takes: the last voices are measured when everything is made, and the sum follows
       say(
         /分镜已完成|Storyboard complete/.test(await words(last)),
         'series: its pictures and voices are a storyboard, and no finished work',
@@ -356,7 +357,7 @@ export function filmDetours({ page, id, words, say, shot, pause, until, story, z
       const menu = page.locator('[data-canvas-add-menu]');
       await menu.waitFor();
       await menu.getByText(zh ? '视频' : 'Video', { exact: true }).click();
-      const field = page.getByPlaceholder(zh ? /描述镜头怎么动/ : /Describe how the camera/);
+      const field = page.getByPlaceholder(zh ? /描述镜头/ : /Describe how the camera/);
       await field.waitFor();
       await field.fill(zh ? `老人慢慢俯下身，低声说：“${line}”` : `The old man bends down and says quietly: “${line}”`);
       say(/9:16/.test(await page.locator('body').innerText()), 'byhand: a new video stands upright, as the story does');

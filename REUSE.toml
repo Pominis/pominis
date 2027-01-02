@@ -65,6 +65,11 @@ path = [
 SPDX-FileCopyrightText = "2026 Pominis LLC and the Pominis Studio contributors"
 SPDX-License-Identifier = "AGPL-3.0-only"
 
+[[annotations]] # the box around what our assistant does: OpenFilm 0.6.1's files for it with lines of ours, and what stands beside them (pominis/web/box/box.mjs says whence)
+path = "pominis/web/box/**"
+SPDX-FileCopyrightText = "2026 OpenFilm contributors, 2027 Pominis LLC and the Pominis Studio contributors"
+SPDX-License-Identifier = "MIT"
+
 [[annotations]] # what others may put into anything (LICENSING.md): the story kit, the skill, the example plugin, and the sources of ours they are built from (story-kit/test/source.test.mjs holds this list to them)
 path = [
   "story-kit/**",

@@ -22,11 +22,15 @@ export const EYE = [
     to: "(by.toLowerCase() === 'openfilm' ? builtIn() : by)",
   },
   { file: `${LIBRARY}CommunityHome.tsx`, from: "{official ? 'F' :", to: '{official ? builtIn()[0] :' }, // no letter of ours beside what they have made
-  ...['CommunityHome.tsx', 'LibraryKind.tsx', 'CommunityAssets.tsx', 'PluginsPane.tsx'].map((file) => ({
+  ...['CommunityHome.tsx', 'CommunityAssets.tsx', 'PluginsPane.tsx'].map((file) => ({
     file: LIBRARY + file,
     first: `import { builtIn } from '${OURS_LIBRARY}';`,
   })),
-  { file: `${LIBRARY}LibraryKind.tsx`, from: "makerName(item.by) : 'OpenFilm'", to: 'makerName(item.by) : builtIn()' },
+  {
+    file: `${UI}components/library-page/MediaCommunity.tsx`,
+    from: "makerName(source.by ?? 'OpenFilm')",
+    to: "makerName(source.by ?? 'openfilm')",
+  },
   { file: `${LIBRARY}CommunityAssets.tsx`, from: "makerName(pack.by) : 'OpenFilm'", to: 'makerName(pack.by) : builtIn()' },
   { file: `${LIBRARY}PluginsPane.tsx`, from: "makerOf(k) })} /> : 'OpenFilm',", to: 'makerOf(k) })} /> : builtIn(),' },
   { file: `${LIBRARY}PluginsPane.tsx`, from: "note: 'OpenFilm', onOpen:", to: 'note: builtIn(), onOpen:' },
@@ -54,8 +58,19 @@ export const EYE = [
   },
   {
     file: 'apps/desktop/chat/src/lib/local-agent-run.ts',
-    from: "return clipDetail(name === 'openfilm' && action",
-    to: `return clipDetail(name === '${BRAND.command}' && action`,
+    from: "detail: clipDetail(name === 'openfilm' && action",
+    to: `detail: clipDetail(name === '${BRAND.command}' && action`,
+  },
+  // a step in the Browser that failed says which, and why: known by the command, under its name here, too
+  {
+    file: 'apps/desktop/chat/src/lib/browser-step.ts',
+    from: '/^openfilm(?:\\.cmd)?$/i',
+    to: `/^(?:openfilm|${BRAND.command})(?:\\.cmd)?$/i`,
+  },
+  {
+    file: 'apps/desktop/chat/src/lib/browser-step.ts',
+    from: '/command not found: openfilm|openfilm: ',
+    to: `/command not found: (?:openfilm|${BRAND.command})|(?:openfilm|${BRAND.command}): `,
   },
   // which version this is and what it brings: ours (../news.mjs, ../brand.mjs); OpenFilm's own number stands in the licences
   { file: `${UI}components/WhatsNew.tsx`, from: "} from '@/lib/whats-new';", to: "} from '../../../../../../pominis/page/news.ts';" },

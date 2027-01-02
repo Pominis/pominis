@@ -220,17 +220,112 @@ export const RULES = [
     from: 'clientMetadataDocument: (metadata) => (byDocument(metadata) || attempt.document ?',
     to: 'clientMetadataDocument: (metadata) => (CLIENT_DOCUMENT && (byDocument(metadata) || attempt.document) ?',
   },
-  // the box around a command of OpenFilm's assistant is macOS's or Linux's, and none stands in another: online the whole Studio is in one, in our tests too (../dev/sandbox.sh)
+  // what runs code of its own in a list of ours says so, and it is kept (../money/routes.mjs)
   {
-    file: `${SRC}pi-shell.mjs`,
-    from: '              const result = await sandbox.wrap(command, {',
-    to: '              if (env.POMINIS_OUT || env.POMINIS_BOXED) return local.exec(command, directory, { ...options, env });\n              const result = await sandbox.wrap(command, {',
+    file: `${LIB}studio/server/skill-catalog.mjs`,
+    from: "    ...(typeof e.approval?.signature === 'string' ?",
+    to: "    ...(e.desktop === true ? { desktop: true } : {}),\n    ...(typeof e.approval?.signature === 'string' ?",
   },
-  // what such a command knows of its surroundings: in our box all that it knew before (the way out by the online Studio's server among it); else theirs, and what tells ours whose Studio this is
+  // our service names a film's picture by its file and not by what is in it, and that name is the picture's version alone: held to it as a digest (new in 1.0.0), no film of the community had a picture
   {
-    file: `${SRC}pi-shell.mjs`,
-    from: '  const env = Object.fromEntries(variables.filter(k => source[k]).map(k => [k, source[k]]));',
-    to: "  const known = source.POMINIS_OUT || source.POMINIS_BOXED ? Object.keys(source).filter((k) => !k.endsWith('_PI')) : [...variables, ...Object.keys(source).filter((k) => k.startsWith('POMINIS_'))];\n  const env = Object.fromEntries(known.filter(k => source[k]).map(k => [k, source[k]]));",
+    file: `${LIB}studio/server/community-pictures.mjs`,
+    from: 'const expected = /@([a-f0-9]{64})$/.exec(key)?.[1];',
+    to: 'const expected = undefined;',
+  },
+  // the commands and the file tools of the Studio's own assistant stay in a box on one's own computer, as OpenFilm had it in 0.6.1 (../web/box/box.mjs says why); online, and in our tests, the whole Studio is
+  // in one. What it was told at its start is taken out of the surroundings its commands see
+  {
+    file: `${SRC}agents.mjs`,
+    from: '      answerOnly: this.opts.answerOnly === true,\n',
+    to: '      answerOnly: this.opts.answerOnly === true,\n      box: { binDir: this.opts.binDir, fallbackDir: this.opts.fallbackDir, mine: this.opts.skills?.mine },\n',
+  },
+  {
+    file: `${SRC}pi-agent.mjs`,
+    from: "const config = JSON.parse(process.env.OPENFILM_PI ?? '{}');\n",
+    to: `const config = JSON.parse(process.env.OPENFILM_PI ?? '{}');
+delete process.env.OPENFILM_PI;
+const pominisBox = config.answerOnly || process.env.POMINIS_OUT || process.env.POMINIS_BOXED ? null : await (async () => {
+  const { box } = await import('openfilm/pominis/web/box/box.mjs').catch((error) => (error.code === 'ERR_PACKAGE_PATH_NOT_EXPORTED' ? import('../../../pominis/web/box/box.mjs') : Promise.reject(error)));
+  const { openfilmCli } = await import('./openfilm-command.mjs');
+  const { resolveToCwd: toolPath, resolveReadPathAsync } = await import(new URL('./core/tools/path-utils.js', import.meta.resolve('@earendil-works/pi-coding-agent')));
+  return box({
+    pi: await import('@earendil-works/pi-coding-agent'), sandbox: () => import('@anthropic-ai/sandbox-runtime'), runtime: import.meta.resolve('@anthropic-ai/sandbox-runtime'), paths: { toolPath, resolveReadPathAsync },
+    cli: openfilmCli(), studio: async () => (await import('openfilm/pominis/web/box/studio.mjs').catch(() => import('../../../pominis/web/box/studio.mjs'))).running(), given: config.box,
+  });
+})();
+`,
+  },
+  {
+    file: `${SRC}pi-agent.mjs`,
+    from: '  let sessionId = null;\n',
+    to: `  let sessionId = null;
+  const pominisHolds = await pominisBox?.session({
+    cwd,
+    cancelled: () => config.answerOnly || entry.cancelled || !entry.active,
+    ask: async ({ toolCallId, command, reason }) => {
+      const reply = await client.createElicitation({ sessionId, toolCallId, mode: 'form', message: command, requestedSchema: { type: 'object', properties: {
+        q0: { type: 'string', title: 'Run once outside the sandbox?', description: reason + '\\n' + command, oneOf: [{ const: 'Run once', title: 'Run once' }, { const: 'Do not run', title: 'Do not run' }] },
+      } } }).catch(() => null);
+      return reply?.action === 'accept' && reply.content?.q0 === 'Run once';
+    },
+  });
+`,
+  },
+  {
+    file: `${SRC}pi-agent.mjs`,
+    from: "      { name: 'openfilm-tools', hidden: true, factory: (pi) => {\n",
+    to: `      ...(pominisHolds ? [{ name: 'pominis-box', hidden: true, factory: (pi) => {
+        pi.on('tool_call', async (event) => {
+          try { return await pominisHolds.check(event); } catch { return { block: true, reason: 'Unable to verify permission. The action was not run.' }; }
+        });
+      } }] : []),
+      { name: 'openfilm-tools', hidden: true, factory: (pi) => {\n`,
+  },
+  {
+    file: `${SRC}pi-agent.mjs`,
+    from: '{ tools: agentTools(process.platform, videoModel) }),',
+    to: '{ tools: agentTools(process.platform, videoModel), ...(pominisHolds ? { customTools: [pominisHolds.tool] } : {}) }),',
+  },
+  {
+    file: `${SRC}pi-agent.mjs`,
+    from: '  entry.newTurn = (freeOnly) => {\n',
+    to: '  entry.holds = pominisHolds;\n  entry.newTurn = (freeOnly) => {\n',
+  },
+  {
+    file: `${SRC}pi-agent.mjs`,
+    from: '    entry.newTurn(meta.freeOnly);\n',
+    to: '    entry.holds?.newTurn(meta.sources);\n    entry.newTurn(meta.freeOnly);\n',
+  },
+  {
+    file: `${SRC}pi-agent.mjs`,
+    from: '  entry.session.agent[behavior](message);\n',
+    to: '  entry.holds?.attach(params._meta?.openfilm?.sources);\n  entry.session.agent[behavior](message);\n',
+  },
+  {
+    file: `${SRC}pi-agent.mjs`,
+    from: 'await connection.closed;\n',
+    to: "await Promise.race([connection.closed, new Promise((done) => { process.once('SIGTERM', done); process.once('SIGINT', done); })]);\n",
+  },
+  {
+    file: `${SRC}pi-agent.mjs`,
+    from: 'session.dispose();\nprocess.exit(0);',
+    to: 'session.dispose();\nawait pominisBox?.close();\nprocess.exit(0);',
+  },
+  // a command in the box knows the Studio by the door of its conversation (../web/box/door.mjs) alone, and the actions of the Studio's own plugins, which may start a browser or a server, run outside of it
+  {
+    file: `${LIB}studio/client.mjs`,
+    from: "  try { run = JSON.parse(readFileSync(join(studioHome(), 'run.json'), 'utf8')); } catch { /* none advertised */ }\n",
+    to: "  try { run = JSON.parse(process.env.POMINIS_DOOR || readFileSync(join(studioHome(), 'run.json'), 'utf8')); } catch { /* none advertised */ }\n",
+  },
+  {
+    file: `${LIB}studio/client.mjs`,
+    from: '  const given = Number(process.env.OPENFILM_STUDIO_PORT);\n',
+    to: '  if (process.env.POMINIS_DOOR) return null;\n  const given = Number(process.env.OPENFILM_STUDIO_PORT);\n',
+  },
+  {
+    file: `${LIB}src/actions.mjs`,
+    from: "  if (externalAction(action) && !apart && whereNow() === 'app')",
+    to: "  if ((externalAction(action) || (process.env.POMINIS_DOOR && project && action.own && !action.where)) && !apart && whereNow() === 'app')",
   },
   // a film its assistant renders is drawn in the maker's tab, as one exported there (../web/tab/films.mjs `asked`); it has looked at the same pictures, so the file is not taken apart again
   {
@@ -244,13 +339,7 @@ export const RULES = [
     from: ": source ? [process.execPath, fileURLToPath(new URL('../bin/openfilm.mjs', import.meta.url))] : ['npx', '-y', 'openfilm@latest'];",
     to: ": [process.execPath, fileURLToPath(new URL('../bin/openfilm.mjs', import.meta.url))];",
   },
-  // what hears somebody speak instead of typing: our service has none yet, and does not say theirs is ours
-  {
-    file: `${LIB}studio/server/speech.mjs`,
-    from: 'await hears(model, settings) : Boolean(key);',
-    to: 'await hears(model, settings) : false;',
-  },
-  { file: `${LIB}studio/server/speech.mjs`, from: "code: model ? 'local' : 'signIn'", to: "code: model ? 'local' : 'unavailable'" },
+  // what hears somebody speak instead of typing has the name our service says; until it has said one it has none
   {
     file: `${LIB}studio/server/providers/openfilm.mjs`,
     from: "{ name: 'Qwen Audio 3.1 ASR Flash', free: false }",

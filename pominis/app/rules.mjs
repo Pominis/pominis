@@ -248,16 +248,10 @@ export const RULES = [
     file: `${SRC}main.mjs`,
     first: `import { SELF as pominisSelf, turnsEnd } from '${OURS}web/turns.mjs'; const pominisTurns = turnsEnd();`,
   },
-  ...[
-    ['const { projectFiles } = registerChatIpc(', ''],
-    [
-      'localAgents = registerLocalAgentIpc(',
-      '    studioAddress: () => studio && { origin: studio.origin, pagesOrigin: studio.pagesOrigin },\n',
-    ],
-  ].map(([what, between]) => ({
+  ...['const { projectFiles } = registerChatIpc(', 'localAgents = registerLocalAgentIpc('].map((what) => ({
     file: `${SRC}main.mjs`,
-    from: `  ${what}ipcMain, {\n${between}    trusted: fromPage,`,
-    to: `  ${what}pominisTurns.over(ipcMain), {\n${between}    trusted: (event) => event === pominisSelf || fromPage(event),`,
+    from: `  ${what}ipcMain, {\n    trusted: fromPage,`,
+    to: `  ${what}pominisTurns.over(ipcMain), {\n    trusted: (event) => event === pominisSelf || fromPage(event),`,
   })),
   // what an assistant is told this Studio is for, and our routes (two of the lines in ../CHANGES.md), from where they lie here
   { file: `${SRC}agents.mjs`, from: "from '../../../pominis/page/guidance.mjs';", to: `from '${OURS}page/guidance.mjs';` },
@@ -310,7 +304,7 @@ export const RULES = [
 
 /** Of this folder, what runs in the app; from there the ways to OpenFilm's own files are others. */
 export const RUNS =
-  /^pominis\/(brand\.mjs|plugins\.json|NOTICE\.md|PLUGINS\.md|app\/(begin|unseen|terminal)\.mjs|page\/guidance\.mjs|(money|community)\/[\w-]+\.mjs|web\/(tab\/)?[\w-]+\.(mjs|js|html)|web\/draw\/made\.js|shelf\/.+)$/;
+  /^pominis\/(brand\.mjs|plugins\.json|NOTICE\.md|PLUGINS\.md|app\/(begin|unseen|terminal)\.mjs|page\/guidance\.mjs|(money|community)\/[\w-]+\.mjs|web\/((tab|box)\/)?[\w-]+\.(mjs|js|html)|web\/draw\/made\.js|shelf\/.+)$/;
 /** The addresses this build was made with (POMINIS_SITE, _SERVICE, _COMMUNITY, _UPDATES) stand in the app's own brand.mjs: where it runs nobody sets them. */
 export const placed = (text, env = process.env) =>
   text.replace(/tried\('(POMINIS_\w+)'(?:, '[^']*')?\)/g, (as, name) =>

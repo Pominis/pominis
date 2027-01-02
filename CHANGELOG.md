@@ -4,6 +4,24 @@ Changes that users will notice, newest first. The Studio, the story kit and the 
 
 **Compatibility.** A version 1 story keeps playing in every later player, with the same endings. The [fixtures](story-kit/fixtures) are added to, never changed. A new field may only add something to see or hear, and older players ignore it. Anything that could change where a viewer ends up comes as an extension node or with version 2, and a player that supports version 2 still plays version 1.
 
+## Studio 0.2.0, January 2027
+
+Built on OpenFilm 1.0.0 (0.1.2 stood on 0.6.1).
+
+- **Tools.** Skills, connectors, plugins and voices have one place in the sidebar. Each page shows what you have and, under Community, what you can add. New connector: LibTV.
+- **Publish plugins and skills** from the Studio. An automatic check runs first, then everyone can install them; update them or take them back at any time.
+- **Sound effects from words**, and **speech written down** with the time of every word, in 90 languages, with your account's credits or your own OpenRouter key. A story now has its sounds made where the free library has none.
+- **Voice input** works online, too, and is free.
+- **Cartoon 3D short**, a skill of the community, works online, too: characters in ink in a painted 3D town, with voice, effects and a score.
+- **On a telephone** the Studio has the same bar at the foot as pominis.com.
+- **Cut.** Double-click a subtitle on the picture to edit it, and highlight its keywords. Scopes stand beside the color controls. Mark a place on the picture for the assistant (H), freeze a frame (Shift+F), show the safe area (Shift+G).
+- **Faster.** Editing and exporting films with many cuts, and working out their captions. Dissolves keep moving in the preview and in the export. An export of a part has the sound and the subtitles of that part.
+- **Export.** On Apple silicon you can ask for Apple's encoder alone; on Linux, Intel Quick Sync is used where it is available.
+- **Chat.** Write the next message while any connected assistant works; it is sent after the reply, and can be taken back until then. What was queued behind a reply that failed returns to the box. AtomCode can be connected.
+- **Assets.** File packs of the free library can be looked through and saved with their folders. Tags, stars and notes survive two windows that save at once.
+- **Models** are shown with their own marks. Kling 4.5 Preview is available with your own key.
+- The Studio's own assistant still runs its commands in a sandbox on your computer. OpenFilm removed this in 0.6.2; here it stays.
+
 ## Studio 0.1.2, January 2027
 
 - The app is built from this repository as it stands here, and leads to it: Settings, General.

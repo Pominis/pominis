@@ -72,7 +72,7 @@ class Band:
 
     def track(self, name, send):
         if name not in self.tr:
-            self.tr[name] = np.zeros((2, N))
+            self.tr[name] = np.zeros((2, N), np.float32)  # fifteen of them, each as long as the film
             self.send[name] = send
         return self.tr[name]
 
@@ -377,8 +377,8 @@ def render(b, ref=-20.0):
         L = integrated(x)
         g = dbg(ref + TARGET.get(k, -6) - L)
         levels[k] = (round(L, 1), round(ref + TARGET.get(k, -6), 1))
-        x = x * g
-        b.tr[k] = x
+        x = x * np.float64(g)
+        b.tr[k] = None
         dry += x
         if k == "whistle":
             wet_yard += 0.16 * x

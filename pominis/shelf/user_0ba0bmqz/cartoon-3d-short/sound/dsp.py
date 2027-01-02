@@ -240,9 +240,12 @@ def make_ir(rt60, seed, length=None, pre=0.012, hf=1.0, early=(), density_lp=Non
 def convolve_st(x, ir):
     """x mono (n) or stereo (2, n) send -> stereo wet (2, n) (tail cropped)"""
     n = x.shape[-1]
-    if x.ndim == 1:
-        return np.stack([signal.fftconvolve(x, ir[c])[:n] for c in range(2)])
-    return np.stack([signal.fftconvolve(x[c], ir[c])[:n] for c in range(2)])
+    out = np.zeros((2, n))
+    for a in range(0, n, 10 * SR):  # ten seconds at a time
+        for c in range(2):
+            y = signal.fftconvolve((x if x.ndim == 1 else x[c])[a: a + 10 * SR], ir[c])[: n - a]
+            out[c, a: a + len(y)] += y
+    return out
 
 
 # ---------------------------------------------------------------- loudness (ITU-R BS.1770-4 / EBU R128)
@@ -258,8 +261,9 @@ def kfilt(x):
 
 def _blocks(x, win, hop):
     x = st(x)
-    z2 = kfilt(x) ** 2
-    c = np.concatenate([np.zeros((2, 1)), np.cumsum(z2, axis=-1)], axis=-1)
+    c = np.zeros((2, x.shape[1] + 1))
+    for k in range(2):  # a side at a time: a whole film is long
+        np.cumsum(kfilt(x[k]) ** 2, out=c[k, 1:])
     w, h = ns(win), ns(hop)
     if x.shape[1] < w:
         z = (c[:, -1] / w).sum()
@@ -301,9 +305,20 @@ def lra(x):
     return float(np.percentile(v, 95) - np.percentile(v, 10))
 
 
+def peaks4(x, block=10 * SR, over=64):
+    """each sample's largest value between it and the next, both sides, of the signal at four times the rate; ten seconds at a time"""
+    n = x.shape[1]
+    out = np.zeros(n)
+    for a in range(0, n, block):
+        i, e = max(0, a - over), min(n, a + block + over)
+        up = np.abs(signal.resample_poly(x[:, i:e], 4, 1, axis=-1)).max(0)[: 4 * (e - i)].reshape(e - i, 4).max(1)
+        b = min(n, a + block)
+        out[a:b] = up[a - i: b - i]
+    return out
+
+
 def true_peak(x):
-    up = signal.resample_poly(st(x), 4, 1, axis=-1)
-    return 20 * np.log10(np.abs(up).max() + 1e-30)
+    return 20 * np.log10(peaks4(st(x)).max() + 1e-30)
 
 
 def norm_to(x, target_lufs, mode="momentary"):

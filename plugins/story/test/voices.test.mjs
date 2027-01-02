@@ -205,6 +205,8 @@ test('a model we do not have is refused before anything is sent: no other one in
   for (const [verb, args] of [
     ['tts', { text: 'Hello', voice: 'Kore' }],
     ['music', { prompt: 'calm' }],
+    ['sfx', { prompt: 'a door' }],
+    ['asr', { src: 'a.mp4' }],
   ])
     await assert.rejects(async () => sound.run(verb, args, ctx), /no model somebody\/new-voice here\. Nothing was sent/);
 });

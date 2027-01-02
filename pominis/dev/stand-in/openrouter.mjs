@@ -26,7 +26,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { paint } from './painter.mjs';
 import { answer, writes } from './writer.mjs';
-import { mp3, music, noise, speech } from './sounds.mjs';
+import { lasts, mp3, music, noise, speech, twice } from './sounds.mjs';
 
 export function standIn({
   port = 0,
@@ -198,7 +198,14 @@ export function standIn({
       if (said || chat || ['/api/v1/audio/speech', '/v1/sound-generation', '/v1/music'].includes(url.pathname)) {
         if (!eleven && req.headers.authorization !== `Bearer ${key}`)
           return reply(401, { error: { message: 'No auth credentials found' } });
-        const kind = said || url.pathname.endsWith('/speech') ? 'voice' : url.pathname === '/v1/sound-generation' ? 'sound' : 'music';
+        const effect = /seed-audio/.test(body.model ?? ''); // it is told in its prompt how long it is to be, and makes a second more
+        const kind = effect
+          ? 'sound'
+          : said || url.pathname.endsWith('/speech')
+          ? 'voice'
+          : url.pathname === '/v1/sound-generation'
+          ? 'sound'
+          : 'music';
         const no = (status, message, more = {}) =>
           reply(status, eleven ? { detail: { message, ...more } } : { error: { message, ...more } });
         let how = heard.next.shift() ?? 'ok';
@@ -220,10 +227,15 @@ export function standIn({
             { 401: 'Invalid API key', 402: 'Insufficient credits', 429: 'Rate limit exceeded: too many concurrent requests' }[how] ??
               'Refused',
           );
-        const words = kind === 'voice' ? body.text ?? body.input : body.prompt ?? body.text ?? body.messages?.[0]?.content;
+        const words = kind === 'voice' ? body.text ?? body.input : body.prompt ?? body.text ?? body.input ?? body.messages?.[0]?.content;
         const voice = said?.[1] ?? body.voice;
         const spoken = String(words).replace(/^\s*\[[^\]]*\]\s*/, '');
-        const seconds = kind === 'music' ? (body.music_length_ms ?? 30000) / 1000 : body.duration_seconds ?? 2;
+        const seconds =
+          kind === 'music'
+            ? (body.music_length_ms ?? 30000) / 1000
+            : effect
+            ? Number(/Total duration: ([\d.]+)/.exec(body.input)?.[1] ?? 9) + 1
+            : body.duration_seconds ?? 2;
         const cost = eleven ? 0.0001 * (kind === 'voice' ? words.length : seconds * 10) : kind === 'music' ? 0.04 : null;
         speaking += 1;
         loudest = Math.max(loudest, speaking);
@@ -240,7 +252,7 @@ export function standIn({
             prompt: words,
             ...(voice ? { voice } : {}),
             ...(body.instructions ? { how_: body.instructions } : {}),
-            cost: cost ?? (raw.length / 48000) * 0.000225,
+            cost: cost ?? (raw.length / 48000) * (effect ? 0.0025 : 0.000225),
             how,
             ...(eleven ? {} : { id: `gen-${bills.length + 1}-${kind}` }),
           };
@@ -262,9 +274,9 @@ export function standIn({
           if (how === '500') return no(500, 'Internal error');
           if (how === 'cut' || how === 'lost') return void res.destroy();
           if (said) return reply(200, { audio_base64: bytes.toString('base64') });
-          if (kind === 'voice') {
-            res.writeHead(200, { 'content-type': 'audio/pcm;rate=24000', 'x-generation-id': row.id });
-            return res.end(raw);
+          if (kind === 'voice' || effect) {
+            res.writeHead(200, { 'content-type': `audio/pcm;rate=24000${effect ? ';channels=2' : ''}`, 'x-generation-id': row.id });
+            return res.end(effect ? twice(raw) : raw);
           }
           if (!chat) {
             res.writeHead(200, { 'content-type': 'audio/mpeg' });
@@ -278,6 +290,32 @@ export function standIn({
         } finally {
           speaking -= 1;
         }
+      }
+      // what is said in a recording: it understands nothing, and hears a word of this sentence every half second
+      if (url.pathname === '/api/v1/audio/transcriptions') {
+        if (req.headers.authorization !== `Bearer ${key}`) return reply(401, { error: { message: 'No auth credentials found' } });
+        const how = heard.next.shift();
+        if (/^[45]\d\d$/.test(how ?? '')) return reply(Number(how), { error: { message: 'Refused' } });
+        const seconds = await lasts(Buffer.from(body.input_audio?.data ?? '', 'base64')).catch(() => 0);
+        if (!seconds) return reply(400, { error: { message: 'The audio could not be read' } });
+        const sentence = 'The door was open when she came home , and nobody had lit the lamp .'.split(' ');
+        const words = Array.from({ length: Math.max(0, Math.floor((seconds - 1.2) * 2)) }, (_, n) => ({
+          word: sentence[n % sentence.length],
+          start: n / 2 + 0.2,
+          end: n / 2 + 0.6,
+        })).filter(() => how !== 'silent');
+        const cost = (seconds * 0.2) / 3600;
+        bill({ kind: 'heard', model: body.model, seconds, format: body.input_audio.format, provider: body.provider, cost });
+        return reply(200, {
+          text: words
+            .map(({ word }) => word)
+            .join(' ')
+            .replace(/ (?=[,.])/g, ''),
+          language: 'en',
+          duration: seconds,
+          ...(body.timestamp_granularities ? { words } : {}),
+          usage: { seconds, cost },
+        });
       }
       if (url.pathname === '/api/v1/generation') {
         const one = bills.find((other) => other.id === url.searchParams.get('id'));

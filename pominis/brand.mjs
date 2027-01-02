@@ -15,7 +15,7 @@ export const BRAND = {
   name: 'Pominis Studio',
   command: 'pominis', // what an assistant types: OpenFilm's program under our name (app/names.mjs)
   maker: 'Pominis',
-  version: '0.1.2', // ours, of the app and under About; OpenFilm's own stands in packages/openfilm and in the licences
+  version: '0.2.0', // ours, of the app and under About; OpenFilm's own stands in packages/openfilm and in the licences
   // the app people download (dev/app.sh): nothing of it is ever OpenFilm's, somebody may have both
   app: {
     id: 'com.pominis.studio',

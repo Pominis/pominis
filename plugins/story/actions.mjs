@@ -199,6 +199,7 @@ export async function before(_, { project }) {
 async function pagesDrawn(project, tell) {
   const todo = [...((await progress(project)).about?.pictures.values() ?? [])].flatMap((one) => one.todraw ?? []);
   const wrong = [];
+  let left = 0;
   for (const [page, to] of todo)
     try {
       tell?.(`drawing ${page}`);
@@ -207,6 +208,10 @@ async function pagesDrawn(project, tell) {
       await mkdir(join(project, 'assets/image'), { recursive: true });
       await copyFile(resolve(project, made), join(project, to));
     } catch (error) {
+      if (/Nobody sits before the Studio/.test(`${error.stderr} ${error.stdout}`)) {
+        left = todo.length - todo.findIndex(([one]) => one === page); // online a page is drawn in the person's tab (pominis/web/tab/desk.mjs)
+        break;
+      }
       wrong.push(
         `- ${page} could not be drawn: ${String(error.stderr || error.stdout || error.message)
           .trim()
@@ -216,7 +221,7 @@ async function pagesDrawn(project, tell) {
           .slice(0, 300)}`,
       );
     }
-  return { drawn: todo.length - wrong.length, wrong };
+  return { drawn: todo.length - wrong.length - left, wrong, left };
 }
 
 /** Whether the outline or the story holds on every way through it, and what comes next. What the plans of drawn scenes say by now is seen from here on. */
@@ -231,6 +236,10 @@ async function checks(_, { project, say: tell }) {
     said.ok = false;
     said.lines.unshift(...pages.wrong, 'Repair the page, then `pominis story check`.');
   }
+  if (pages.left)
+    said.lines.push(
+      `${pages.left} of its pages (letters, chats) could not be drawn yet: nobody sits before the Studio. Nothing is wrong with them; go on. They are drawn at the next \`pominis story check\`.`,
+    );
   const at = await progress(project);
   const { about, held, sound } = at;
   // what the person had written with their own hands and an assistant has changed or taken away: said once

@@ -42,8 +42,8 @@
    },
    {
     "name": {
-     "en": "Changed: cut into choices, seven shots added with AI, two pictures retouched. Not made or endorsed by Blender",
-     "zh": "改动：剪成可以选择的故事，用 AI 加了七个镜头，修了两处画面。不是 Blender 的作品，也没有经过它认可"
+     "en": "Changed: cut into choices, with new shots. Not made or endorsed by Blender",
+     "zh": "改动：剪成可以选择的故事，并补了一些镜头。不是 Blender 的作品，也没有经过它认可"
     },
     "by": "Pominis"
    }
@@ -239,8 +239,8 @@
   "free": {
    "kind": "scene",
    "title": {
-    "en": "It lets go",
-    "zh": "它松开了手"
+    "en": "It holds out its hand",
+    "zh": "它伸出了手"
    },
    "next": "three"
   },
@@ -328,11 +328,11 @@
   },
   "c1": {
    "file": "clips/guard.mp4",
-   "seconds": 9
+   "seconds": 9.0
   },
   "dart": {
    "file": "clips/dart.mp4",
-   "seconds": 35.333,
+   "seconds": 34.042,
    "captions": {
     "en": "subs/dart.en.vtt",
     "zh": "subs/dart.zh.vtt"
@@ -340,7 +340,7 @@
   },
   "slip": {
    "file": "clips/slip.mp4",
-   "seconds": 36.458,
+   "seconds": 38.667,
    "captions": {
     "en": "subs/slip.en.vtt",
     "zh": "subs/slip.zh.vtt"
@@ -348,7 +348,7 @@
   },
   "bag": {
    "file": "clips/bag.mp4",
-   "seconds": 29.5
+   "seconds": 30.792
   },
   "strike": {
    "file": "clips/strike.mp4",
@@ -360,7 +360,7 @@
   },
   "give": {
    "file": "clips/give.mp4",
-   "seconds": 40.5,
+   "seconds": 42.583,
    "captions": {
     "en": "subs/give.en.vtt",
     "zh": "subs/give.zh.vtt"
@@ -368,7 +368,7 @@
   },
   "free": {
    "file": "clips/free.mp4",
-   "seconds": 57.917,
+   "seconds": 70.042,
    "captions": {
     "en": "subs/free.en.vtt",
     "zh": "subs/free.zh.vtt"
@@ -376,79 +376,79 @@
   },
   "dark": {
    "file": "clips/dark.mp4",
-   "seconds": 53.583
+   "seconds": 62.792
   },
   "shot": {
    "file": "clips/shot.mp4",
-   "seconds": 3.333
+   "seconds": 5.958
   }
  },
  "files": [
   {
    "path": "clips/arm.mp4",
-   "bytes": 2458182,
-   "sha256": "323cbfa66f9d58214c4de59a52e8946044f44ef4b9742f5b88d18e1f57dd399e",
-   "seconds": 69.419
+   "bytes": 2521463,
+   "sha256": "c339c10c200b1227d7df11e90a64370f7b5c209f1c9c039a41bffe9cd8492b39",
+   "seconds": 69.417
   },
   {
    "path": "clips/bag.mp4",
-   "bytes": 2169304,
-   "sha256": "a7f2c44180ea845a7bde2df20d2eb77ae379b9a07db17c648c1da76c696cd991",
-   "seconds": 29.504
+   "bytes": 2247255,
+   "sha256": "52940c4535ecda37cd8926750cba5494dbc3c5a4e3b0e0e8341a35fa3933b4f8",
+   "seconds": 30.792
   },
   {
    "path": "clips/dark.mp4",
-   "bytes": 1809943,
-   "sha256": "462cae94822c4b25bcc89e9e28192f1c07f6a2841a00b3a1c31c1cfd2ebcc5c1",
-   "seconds": 53.59
+   "bytes": 2035883,
+   "sha256": "0b9cf785b4272cafb22aa5516fb22e6abc5b281c919f8349c73fa312a66e5a51",
+   "seconds": 62.792
   },
   {
    "path": "clips/dart.mp4",
-   "bytes": 1617438,
-   "sha256": "e21fc3d65ff403adeb004217ce6808f63b697c4387a3e90bfc5fbc1d20666392",
-   "seconds": 35.35
+   "bytes": 1616073,
+   "sha256": "9becdfdb601a94a2084656fe015e932928bd9bd482db50435f076d89dd06097c",
+   "seconds": 34.042
   },
   {
    "path": "clips/free.mp4",
-   "bytes": 2104841,
-   "sha256": "fa1fc41e52c74ab5a21fdd88ca65925fdac41fce744540233168b3f3c87a8810",
-   "seconds": 57.92
+   "bytes": 2336000,
+   "sha256": "f81e33d16836a5146a27f0c02561593a500c5cb0e7afaaae0187042b4f2bff98",
+   "seconds": 70.042
   },
   {
    "path": "clips/give.mp4",
-   "bytes": 1198257,
-   "sha256": "42463ec00f3c4c1d139ac68f1419e82589c0581977febd52270aba246a25a69c",
-   "seconds": 40.512
+   "bytes": 1197146,
+   "sha256": "9acf152a3c26e49a587d70d6fb61bb8b6621fbabaff8e82eaa56d130b28ef086",
+   "seconds": 42.583
   },
   {
    "path": "clips/guard.mp4",
-   "bytes": 185193,
-   "sha256": "5541e560871cb5f3ab5dff14d06b602c50facaaeef2d81989f44eb4ec3d9ede2",
-   "seconds": 9.003
+   "bytes": 176438,
+   "sha256": "2892d9e83942900548c2b86860807fe485e2f1b9ad21d407f30ca7e80bdc7868",
+   "seconds": 9.0
   },
   {
    "path": "clips/open.mp4",
-   "bytes": 1066554,
-   "sha256": "e6baec20176166fb3a579c2e2715a9324deaa94c8ffd774fc5af08c18245380b",
-   "seconds": 30.763
+   "bytes": 1091483,
+   "sha256": "6972368462e05484e0d6dfc593365dcfbe7050aaa900c77d232df88f073ee2e9",
+   "seconds": 30.75
   },
   {
    "path": "clips/shot.mp4",
-   "bytes": 141311,
-   "sha256": "532fa5db019e0905d0248da35bc7397096236d9eaf0a7d4477adcbfd5aba8c81",
-   "seconds": 3.35
+   "bytes": 206644,
+   "sha256": "a545fd1e56803dffb6855eac26f12abf6db5e3fd27d4b1d13d8ce20c0349bdf6",
+   "seconds": 5.958
   },
   {
    "path": "clips/slip.mp4",
-   "bytes": 1597232,
-   "sha256": "6e2d5e492d601538cbed1da12ddcee07e8ee0744af5f54613d779e8abe8dd15f",
-   "seconds": 36.459
+   "bytes": 1684931,
+   "sha256": "5af634c6a3ab5eb171f6bda92265ec8aa25335b5c413164047de7f84e845b1cb",
+   "seconds": 38.667
   },
   {
    "path": "clips/strike.mp4",
-   "bytes": 843588,
-   "sha256": "c6939a2fcfe6053d9dd8e8505fe7f305b662235220ebd1b0accddae09f0a849f",
-   "seconds": 16.171
+   "bytes": 880983,
+   "sha256": "cdf7735324818fc9ecd5ac845e67498b1a15f588fb3d8e332bc0f91a9eefdd8b",
+   "seconds": 16.167
   },
   {
    "path": "images/cover.jpg",
@@ -467,23 +467,23 @@
   },
   {
    "path": "subs/free.en.vtt",
-   "bytes": 65,
-   "sha256": "83f5c13ee6063365f1d200f5ad40d5bcfd689d7c4bdaf34df887de190c84705e"
+   "bytes": 75,
+   "sha256": "e928fc349b08244d0766dce4eab0e80bed7c490b78c3b27baffea21a30613c66"
   },
   {
    "path": "subs/free.zh.vtt",
-   "bytes": 63,
-   "sha256": "ca31b85ab1a53a0f67f3113cb3674b6d25299233c1f44a7c4b60b2ded7a5b9cd"
+   "bytes": 78,
+   "sha256": "c0b43094f646fa1e1705e2949dcc061b1246bc14db1b33e48fd0d8ce81341b72"
   },
   {
    "path": "subs/give.en.vtt",
    "bytes": 58,
-   "sha256": "a59a15af19386828ce583145663c8875135711573eeb7ae78ac8a20ce7c0ae98"
+   "sha256": "a2eb458ed74c36fe0b2b67b73a70d5193fb09873b668ee4c4589eafcaff29343"
   },
   {
    "path": "subs/give.zh.vtt",
    "bytes": 54,
-   "sha256": "e7ce727d02f895b73668ccfc8ba2679cd99a2cc63f1bb844c3bd2c4006441f1f"
+   "sha256": "c53d14c4f9aae835a94799c6c52e2cb6282d90eb58e960e84021e16b38f4f91d"
   },
   {
    "path": "subs/open.en.vtt",
@@ -498,16 +498,21 @@
   {
    "path": "subs/slip.en.vtt",
    "bytes": 59,
-   "sha256": "dd0dd34613fce6d3aa22777223d473c616783627250cd2b0625b1cccaee0f160"
+   "sha256": "551517c206e2206e8dbbd02d8d64c6f676baa97d158e3bded663ce79ca78574e"
   },
   {
    "path": "subs/slip.zh.vtt",
    "bytes": 60,
-   "sha256": "b83ef8feff4b72e2703050cae16b37ab9bd451a67ea9c0e023a40d7776c7e32a"
+   "sha256": "57c329b715fec0e4dcac3635e048ef84f0679518073dbd0f33e32c4f8b30be39"
   }
  ],
  "seconds": [
-  74,
-  186
- ]
+  71,
+  181
+ ],
+ "notes": {
+  "x": {
+   "project": "https://studio.blender.org/projects/charge/"
+  }
+ }
 }

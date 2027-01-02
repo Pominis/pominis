@@ -6,6 +6,7 @@ import { partsAll } from './studio/parts.ts';
 import { studioHost, type HostWatched, type HostWritingModel } from '@/lib/host';
 import { notifyProjectRenamed } from '@/lib/projects-page';
 import { watchStudioVersion } from '@/lib/studio-version';
+import { buildTold } from '@/lib/fresh-page';
 
 /** `working`: an agent of the app's chat is working in it right now (it cannot be deleted meanwhile). */
 /** GET /api/outside: the command an agent outside types, the same as an MCP server's, whether it is the desktop app's own (nothing to install), and what each plugin on lets it do. */
@@ -74,6 +75,7 @@ export class ApiError extends Error {
 
 /** Writes on their way (edits, renames…): a reload for a new Studio waits for them (studioVersion). */
 let writing = 0;
+buildTold({ idle: () => writing === 0 });
 
 /** `/api/<path>`, its JSON answer; an ApiError when Studio refuses (lib/plugin-api calls a plugin's routes this way). */
 export async function call<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
@@ -305,7 +307,7 @@ export const api = {
   },
   /** the person opened it here: the one `openfilm open` alone comes back to */
   opened: (id: string) => call<{ project: Project }>(`${p(id)}/opened`, { method: 'POST' }),
-  files: (id: string) => call<Listing>(`${p(id)}/files`),
+  files: (id: string, signal?: AbortSignal) => call<Listing>(`${p(id)}/files`, { signal }),
   /** another project's media, with where its files are served (the drawer's Other projects, the Library's Projects) */
   filesWithFolder: (id: string) => call<Listing & { folder: string }>(`${p(id)}/files?folder=1`),
   /** a file of another project's media copied into this one's assets: its path here */
@@ -458,6 +460,7 @@ export type StudioNotice = { id: string; kind: 'balance'; provider: string; prov
 
 export type FolderEvent = { type: 'followed'; file: string | null; rev?: string; missing?: true } | { type: 'files'; paths?: string[]; reconnected?: number; made?: boolean } | { type: 'history' } | { type: 'open'; to: string }
   | { type: 'project-cover'; projectId: string }
+  | { type: 'preview-pressure'; low: boolean }
   | { type: 'history-progress'; op: string; phase: string; done: number; total: number }
   /* a version could not be saved on its own (`code`: why, lib/project-history historyErrorKey), or can again */
   | { type: 'history-auto'; ok: boolean; code?: string }
@@ -574,12 +577,13 @@ function watchConnection() {
   };
 }
 /* One stream per project, shared by everyone listening on the page. */
-const streams = new Map<string, { stop: () => void; listeners: Set<(event: FolderEvent) => void> }>();
+const streams = new Map<string, { low?: boolean; stop: () => void; listeners: Set<(event: FolderEvent) => void> }>();
 export function projectEvents(id: string, on: (event: FolderEvent) => void): () => void {
   let stream = streams.get(id);
   if (!stream) {
     const listeners = new Set<(event: FolderEvent) => void>();
     const tell = (event: FolderEvent) => {
+      if (stream && event.type === 'preview-pressure') stream.low = event.low;
       if (listeners.size && event.type === 'project') {
         if (event.parent) studioHost?.projectChanged?.(event.parent);
         studioHost?.projectChanged?.(event.project);
@@ -588,7 +592,7 @@ export function projectEvents(id: string, on: (event: FolderEvent) => void): () 
     };
     /* back after Studio was away: the film, the files and the history may all have changed meanwhile */
     const stop = listen(`${p(id)}/events`, tell, {
-      onBack: () => { tell({ type: 'followed', file: null, rev: '' }); tell({ type: 'files' }); tell({ type: 'history' }); },
+      onBack: () => { if (stream?.low) tell({ type: 'preview-pressure', low: false }); tell({ type: 'followed', file: null, rev: '' }); tell({ type: 'files' }); tell({ type: 'history' }); },
       /* off the list, or missing its folder: gone (an unreadable list says nothing). Without film.html it is a project
          with no film, not a gone one */
       /* every project Studio knows: one taken off the projects list is not gone */
@@ -598,6 +602,8 @@ export function projectEvents(id: string, on: (event: FolderEvent) => void): () 
     streams.set(id, stream);
   }
   stream.listeners.add(on);
+  // A timeline mounted after the shell opened the stream also needs the current pressure.
+  if (stream.low) on({ type: 'preview-pressure', low: true });
   const mine = stream;
   return () => {
     mine.listeners.delete(on);

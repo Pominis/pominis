@@ -133,6 +133,57 @@ test(
     assert.ok('done' in (await waits).last);
   },
 );
+test(
+  'an assistant that wants to look goes on without, when whoever sat there has left; a film waits for them',
+  { timeout: 40000 },
+  async () => {
+    const secret = 'another-word';
+    let here = true;
+    const own = openDesk({ port: PORT + 1, secret, anybody: () => here, patience: { closed: 1000, behind: 9000 } });
+    const at = `http://127.0.0.1:${PORT + 1}/in/${secret}/work`;
+    const end = async (work, stop) => {
+      const res = await fetch(at, { method: 'POST', body: JSON.stringify(work), signal: stop });
+      let all = '';
+      for await (const part of res.body) all += Buffer.from(part).toString();
+      return JSON.parse(all.trim().split('\n').at(-1));
+    };
+    const look = { kind: 'look', paint: true, beside: true, spec: {} };
+    const given = [];
+    const front = { id: 'front', send: (what, value) => given.push(value.work) };
+    const says = (more) => own.asked(front, JSON.stringify({ take: 1, can: { look: true }, seen: true, small: true, ...more }));
+    try {
+      const first = end(look);
+      await pause(100);
+      says({});
+      assert.equal(given.at(-1).kind, 'look', 'somebody sits there: it is shown');
+      here = false;
+      own.gone(front.id);
+      const began = Date.now();
+      const left = await first;
+      assert.equal(left.code, 'nobody');
+      assert.match(left.failed, /^Nobody sits before the Studio.*Go on without/);
+      assert.ok(Date.now() - began < 9000, 'the page is closed');
+      const stop = new AbortController();
+      let over = false;
+      const film = end({ kind: 'film', paint: true, spec: {} }, stop.signal).then(
+        () => (over = true),
+        () => {},
+      );
+      /* open again, and behind another window: it is waited for, but longer */
+      here = true;
+      says({});
+      says({ seen: false });
+      const second = Date.now();
+      assert.equal((await end(look)).code, 'nobody');
+      assert.ok(Date.now() - second > 7000, `${Date.now() - second}`);
+      assert.equal(over, false, 'a film is waited for');
+      stop.abort();
+      await film;
+    } finally {
+      own.close();
+    }
+  },
+);
 test('a film waits as long as it takes, and its line is not cut for being silent', { timeout: 60000 }, async () => {
   const waiting = lay({ kind: 'film', paint: true, needs: ['avc'], spec: {} });
   const early = await Promise.race([waiting, pause(25_000)]);

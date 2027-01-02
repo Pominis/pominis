@@ -60,7 +60,7 @@ export function updateDetours({ page, id, words, say, pathOf, pause, until, zh, 
       say(!(await card.count()), 'updates: while it is fetched nobody is disturbed');
       await tell({ status: 'ready', availableVersion: next, progress: 100 });
       say(
-        await until(async () => (await words(card)).includes(next), 5000),
+        await until(async () => (zh ? /重启/ : /restart/i).test(await words(card)), 5000),
         'updates: once it is there, a card beside the projects says so and offers to start anew',
         await words(card),
       );

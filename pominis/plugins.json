@@ -333,7 +333,6 @@
    "via": "openfilm",
    "version": "1.0.2",
    "license": "MIT",
-   "desktop": true,
    "files": [
     {
      "path": "LICENSE",
@@ -522,8 +521,8 @@
     },
     {
      "path": "sound/dsp.py",
-     "size": 11468,
-     "sha256": "3b456f4653fde5f30b8a22aa53903e5d4b2b3ca508908978f210fb6934214355"
+     "size": 12067,
+     "sha256": "2b913978d70741aaa1b5ee6ea1d9cd19cc46c6f1ef617ec9ea8d61667359edff"
     },
     {
      "path": "sound/instruments.py",
@@ -532,13 +531,13 @@
     },
     {
      "path": "sound/mix.py",
-     "size": 16955,
-     "sha256": "759717256ae236a195ef5c50a133ff55100caaef99682cd1b05bc45142310f09"
+     "size": 16907,
+     "sha256": "3072a8efe45837e0bdd3b782983aeb045a68f6ea9abb07dcf7308d3a37d7ab0e"
     },
     {
      "path": "sound/music.py",
-     "size": 20211,
-     "sha256": "7b57f796841878d978feee6466e3be2788a417973d1d446697a741b3c5da8604"
+     "size": 20283,
+     "sha256": "f33734152a3be67cfa7c889aec3a185bd0beb607d12ea445f7d2649e5c6f8054"
     },
     {
      "path": "sound/sfx.py",

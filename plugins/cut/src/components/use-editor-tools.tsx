@@ -5,6 +5,7 @@
  * here; the edits go through the page's own edit, one write and one undo step each.
  */
 import * as React from 'react';
+import { filmReceipt } from '@openfilm/film/page';
 import { AudioLines, AudioWaveform, GalleryHorizontal, HardDriveUpload, Replace, Rewind, Scissors, Snowflake, Speech } from 'lucide-react';
 
 import { useKeyHint, useT } from 'openfilm/studio/react';
@@ -46,6 +47,8 @@ const REPLACE_GIVE_UP_MS = 30_000;
 const sounding = (b: TimelineBlock) => Boolean(b.clipId && b.loc && b.src) && (
   b.kind === 'voice' || b.kind === 'sfx' || b.kind === 'music' || (b.kind === 'video' && b.ownAudio && !b.silent)
 ) && b.volume !== 0;
+
+const canFreeze = (one: TimelineBlock) => one.kind === 'video' && one.clipId && one.src && !/\.(png|jpe?g|gif|webp|avif|svg)$/i.test(one.src);
 
 export function useEditorTools({
   waveUrl, fps,
@@ -138,11 +141,18 @@ export function useEditorTools({
     writes.current = done;
     return done;
   }, [projectId, showMarkers]);
-  const saveMarkers = React.useCallback((next: Marker[]) => {
+  const saveMarkers = React.useCallback((next: Marker[], added?: { id: string; at: number }) => {
     const was = markersRef.current;
-    void writeMarkers(next, was).then((err) => { if (err) toast.showError(err); });
+    const receipt = filmReceipt(projectId);
+    void writeMarkers(next, was).then((err) => {
+      if (err) toast.showError(err);
+      else receipt?.((session) => {
+        session.savedMarkers(next.map((m) => m.id));
+        if (added) session.marker(added.id, added.at);
+      });
+    });
     record('plugin.cut.history.stepMarker', { undo: () => writeMarkers(was, next), redo: () => writeMarkers(next, was) });
-  }, [writeMarkers, record, toast]);
+  }, [projectId, writeMarkers, record, toast]);
   /**
    * The film's markers when the whole film is sped up `factor` times (lib/clip-retime): a step to make with that edit,
    * its own undo with it, not written yet (its `redo` writes it). Null when no marker is on the film's time.
@@ -167,7 +177,7 @@ export function useEditorTools({
     const { list, added } = addMarker(markersRef.current, atMs, clip);
     /* one there already: M again names it */
     if (list.length === markersRef.current.length) { setNaming(added.id); return; }
-    saveMarkers(list);
+    saveMarkers(list, { id: added.id, at: atMs / 1000 });
     if (added.clip && clip) toast.show(t('plugin.cut.editorTools.markerAddedOn').replace('{clip}', clip.title));
   }, [selectedClipIds, saveMarkers, timeRef, toast, t]);
   const goMarker = React.useCallback((dir: 1 | -1) => {
@@ -528,9 +538,9 @@ export function useEditorTools({
         onSelect: () => { void splitScenes(lead); },
       });
     }
-    if (one?.kind === 'video' && one.clipId && one.src && !/\.(png|jpe?g|gif|webp|avif|svg)$/i.test(one.src)) {
+    if (one && canFreeze(one)) {
       const inside = freezeSourceMs(one, atMs) != null;
-      out.push({ id: 'freeze', label: t('plugin.cut.editorTools.freeze'), icon: <Snowflake size={14} />, disabled: !inside, hint: t('plugin.cut.editorTools.freezeOutside'), onSelect: () => { void freeze(one); } });
+      out.push({ id: 'freeze', label: t('plugin.cut.editorTools.freeze'), icon: <Snowflake size={14} />, shortcut: keyHint('freeze-frame'), disabled: !inside, hint: t('plugin.cut.editorTools.freezeOutside'), onSelect: () => { void freeze(one); } });
       /* beside freeze frame, ticked while it plays backwards (as the inspector's switch: not a held picture, not a clip
          inside another) */
       if (!one.anchor?.still && parseFilmDocLoc(one.loc ?? '') != null) {
@@ -620,6 +630,9 @@ export function useEditorTools({
     tracks: shownTracks,
     timeline: { solo: soloProp, markerLane, onAddMarker, rulerMenu, trackOverlay, snapPointsMs, onResizeTrack, onReplaceDrop },
     menuExtra,
+    freezeSelected: (selection: readonly TimelineBlock[]) => {
+      if (selection.length === 1 && canFreeze(selection[0]!)) void freeze(selection[0]!);
+    },
     /** what can replace a clip (the inspector's Replace) */
     replaceEntries,
     headMenuExtra,

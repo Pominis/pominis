@@ -22,9 +22,10 @@
  */
 import { mkdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { clipKind, clipSpan, declarations, kindOf, readFilmFile, soundRole } from '../lib/film-doc.mjs';
+import { clipKind, clipSpan, declarations, filmSecondOf, kindOf, readFilmFile, soundRole } from '../lib/film-doc.mjs';
 import { clockFilm } from '../lib/speed-curve.mjs';
 import { probe } from 'openfilm/kernel/server/derived';
+import { heardWords } from './caption-lines.mjs';
 import { readProjectFilm } from './film.mjs';
 import { HttpError, json, readJson } from 'openfilm/kernel/server/http';
 import { TOOL_DIR } from 'openfilm/kernel/server/projects';
@@ -45,7 +46,7 @@ export { SUBTITLE_SEGMENT_RULES } from 'openfilm/kernel/server/subtitle-segments
 
 export const SUBTITLE_STYLE_FILE = `${TOOL_DIR}/subtitles.json`;
 
-/** A visible, explicitly declared subtitle file required by an editing-project delivery. */
+/** A visible, explicitly declared subtitle file required by the export. */
 export class CaptionSourceError extends Error {
   /** @param {string} source @param {number} track @param {'location' | 'missing' | 'unreadable'} reason */
   constructor(source, track, reason) {
@@ -229,6 +230,7 @@ export function clipCues(lines, span, extra = {}) {
     for (const piece of pieces) {
       const from = Math.max(piece.startMs, span.fromMs);
       const to = Math.min(piece.endMs, until);
+      if (to <= from) continue;
       /* a piece belongs to this clip when one of its words starts inside the trim (its text is cut to those words: a
          piece across a cut shows its own half on each side); without word places, when its middle is inside */
       const mine = piece.marks?.length
@@ -239,7 +241,7 @@ export function clipCues(lines, span, extra = {}) {
       /* what a trim leaves of a piece can be a scrap; a piece itself is as long as segmentLine made it */
       const cut = from > piece.startMs || to < piece.endMs;
       const scrap = cut && lasts(from, to) < MIN_CAPTION_MS;
-      if (!mine || !said || to <= from || (scrap && !extra.halves)) continue;
+      if (!mine || !said || (scrap && !extra.halves)) continue;
       /* the words printed: those the trim left in the text (trimToWindow), as the subtitle writes them, without the
          fillers and false starts it leaves out (nor a mark one of them leaves behind); each from its mark to the next (the last to the piece's end, or to
          where the trim cuts it), on the film */
@@ -270,6 +272,9 @@ export function clipCues(lines, span, extra = {}) {
   }
   return out;
 }
+
+/** Sound this long with no transcript is said to have none (filmWords). */
+const SPEECH_SECONDS = 5;
 
 /** Whether two words side by side stand without a space. @param {string} a @param {string} b */
 const cjkEdge = (a, b) => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]$/u.test(a) && /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(b);
@@ -315,10 +320,16 @@ function joinedCues(cues, umWord) {
  * @param {string} root @param {import('../lib/film-doc.d.mts').FilmDoc} doc
  */
 function heardClips(root, doc) {
+  /** @type {Map<string, boolean>} */
+  const kept = new Map();
+  const inside = (/** @type {string} */ src) => {
+    if (!kept.has(src)) kept.set(src, inProject(root, src) !== null);
+    return kept.get(src);
+  };
   const heard = doc.tracks.flatMap((track) => (track.muted || track.hidden ? [] : track.clips.filter((clip) => {
     const kind = kindOf(clip);
     /* A file's forward transcript cannot describe reversed speech. */
-    return !clip.disabled && !clip.reverse && (kind === 'sound' || kind === 'video') && !(clip.volume !== undefined && clip.volume <= 0) && inProject(root, clip.src) !== null;
+    return !clip.disabled && !clip.reverse && (kind === 'sound' || kind === 'video') && !(clip.volume !== undefined && clip.volume <= 0) && inside(clip.src);
   })));
   /* a file's transcript is the file's: its sounds placed together (a recording's microphone and computer sound, each
      a clip of its own, film.html's #track=) say its words once, whichever of them is heard */
@@ -401,13 +412,18 @@ export async function filmCaptions(root, options = {}) {
   /** @type {(FilmSubtitleCue & { half?: CueHalf })[]} */
   const halves = [];
   const untranscribed = new Set();
+  const checked = new Set();
   for (const clip of heardClips(root, doc)) {
     const said = await transcriptOf(clip.src);
-    if (!said) { if (!options.forExport && await wantsTranscript(root, clip.src)) untranscribed.add(clip.src); continue; }
     /* a transcript that runs on past the end of its file is not this file's any more (it was made again faster, or
        the transcript's times were moved): its lines would drift later and later and the last ones fall off. It is
-       still shown, and made again with the rest (the timeline's captions button) */
-    if (!options.forExport && await transcriptOutlasts(said.lines, await lengthOf(clip.src))) untranscribed.add(clip.src);
+       still shown, and made again with the rest (the timeline's captions button). Asked once a file: a recording may
+       be cut into hundreds of clips */
+    if (!options.forExport && !checked.has(clip.src)) {
+      checked.add(clip.src);
+      if (said ? transcriptOutlasts(said.lines, await lengthOf(clip.src)) : await wantsTranscript(root, clip.src)) untranscribed.add(clip.src);
+    }
+    if (!said) continue;
     const native = clip.time?.length === 2 ? undefined : await lengthOf(clip.src) ?? (said.lines.at(-1)?.endMs ?? 0) / 1000;
     let span;
     try { span = clipSpan(clip, native ?? NaN); } catch { continue; }
@@ -425,6 +441,63 @@ export async function filmCaptions(root, options = {}) {
     languages: filmSubtitleLanguagesIn(cues),
     untranscribed: [...untranscribed],
   };
+}
+
+/** Consecutive words can share a timestamp. The earlier ones then have no duration of their own.
+ * Give them the same audible span before trimming, without changing the recording's alignment.
+ * @param {readonly SpokenLine[]} lines */
+function timelineWords(lines) {
+  return lines.flatMap((line) => {
+    const words = heardWords([line]);
+    for (let i = words.length - 1; i >= 0; i--) {
+      const w = words[i], next = words[i + 1];
+      if (w.startMs !== w.endMs) continue;
+      // Punctuation can also share the mark. It lives in the word's tail, so there is no next word to borrow from.
+      w.endMs = next?.startMs === w.startMs ? next.endMs : Math.min(line.endMs, w.startMs + 1);
+    }
+    return words;
+  });
+}
+
+/**
+ * The words heard in the film as it is cut now, each at its time on the film (ms), in order: of every clip that can be
+ * heard, those its trim leaves. Every word that is said, an "um" too (the subtitles, filmCaptions, leave those out):
+ * they are read to cut by. `untranscribed`: the speech that has no transcript yet.
+ * @param {string} root @param {import('../lib/film-doc.d.mts').FilmDoc} doc
+ * @returns {Promise<{ words: (import('./caption-lines.mjs').HeardWord & { src: string, clip: string })[], untranscribed: string[] }>}
+ */
+export async function filmWords(root, doc) {
+  /** @type {Map<string, import('./caption-lines.mjs').HeardWord[] | null>} */
+  const said = new Map();
+  /** @type {(import('./caption-lines.mjs').HeardWord & { src: string, clip: string })[]} */
+  const words = [];
+  const untranscribed = new Set();
+  for (const clip of heardClips(root, doc)) {
+    if (!said.has(clip.src)) {
+      const read = await readTranscript(root, clip.src);
+      said.set(clip.src, read && timelineWords(read.lines));
+      /* a short sound with no transcript is an effect more often than speech, whatever its folder is called */
+      if (!read && await wantsTranscript(root, clip.src) && ((await probe(root, clip.src).catch(() => null))?.duration ?? 0) >= SPEECH_SECONDS) untranscribed.add(clip.src);
+    }
+    const heard = said.get(clip.src);
+    if (!heard?.length) continue;
+    const native = clip.time?.length === 2 ? undefined : await probe(root, clip.src).then((p) => p.duration, () => undefined) ?? heard[heard.length - 1].endMs / 1000;
+    let span;
+    try { span = clipSpan(clip, native ?? NaN); } catch { continue; }
+    const { from, to } = span;
+    const film = (/** @type {number} */ ms) => Math.round(((clip.at ?? 0) + filmSecondOf(span, Math.min(to, Math.max(from, ms / 1000)))) * 1000);
+    const fromMs = from * 1000, toMs = to * 1000, limit = film(toMs);
+    if (limit <= film(fromMs)) continue;
+    /* a word is a clip's when it starts inside the trim, as a subtitle's is (clipCues) */
+    for (const w of heard) {
+      if (w.startMs < fromMs - SLACK_MS || w.startMs >= toMs - SLACK_MS || w.endMs <= Math.max(fromMs, w.startMs)) continue;
+      // Speed changes can round a real interval to zero. Keep one millisecond inside the clip.
+      const startMs = Math.min(film(w.startMs), limit - 1);
+      const endMs = Math.max(film(w.endMs), startMs + 1);
+      words.push({ ...w, startMs, endMs, src: clip.src, clip: clip.id });
+    }
+  }
+  return { words: words.sort((a, b) => a.startMs - b.startMs), untranscribed: [...untranscribed] };
 }
 
 /** Whether `src`'s transcript outlasts the file as it is now (see transcriptOutlasts). @param {string} root @param {string} src */
@@ -636,31 +709,29 @@ async function captionTrackCues(root, timelineOnly, timeline) {
   if (timelineOnly) {
     return (await Promise.all(visible.map(async ({ src, index, label, srclang }) => {
       const captionTrack = { index, label, language: srclang };
-      return (await captionFileCues(root, src, index + 1) ?? []).map(cue => ({ ...cue, captionTrack }));
+      return (await captionFileCues(root, src, index + 1, { withLook: true })).map(cue => ({ ...cue, captionTrack }));
     }))).flat()
       .sort((a, b) => a.startMs - b.startMs);
   }
-  return visible[0] ? captionFileCues(root, visible[0].src) : null;
+  // Only the absence of a visible track allows the recording's transcript to supply the words.
+  const first = visible[0];
+  return first ? captionFileCues(root, first.src, first.index + 1) : null;
 }
 
 /** The rule of a track's keywords, as Studio and as an agent may write it. */
 const KEYWORD_RULE = new RegExp(`^::cue\\(\\s*c?\\.${KEYWORD}\\s*\\)$`);
 
-/** @param {string} root @param {string} src @param {number} [track] Timeline track number for an editing-project delivery, which needs its text and style. */
-async function captionFileCues(root, src, track) {
+/** @param {string} root @param {string} src @param {number} track One-based timeline track number.
+ * @param {{ withLook?: boolean }} [options] Editing projects also need the track's style. */
+async function captionFileCues(root, src, track, { withLook = false } = {}) {
   const file = inProject(root, src);
-  if (!file) {
-    if (track !== undefined) throw new CaptionSourceError(src, track, 'location');
-    return null;
-  }
+  if (!file) throw new CaptionSourceError(src, track, 'location');
   let text;
   try { text = await readFile(file, 'utf8'); }
   catch (error) {
-    if (track === undefined) return null;
     const code = /** @type {NodeJS.ErrnoException} */ (error).code;
     throw new CaptionSourceError(src, track, code === 'ENOENT' || code === 'ENOTDIR' ? 'missing' : 'unreadable');
   }
-  const withLook = track !== undefined;
   const vtt = readVtt(text);
   const base = new Map();
   /* how the keywords in them look (lib/caption-keywords.mjs) */

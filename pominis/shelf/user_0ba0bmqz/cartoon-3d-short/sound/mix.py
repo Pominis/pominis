@@ -9,8 +9,8 @@ import time
 import json
 import subprocess
 import numpy as np
-from scipy import ndimage, signal
-from dsp import (SR, ns, st, dbg, read_wav, write_wav, integrated, momentary, momentary_max, short_term, lra, true_peak, fades)
+from scipy import ndimage
+from dsp import (SR, ns, st, dbg, read_wav, write_wav, integrated, momentary, momentary_max, short_term, lra, peaks4, true_peak, fades)
 import timeline as T
 
 HERE = os.path.dirname(os.path.abspath(__file__))  # the project's sound/ folder
@@ -71,9 +71,9 @@ def voice_file():
 def load_voice():
     src = voice_file()
     os.makedirs(CACHE, exist_ok=True)
-    wav = os.path.join(CACHE, "voice_48k.wav")  # any format in, 48 kHz 24-bit out (ffmpeg), level untouched
+    wav = os.path.join(CACHE, "voice_48k.wav")  # any format in, 48 kHz 16-bit out (ffmpeg), level untouched
     if not os.path.exists(wav) or os.path.getmtime(wav) < os.path.getmtime(src):
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src, "-ar", str(SR), "-c:a", "pcm_s24le", wav], check=True)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src, "-ar", str(SR), "-c:a", "pcm_s16le", wav], check=True)
     x, sr = read_wav(wav)
     assert sr == SR, sr
     v = x[0] if x.shape[0] == 1 else x.mean(0)
@@ -148,8 +148,7 @@ def limiter(x, ceil_db=CEIL_DBTP, look=0.003, rel=0.08):
     """4x-oversampled peak detection, look-ahead min filter, release one-pole, centred smoothing -> gain curve"""
     c = dbg(ceil_db)
     n = x.shape[1]
-    up = np.abs(signal.resample_poly(x, 4, 1, axis=-1)).max(0)
-    pk = np.pad(up, (0, max(0, 4 * n - len(up))))[: 4 * n].reshape(n, 4).max(1)
+    pk = peaks4(x)
     gr = np.minimum(1.0, c / np.maximum(pk, 1e-12))
     La = max(1, ns(look))
     g1 = ndimage.minimum_filter1d(gr, 2 * La + 1, mode="nearest")
@@ -241,6 +240,8 @@ def main():
     m_d = m_raw * dbg(dk)[None, :]
     sec_curve, sec_gains = section_db(m_d, v)
     m = m_d * dbg(sec_curve)[None, :]
+    b.tr.clear()
+    del m_raw, m_d, sec_curve, dk
     end = ns(T.DUR - 0.03)
     m[:, end:] *= np.linspace(1, 0, N - end)[None, :]
 
@@ -273,6 +274,7 @@ def main():
     y = fades(y, 0.0, 0.03)
     assert y.shape == (2, N)
     gv, gm, gs = v * dbg(G), m * dbg(G), s_st * dbg(G)
+    del mix0, v, m, s_st
     write_wav(os.path.join(HERE, "mix.wav"), y)  # a reference bounce only: the film plays the stems
     write_wav(os.path.join(OUT, "stem_voice.wav"), gv)
     write_wav(os.path.join(OUT, "stem_music.wav"), gm)

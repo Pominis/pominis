@@ -93,13 +93,15 @@ function Opened({ list, at, from }: { list: readonly Thing[]; at: number; from?:
   React.useEffect(() => { windowsCell.set([...windowsCell.get(), id]); return () => windowsCell.set(windowsCell.get().filter((one) => one !== id)); }, [id]);
   React.useEffect(() => {
     const key = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing) return;
       const field = (event.target as Element | null)?.closest?.('input, textarea, video, audio, button');
       const back = (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'z';
       /* Space puts it away as it brought it up; a clip and a sound play and stop with it */
       if (back ? !canUndoSaid() : event.key !== ' ' || field || document.querySelector('[data-viewer-clip], [data-viewer-sound]')) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      if (back) void undoLast({ undone: t('libraryPage.undone'), failed: t('libraryPage.undoFailed') }); else close();
+      if (back) void undoLast({ undone: t('libraryPage.undone'), failed: t('libraryPage.undoFailed') });
+      else if (!event.repeat) close();
     };
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
@@ -131,14 +133,14 @@ function Acts({ thing }: { thing: Thing }) {
   const { target } = useTarget();
   const starred = useStarred(thing);
   const own = thing.kind === 'file' ? thing.file : null;
-  const part = useStretch(own?.path ?? null);
   /* what cannot be shown here is shown where it is, to be opened in its own app */
   const shut = own?.kind === 'other' && !isWords(own.name) ? own.path : null;
   const looks = own && looksLike(own) ? own : null;
   /* kept by its cover: the video is where it was found */
   const video = own ? videoAt(own) : '';
-  const into = desk.beside ? desk.beside.putWords([thing])
-    : target && !(thing.kind === 'item' && thing.item.cat === 'template') ? fillIn(putWords([thing], t, part), { film: target.name }) : null;
+  // File selections, including clip ranges, are added from the inspector after preview.
+  const into = own ? null : desk.beside ? desk.beside.putWords([thing])
+    : target && !(thing.kind === 'item' && thing.item.cat === 'template') ? fillIn(putWords([thing], t), { film: target.name }) : null;
   const like = t(looks?.kind === 'video' ? 'libraryPage.likeClip' : 'libraryPage.likePhoto');
   const round = 'grid h-9 w-9 place-items-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white';
   return <>

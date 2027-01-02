@@ -28,9 +28,11 @@ if (!BRAND.community || !env.POMINIS_OUT) env.OPENFILM_NO_STATS ??= '1'; // on s
 if (!BRAND.community) {
   env.OPENFILM_EXAMPLES_INDEX ??= NOWHERE;
 }
-env.OPENFILM_SKILLS_INDEX ??= /^https:/.test(BRAND.plugins)
-  ? BRAND.plugins
-  : fileURLToPath(new URL(`../${BRAND.plugins}`, import.meta.url));
+/* the community's list has what stands in ours, and what people publish; without one it is ours alone */
+if (!BRAND.community)
+  env.OPENFILM_SKILLS_INDEX ??= /^https:/.test(BRAND.plugins)
+    ? BRAND.plugins
+    : fileURLToPath(new URL(`../${BRAND.plugins}`, import.meta.url));
 if (BRAND.library !== OWN) env.OPENFILM_LIBRARY_URL ??= BRAND.library || NOWHERE;
 env.OPENFILM_NO_UPDATE_CHECK ??= '1';
 
@@ -78,7 +80,7 @@ export function unasked(begin) {
 }
 /* Somebody asks: the page says so when the library is on the screen (`?open`, page/library.ts), or wants something of it; an assistant searches.
    Until then a project that names its things gets the list that was read last, or none; the first page asks for both lists by itself. */
-const ASKS = /^\/api\/(library\/(file|fetch|pages|packs)\b|get\/library\b)/;
+const ASKS = /^\/api\/(library(\/(file|fetch|pages|packs)\b|\?refresh)|get\/library\b)/;
 /* A story of the community is one file, fetched whole when somebody makes it their own (../community/bring.mjs). What the page of a film looks for beside
    its video, a text about it, a board it was made on, a render in its folder, there is none of, and that is no fault. */
 const NONE = { kept: { kept: [] }, readme: { readme: null, languages: [] }, video: { path: null } };

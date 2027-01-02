@@ -65,10 +65,116 @@ const SHELF = [
     maker: 'user_0ba0bmqz',
     name: 'cartoon-3d-short',
     who: 'user_0ba0bmqz',
-    desktop: true, // Python with numpy and scipy, a graphics card, a pack of models one fetches
     cover: false,
     out: [/^reference\/reports\/CONTEXT\.md$/],
-    edits: [['openfilm.json', /,\n {2}"cover": [^\n]*/, '']],
+    edits: [
+      ['openfilm.json', /,\n {2}"cover": [^\n]*/, ''],
+      // ffmpeg writes 24 bits with a head that Python's `wave` reads from 3.12 on only; the Studio online has 3.11
+      ['sound/mix.py', '48 kHz 24-bit out (ffmpeg)', '48 kHz 16-bit out (ffmpeg)'],
+      ['sound/mix.py', '"-c:a", "pcm_s24le"', '"-c:a", "pcm_s16le"'],
+      // its sounds took 2.1 GB at their highest, more than a Studio online may; now 0.8, and the same to the ear (-138 dB)
+      [
+        'sound/music.py',
+        `            self.tr[name] = np.zeros((2, N))
+`,
+        `            self.tr[name] = np.zeros((2, N), np.float32)  # fifteen of them, each as long as the film
+`,
+      ],
+      [
+        'sound/music.py',
+        `        x = x * g
+        b.tr[k] = x
+        dry += x
+`,
+        `        x = x * np.float64(g)
+        b.tr[k] = None
+        dry += x
+`,
+      ],
+      [
+        'sound/dsp.py',
+        `    x = st(x)
+    z2 = kfilt(x) ** 2
+    c = np.concatenate([np.zeros((2, 1)), np.cumsum(z2, axis=-1)], axis=-1)
+`,
+        `    x = st(x)
+    c = np.zeros((2, x.shape[1] + 1))
+    for k in range(2):  # a side at a time: a whole film is long
+        np.cumsum(kfilt(x[k]) ** 2, out=c[k, 1:])
+`,
+      ],
+      [
+        'sound/dsp.py',
+        `def true_peak(x):
+    up = signal.resample_poly(st(x), 4, 1, axis=-1)
+    return 20 * np.log10(np.abs(up).max() + 1e-30)
+`,
+        `def peaks4(x, block=10 * SR, over=64):
+    """each sample's largest value between it and the next, both sides, of the signal at four times the rate; ten seconds at a time"""
+    n = x.shape[1]
+    out = np.zeros(n)
+    for a in range(0, n, block):
+        i, e = max(0, a - over), min(n, a + block + over)
+        up = np.abs(signal.resample_poly(x[:, i:e], 4, 1, axis=-1)).max(0)[: 4 * (e - i)].reshape(e - i, 4).max(1)
+        b = min(n, a + block)
+        out[a:b] = up[a - i: b - i]
+    return out
+
+
+def true_peak(x):
+    return 20 * np.log10(peaks4(st(x)).max() + 1e-30)
+`,
+      ],
+      [
+        'sound/mix.py',
+        `    up = np.abs(signal.resample_poly(x, 4, 1, axis=-1)).max(0)
+    pk = np.pad(up, (0, max(0, 4 * n - len(up))))[: 4 * n].reshape(n, 4).max(1)
+`,
+        `    pk = peaks4(x)
+`,
+      ],
+      [
+        'sound/mix.py',
+        `    m = m_d * dbg(sec_curve)[None, :]
+`,
+        `    m = m_d * dbg(sec_curve)[None, :]
+    b.tr.clear()
+    del m_raw, m_d, sec_curve, dk
+`,
+      ],
+      [
+        'sound/mix.py',
+        `from scipy import ndimage, signal
+`,
+        `from scipy import ndimage
+`,
+      ],
+      ['sound/mix.py', `lra, true_peak, fades)`, `lra, peaks4, true_peak, fades)`],
+      [
+        'sound/mix.py',
+        `    gv, gm, gs = v * dbg(G), m * dbg(G), s_st * dbg(G)
+`,
+        `    gv, gm, gs = v * dbg(G), m * dbg(G), s_st * dbg(G)
+    del mix0, v, m, s_st
+`,
+      ],
+      [
+        'sound/dsp.py',
+        `    n = x.shape[-1]
+    if x.ndim == 1:
+        return np.stack([signal.fftconvolve(x, ir[c])[:n] for c in range(2)])
+    return np.stack([signal.fftconvolve(x[c], ir[c])[:n] for c in range(2)])
+`,
+        `    n = x.shape[-1]
+    out = np.zeros((2, n))
+    for a in range(0, n, 10 * SR):  # ten seconds at a time
+        for c in range(2):
+            y = signal.fftconvolve((x if x.ndim == 1 else x[c])[a: a + 10 * SR], ir[c])[: n - a]
+            out[c, a: a + len(y)] += y
+    return out
+`,
+      ],
+    ],
   },
   {
     maker: 'user_2d83781f',

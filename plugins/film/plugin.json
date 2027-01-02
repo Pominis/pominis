@@ -48,7 +48,7 @@
             "ko": "영상 확인",
             "es": "Mirar el vídeo"
           },
-          "description": "Check the film and draw it: what it looks like and what is wrong. A time (4.5): one detailed frame, up to 1568 px on its long edge. Several (0.3 2.6 8.4-8.8): one sheet, a frame for each time and three across each stretch. A stretch alone (3-6): a sheet of twelve frames across it. No time: a contact sheet of the whole film, twelve frames, with its sound and loudness. Twelve frames take about twice as long as a few. Every look checks that the same t draws the same picture. What is looked at is the project's film unless a web page (.html) or a media file is named first. Prints frame times and paths under .openfilm/cache/look/. Reuse prior observations for an unchanged source sheet. A project Studio has not shown yet is shown first, so the person watches.",
+          "description": "Check the film and draw it: what it looks like and what is wrong. A time (4.5): one detailed frame, up to 1568 px on its long edge. Several (0.3 2.6 8.4-8.8): one sheet, a frame for each time and three across each stretch. A stretch alone (3-6): a sheet of twelve frames across it. No time: a contact sheet of the whole film, twelve frames, with its sound and loudness. Twelve frames take about twice as long as a few. Every look checks that the same t draws the same picture. What is looked at is the project's film unless a web page (.html) or a media file is named first. Prints frame times and paths under .openfilm/cache/look/. Reuse prior observations for an unchanged source sheet. By default, a new project opens in Studio first.",
           "effects": "read",
           "args": [
             "target"
@@ -68,7 +68,7 @@
                 }
               },
               "check": {
-                "description": "Check film.html syntax and clip properties without opening Studio, drawing frames or changing the film. Use alone after edits.",
+                "description": "Check film.html, clip properties and visible local WebVTT captions. Reports cue counts and times to inspect. Use alone after edits. Does not open Studio, draw frames or change the film.",
                 "type": "boolean"
               },
               "count": {
@@ -94,6 +94,10 @@
               "apply": {
                 "description": "With --loudness: set those volumes in film.html at once (each sound's volume; its fades and volume over time go with it) and say where the mix lands.",
                 "type": "boolean"
+              },
+              "noStudio": {
+                "description": "Skip starting Studio, opening the project there and checking for edits. Use --no-studio on the command line.",
+                "type": "boolean"
               }
             },
             "additionalProperties": false
@@ -108,7 +112,7 @@
             "ko": "영상 내보내기",
             "es": "Exportar el vídeo"
           },
-          "description": "Render the project's film to video. The whole film goes to <project>/<folder name>.mp4, beside film.html; a stretch (a-b) goes to .openfilm/cache/render/. A project Studio has not shown yet is shown first. Says where the file is.",
+          "description": "Render the project's film to video. The whole film goes to <project>/<folder name>.mp4, beside film.html; a stretch (a-b) goes to .openfilm/cache/render/. By default, a new project opens in Studio first. Says where the file is.",
           "effects": "write",
           "args": [
             "target"
@@ -193,6 +197,10 @@
                 "type": "number",
                 "minimum": -70,
                 "maximum": -5
+              },
+              "noStudio": {
+                "description": "Skip starting Studio, opening the project there and checking for edits. Use --no-studio on the command line.",
+                "type": "boolean"
               }
             },
             "additionalProperties": false
@@ -346,6 +354,11 @@
                 "description": "A video's average bits a second (12000000), instead of a quality.",
                 "type": "number",
                 "minimum": 1
+              },
+              "encoderMode": {
+                "description": "Video encoding only, independent of frame composition. Use --encoder-mode auto, software or apple-only. Automatic selection is the default on all platforms. Apple-only requires supported H.264 or HEVC on Apple silicon and stops if hardware encoding fails. Accepts quality or average --bitrate, without --maxrate, file size limits or a cover frame.",
+                "type": "string",
+                "enum": ["auto", "apple-only", "software"]
               },
               "maxrate": {
                 "description": "With a bitrate, its peaks: up to twice it.",
@@ -624,7 +637,7 @@
             "ko": "말한 내용을 자막으로",
             "es": "Subtítulos de lo que se dice"
           },
-          "description": "What is said in a recording as text to read, and the captions you write of it put on the film. Without lines: prints what was heard, a breath a row, each with its time. With lines, a text file of one caption a line, words corrected and lines ending where you want them (no times needed), of all of it or of the parts you use: times every line by the words heard, leaves what no line is of for 20 seconds or more as it was heard, keeps it as the recording's transcript, and makes the film's caption track of it or writes that one again, its look kept. Says every word that differs from what was heard, and lines too long or too fast to read.",
+          "description": "What is said in a recording as text to read, and the captions you write of it put on the film. With timeline: what the film says as it is cut now, only the words still in it, a breath a row, from when to when on the film. Without lines: prints what was heard, a breath a row, each with its time in the recording. With lines, a text file of one caption a line, words corrected and lines ending where you want them (no times needed), of all of it or of the parts you use: times every line by the words heard, leaves what no line is of for 20 seconds or more as it was heard, keeps it as the recording's transcript, and makes the film's caption track of it or writes that one again, its look kept. Says every word that differs from what was heard, and lines too long or too fast to read.",
           "effects": "write",
           "args": [
             "src"
@@ -645,11 +658,32 @@
                 "description": "A text file, one caption a line.",
                 "minLength": 1,
                 "maxLength": 1000
+              },
+              "timeline": {
+                "type": "boolean",
+                "description": "Read what the film says at the film's own times, after its cuts, instead of a recording. Changes nothing."
               }
             },
             "additionalProperties": false
           },
           "run": "actions.mjs#captions"
+        },
+        "markers": {
+          "title": {
+            "en": "Markers on the timeline",
+            "zh-CN": "时间线上的标记",
+            "ja": "タイムラインのマーカー",
+            "ko": "타임라인의 마커",
+            "es": "Marcadores de la línea de tiempo"
+          },
+          "description": "The markers the person set on Studio's timeline (M): each with its time on the film, color and name, the clips there with their ids and the second of its file each shows, and the words said just before and after it (split by |). In the project's folder, of every timeline that has some; in a timeline's folder, of that one. Read them when the person speaks of their markers or of a place they marked. Changes nothing.",
+          "effects": "read",
+          "input": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "run": "actions.mjs#markers"
         }
       }
     }

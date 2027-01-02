@@ -2757,19 +2757,35 @@ test('burned-in subtitles: drawn over the frame, bars included; a subtitle file 
   assert.deepEqual(readdirSync(join(root, '.openfilm', 'cache', 'export')), [], 'the page drawing them is gone');
 });
 
-function sidecarProject() {
+function sidecarProject(withTone = false) {
   const path = mkdtempSync(join(scratch, 'languages-'));
   cpSync(join(root, 'title.html'), join(path, 'title.html'));
+  if (withTone) cpSync(join(root, 'assets/tone.wav'), join(path, 'tone.wav'));
   writeFileSync(join(path, 'film.html'), filmHtml({ stage: { w: 320, h: 180 }, tracks: [
     { clips: [], captions: { kind: 'captions', src: 'missing-hidden.vtt' }, hidden: true },
     { clips: [], captions: { kind: 'captions', src: 'first.vtt' } },
     { clips: [], captions: { kind: 'captions', src: 'second.vtt' } },
     { clips: [{ src: 'title.html', id: 'title' }] },
+    ...(withTone ? [{ clips: [{ src: 'tone.wav', id: 'tone', at: 0.4, time: [0, 0.2] }] }] : []),
   ] }));
   writeFileSync(join(path, 'first.vtt'), 'WEBVTT\n\n00:00.000 --> 00:00.600\nHello\n');
   writeFileSync(join(path, 'second.vtt'), 'WEBVTT\n\n00:00.000 --> 00:00.200\n早上好\n\n00:00.400 --> 00:00.800\n午安\n');
   return project('Languages', path);
 }
+
+test('the export dialog distinguishes a missing first visible subtitle file from an empty or restored one', async () => {
+  const pj = sidecarProject();
+  const file = join(pj.path, 'first.vtt');
+  const q = createExports();
+  rmSync(file);
+  assert.deepEqual(await q.captionInfo(pj.path), {
+    subtitles: null, captionTracks: true, captionSourceFailure: { source: 'first.vtt', track: 2, reason: 'missing' },
+  });
+  writeFileSync(file, 'WEBVTT\n\n');
+  assert.deepEqual(await q.captionInfo(pj.path), { subtitles: 0, captionTracks: true });
+  writeFileSync(file, 'WEBVTT\n\n00:00.000 --> 00:00.600\nHello\n');
+  assert.deepEqual(await q.captionInfo(pj.path), { subtitles: 1, captionTracks: true });
+});
 
 test('standalone bilingual subtitles use the same timeline cues without a movie render', async () => {
   const pj = sidecarProject();
@@ -2788,6 +2804,26 @@ test('standalone bilingual subtitles use the same timeline cues without a movie 
   assert.equal(await file({ format: 'vtt', sidecarTracks: 'visible', ranges: [[0.4, 0.6], [0, 0.2]] }),
     'WEBVTT\n\n00:00:00.000 --> 00:00:00.200\n午安\n\n00:00:00.200 --> 00:00:00.400\n早上好');
   assert.ok(!phases.includes('rendering'));
+});
+
+test('a single-range sidecar and audio follow the frames the movie actually exports', ffmpeg, async () => {
+  const q = createExports();
+  // At 25 fps the movie covers [0.2, 0.6). The first greeting ends at the cut.
+  const done = await ended(q, q.start(sidecarProject(true), {
+    kind: 'video', fps: 25, hardware: false, audio: true, captions: false,
+    range: [0.185, 0.615], sidecar: 'srt', sidecarTracks: 'visible',
+  }));
+  assert.equal(done.status, 'done', done.error);
+  assert.equal(frameCount(done.out), 10);
+  const pcm = execFileSync('ffmpeg', ['-v', 'error', '-i', done.out, '-ac', '1', '-ar', '48000', '-f', 's16le', '-']);
+  const onset = new Int16Array(pcm.buffer, pcm.byteOffset, pcm.length / 2).findIndex((n) => Math.abs(n) > 500) / 48000;
+  assert.ok(Math.abs(onset - 0.2) < 0.005, `the tone starts with the second cue at 0.2s, got ${onset}s`);
+  const duration = Number(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=duration', '-of', 'csv=p=0', done.out]));
+  assert.ok(Math.abs(duration - 0.4) < 0.005, `audio spans the ten frames, got ${duration}s`);
+  assert.equal(readFileSync(done.outputs[1], 'utf8'), [
+    '1\n00:00:00,000 --> 00:00:00,200\nHello',
+    '2\n00:00:00,200 --> 00:00:00,400\nHello\n午安',
+  ].join('\n\n') + '\n');
 });
 
 test('a TXT sidecar uses the exported clock and keeps plain text as the default', ffmpeg, async () => {
@@ -2813,15 +2849,18 @@ test('a visible-track sidecar requires a movie with a sidecar format', () => {
   }
 });
 
-test('a missing second visible sidecar track fails before render and leaves no files', ffmpeg, async () => {
+for (const { source, track, options } of [
+  { source: 'first.vtt', track: 2, options: {} },
+  { source: 'second.vtt', track: 3, options: { sidecarTracks: 'visible' } },
+]) test(`a missing sidecar track (${source}) fails before render and leaves no files`, ffmpeg, async () => {
   const pj = sidecarProject();
-  rmSync(join(pj.path, 'second.vtt'));
+  rmSync(join(pj.path, source));
   const folder = mkdtempSync(join(scratch, 'empty-'));
   const phases = [];
   const q = createExports({ onChange: (job) => phases.push(job.phase) });
-  const done = await ended(q, q.start(pj, { kind: 'video', sidecar: 'srt', sidecarTracks: 'visible', captions: false }, { folder }));
+  const done = await ended(q, q.start(pj, { kind: 'video', sidecar: 'srt', captions: false, ...options }, { folder }));
   assert.equal(done.status, 'failed');
-  assert.deepEqual(done.captionSourceFailure, { source: 'second.vtt', track: 3, reason: 'missing' });
+  assert.deepEqual(done.captionSourceFailure, { source, track, reason: 'missing' });
   assert.ok(!phases.includes('rendering'));
   assert.deepEqual(readdirSync(folder), []);
 });
@@ -2930,7 +2969,7 @@ test('cancelling or failing the sidecar leaves existing files intact and no new 
     const result = await ended(queue, job);
     assert.equal(result.status, stop === 'cancel' ? 'cancelled' : 'failed');
     if (stop === 'error') assert.match(result.error, /could not read subtitles/);
-    assert.ok(reached);
+    assert.equal(reached, stop === 'cancel', 'an unreadable sidecar fails before the movie is rendered');
     assert.deepEqual(result.outputs, []);
     assert.deepEqual(readdirSync(folder), ['Delivery.vtt']);
     assert.equal(readFileSync(join(folder, 'Delivery.vtt'), 'utf8'), 'my original VTT');
@@ -3413,7 +3452,7 @@ test('the API: where exports go and what can be made here; several at once; open
     const listed = await (await api(`/plugins/film/projects/${project.id}/exports`)).json();
     assert.deepEqual(listed.exports, []);
     assert.equal(listed.folder, exportsRoot());
-    assert.deepEqual(Object.keys(listed.can).sort(), ['h264', 'h264EncoderChoice', 'h264VideoToolbox', 'hevc', 'hevcAlpha', 'hevcBitrate', 'hevcEncoderChoice', 'hevcHlg', 'mp3', 'prores', 'proresChip', 'proresEncoderChoice', 'vp9']);
+    assert.deepEqual(Object.keys(listed.can).sort(), ['appleH264', 'appleHardwareOnly', 'appleHevc', 'h264', 'h264EncoderChoice', 'h264VideoToolbox', 'hevc', 'hevcAlpha', 'hevcBitrate', 'hevcEncoderChoice', 'hevcHlg', 'mp3', 'prores', 'proresChip', 'proresEncoderChoice', 'vp9']);
     assert.deepEqual(Object.keys(listed.drafts).sort(), ['capcut', 'jianying'], 'whether 剪映 and CapCut are here, for an editing project');
     assert.equal(listed.subtitles, 0, 'no subtitle cues in a new project');
     const queueOnly = await (await api(`/plugins/film/projects/${project.id}/exports?view=queue`)).json();
@@ -3864,6 +3903,87 @@ test('NLE names the precise clip when a shorter replacement no longer covers the
     }
   } finally {
     rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('video export names the unregistered page and distinguishes a script error, a missing dependency and a timeout', ffmpeg, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'of-register-'));
+  const queue = createExports({ captions: subtitles });
+  const src = 'verse-2.html';
+  const run = async (html) => {
+    writeFileSync(join(dir, src), html);
+    return ended(queue, queue.start(project('Register', dir), { kind: 'video', fps: 10, hardware: false, audio: false }));
+  };
+  try {
+    writeFileSync(join(dir, 'film.html'), filmHtml({ stage: { w: 320, h: 180 }, tracks: [{ clips: [
+      { id: 'verse', src }, { id: 'other', src: 'optional.html', at: 0.5 },
+    ] }] }));
+    // An exception in the sibling must not be blamed on verse-2.html.
+    writeFileSync(join(dir, 'optional.html'), '<script>throw Error("unrelated")</script><script>window.film={duration:0.2,frame(){}}</script>');
+    for (const [reason, source] of [
+      ['timeout', '<script>window.film={duration:1}</script>'],
+      ['script', '<script>throw Error("private-recognition-string")</script>'],
+      ['missingScript', '<script src="missing.js?secret=not-for-log"></script>'],
+    ]) {
+      // Advance the real-clock hook only after all scripts have run, avoiding three ten-second waits.
+      const job = await run(source + `<script>addEventListener('load', () => {
+        const now = parent.filmHost.now;
+        parent.filmHost.now = () => now() + 31000;
+      });</script>`);
+      assert.equal(job.status, 'failed');
+      assert.deepEqual(job.outputs, []);
+      assert.deepEqual(job.pageReadyFailure, { clip: 'verse', source: src, reason }, job.error);
+      assert.doesNotMatch(job.error, /private-recognition-string|unrelated|not-for-log/);
+    }
+    // The root's real clock advances while the child is still loading. A healthy registration
+    // just after load should still draw a real frame, even after an optional script failed.
+    const done = await run(`<body style="background:#f80"><script>
+      const now = parent.filmHost.now;
+      parent.filmHost.now = () => now() + 11000;
+      setTimeout(() => { window.film = {duration:0.5,frame(){}} }, 200);
+      throw Error('optional');
+    </script></body>`);
+    assert.equal(done.status, 'done', done.error);
+    assert.equal(done.pageReadyFailure, undefined);
+    assert.ok(near(firstFrame(done.out).at(120, 80), [255, 136, 0]));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a trimmed page first opened while drawing a later MP4 frame reports a startup failure, not a drawing error', ffmpeg, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'of-late-register-'));
+  try {
+    const src = 'verse-2.html';
+    const queue = createExports({ captions: subtitles });
+    const run = async (html) => {
+      writeFileSync(join(dir, src), html);
+      return ended(queue, queue.start(project('Late opening', dir), {
+        kind: 'video', range: [0, 5], fps: 5, hardware: false, audio: false,
+      }));
+    };
+    writeFileSync(join(dir, 'intro.html'), '<body style="background:#149"><script>window.film={duration:2,frame(){}}</script>');
+    writeFileSync(join(dir, 'film.html'), filmHtml({ stage: { w: 320, h: 180 }, tracks: [{ clips: [
+      { id: 'open', src: 'intro.html', time: [0, 2] }, { id: 'late', src, at: 2, time: [0, 3] },
+    ] }] }));
+    const failed = await run(`<script src="missing-script.js?key=secret"></script><script>
+      addEventListener("load", () => {
+        const now = parent.filmHost.now;
+        parent.filmHost.now = () => now() + 31000;
+      });
+    </script>`);
+    assert.equal(failed.status, 'failed');
+    assert.deepEqual(failed.outputs, []);
+    assert.deepEqual(failed.pageReadyFailure, { clip: 'late', source: src, reason: 'missingScript' }, failed.error);
+    assert.equal(failed.pageFrameFailure, undefined);
+    assert.doesNotMatch(failed.error, /secret/);
+    const brokenFrame = await run(`<script>window.film={duration:3, frame(){throw Object.assign(Error('bad frame'), {filmPageReadyClip:'late',filmPageReadyReason:'script'})}}</script>`);
+    assert.equal(brokenFrame.status, 'failed');
+    assert.equal(brokenFrame.pageReadyFailure, undefined);
+    assert.equal(brokenFrame.pageFrameFailure?.clip, 'late');
+    assert.ok(brokenFrame.pageFrameFailure.time >= 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 

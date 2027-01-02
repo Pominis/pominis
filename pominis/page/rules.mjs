@@ -24,48 +24,33 @@ const PAGE = '../../../../../../../pominis/page/';
 /**
  * With a community of ours: OpenFilm's own window of it, with the works of our website in it. A film there is a story one plays, so its page has our player
  * (Stage.tsx) and, beside Remix, "Write your own ending"; a story whose maker keeps it to themselves is a film without its project. One's own stories stand where the
- * creator studio was (MyStories.tsx). Posts and collections have no place as long as there is nothing in them, and only stories are published.
+ * creator studio was (MyStories.tsx), and from there one comes to what one has published of plugins and skills, which is OpenFilm's own page. Posts and collections
+ * have no place as long as there is nothing in them.
  */
 const COMMUNITY = [
-  // our server takes stories; for a plugin, a skill or material there is no place yet, and a form that fails at its end is no button: where they are published there one brings one's own in, with their own words for it
-  ...['plugin', 'skill'].map((what) => {
-    const label = `t('stores.publish${what[0].toUpperCase()}${what.slice(1)}')`;
-    return {
-      file: `${UI}components/library/PluginsPane.tsx`,
-      from: `{ label: ${label}, items: [{ id: '${what}', label: ${label}, onPick: () => askPublishKind('code', '${what}') }] }`,
-      to: "{ label: t('assetDrawer.importAny'), items: [{ id: 'import', label: t('assetDrawer.importAny'), onPick: () => studioHost?.skills?.add?.() }] }",
-    };
-  }),
-  {
-    file: `${UI}components/library/PluginsPane.tsx`,
-    from: 'publish={packPublish ? {',
-    to: 'publish={(false as boolean) && packPublish ? {',
-  },
-  {
-    file: `${UI}components/library/PluginsPane.tsx`,
-    from: 'const publishCall = (text: string) => (',
-    to: 'const publishCall = (text: string) => (false as boolean) && (',
-  },
-  {
-    file: `${UI}components/library/CommunityAssets.tsx`,
-    from: "import { MakeBand, StoreBlock } from './CommunityStores';",
-    to: "import { StoreBlock } from './CommunityStores'; const MakeBand = (_: { [what: string]: unknown }) => null;",
-  },
+  // in the order of the work: a story, a plugin, a skill; what else OpenFilm takes (packs, subjects, articles) has no place here yet
   { file: `${UI}components/CommunityFrame.tsx`, first: "import { publishStory } from '../../../../../../pominis/page/MyStories.tsx';" },
   {
     file: `${UI}components/CommunityFrame.tsx`,
     from: "  const filmShare = usePart('community.film');",
-    to: "  const filmShare = usePart('community.film');\n  if (studio !== null) return publishStory(t('communityHome.publishShort'));",
+    to: "  const filmShare = usePart('community.film');\n  if (studio !== null) return publishStory(t, mark);",
   },
   {
     file: `${UI}components/library/PluginsPane.tsx`,
-    first: `import { MyStories, canDistribute, storiesTitle } from '${PAGE}MyStories.tsx';`,
+    first: `import { MyStories, canDistribute, ofTools, storiesTitle, toolsTitle } from '${PAGE}MyStories.tsx';`,
   },
   {
     file: `${UI}components/library/PluginsPane.tsx`,
     from: "  if (line === 'publish') {",
-    to: "  if ((['publish'] as PluginsLine[]).includes(line) || (line === 'studio' && !(sub?.startsWith('social:') && canDistribute()))) return <PluginsPage title={storiesTitle(lang)}><MyStories /></PluginsPage>;\n  if (line === 'publish') {",
+    to: "  if (((['publish'] as PluginsLine[]).includes(line) && !ofTools(sub)) || (line === 'studio' && !(sub?.startsWith('social:') && canDistribute()))) return <PluginsPage title={storiesTitle(lang)}><MyStories /></PluginsPage>;\n  if (line === 'publish') {",
   },
+  // of OpenFilm's page of one's works the plugins and skills alone, without the places beside it (collections, followers, a guide to what is not published here)
+  {
+    file: `${UI}components/library/PluginsPane.tsx`,
+    from: '<CreatorStudio section="works" profile={me.profile} title={packText(\'mine\')} noHead={workFilterForFocus(sub) === undefined}>{body}</CreatorStudio>',
+    to: '<PluginsPage title={toolsTitle()} noHead={workFilterForFocus(sub) === undefined}>{body}</PluginsPage>',
+  },
+  { file: `${UI}components/library/MyWorks.tsx`, from: '{SECTIONS.map(k => (', to: '{SECTIONS.filter(() => false as boolean).map(k => (' },
   // its page of videos for other platforms is reached from there, and its own first page is that one
   {
     file: `${UI}components/library/CreatorStudio.tsx`,
@@ -74,8 +59,8 @@ const COMMUNITY = [
   },
   {
     file: `${UI}components/PluginsWindow.tsx`,
-    from: "...(line === 'publish' ? [{ label: t('studio.works')",
-    to: "...((false as boolean) ? [{ label: t('studio.works')",
+    from: "...(line === 'publish' ? [{ label: packText('mine')",
+    to: "...((false as boolean) ? [{ label: packText('mine')",
   },
   { file: `${UI}i18n/en.ts`, from: 'title: "Creator Studio"', to: 'title: "Your work"' },
   { file: `${UI}i18n/zh-CN.ts`, from: 'title: "创作者中心"', to: 'title: "我的作品"' },
@@ -88,11 +73,6 @@ const COMMUNITY = [
     file: `${UI}components/library/PluginsPane.tsx`,
     from: '      if (!owner) return;\n',
     to: "      if (!owner || nobody(owner) || kind !== 'films') return;\n",
-  },
-  {
-    file: `${UI}components/library/PluginsPane.tsx`,
-    from: '      if (!owner) continue;\n',
-    to: '      if (!owner || nobody(owner)) continue;\n',
   },
   {
     file: `${UI}components/library/FilmPage.tsx`,
@@ -181,6 +161,19 @@ const COMMUNITY = [
     file: `${UI}components/library/FilmsPage.tsx`,
     from: '    .filter((f) => isPicked(f, pick))\n    .filter((f) => choice.source',
     to: '    .filter((f) => q || isPicked(f, pick))\n    .filter((f) => choice.source',
+  },
+  // which encoder wrote a film, and why not another one, is said where there was a choice: the browser has one, and "the renderer changed the encoder" was no change (../web/tab/films.mjs)
+  {
+    file: 'plugins/cut/src/components/export/ExportTray.tsx',
+    from: '{(job.encoder || job.composition || job.encoderReason) && (',
+    to: "{job.encoder !== 'h264_webcodecs' && (job.encoder || job.composition || job.encoderReason) && (",
+  },
+  // "Activities" stands among the kinds of films when the community has one; without, the word (orange since 1.0.0) led to an empty page
+  { file: `${UI}components/chat-home/Inspiration.tsx`, first: "import { useActivities } from '@/lib/activities';" },
+  {
+    file: `${UI}components/chat-home/Inspiration.tsx`,
+    from: "    { id: 'activities', label: t('activity.title') },\n",
+    to: "    ...(useActivities()?.length ? [{ id: 'activities', label: t('activity.title') }] : []),\n",
   },
   {
     file: `${UI}components/chat-home/Inspiration.tsx`,
@@ -316,9 +309,10 @@ export const RULES = [
   // an account: signing in, topping up
   ...without(
     BRAND.service,
-    { file: MENU, from: '{showsAccount && popup.open ? <AccountHead', to: '{false ? <AccountHead' },
+    { file: WINDOW_AT, from: 'if (next.open && !keepsakeScope() &&', to: 'if (next.open && (false as boolean) &&' },
+    { file: MENU, from: 'const signIn = !scope && <button', to: 'const signIn = (false as boolean) && <button' },
     // it waits for an account their list of services has; here the list has none, and the line would read "Reading account…" for ever
-    { file: MENU, from: '    {name || own\n', to: '    {name || own || !(false as boolean)\n' },
+    { file: MENU, from: '    {login.own\n', to: '    {login.own || !(false as boolean)\n' },
     {
       file: `${UI}components/settings/SettingsModal.tsx`,
       from: "const ownNav = (): OwnSection[] => ['account', 'general',",
@@ -331,19 +325,19 @@ export const RULES = [
         { file: MENU, first: "import { Credits } from '../../../../../../pominis/page/Credits.tsx';" },
         {
           file: MENU,
-          from: '        {studio}\n      </div>\n',
-          to: '        <Credits className={styles.panelButton} onPick={onPick} />\n        {studio}\n      </div>\n',
+          from: '        <button type="button" role="menuitem" tabIndex={-1} className={styles.panelButton} data-account-row="studio"',
+          to: '        <Credits className={styles.panelButton} onPick={onPick} />\n        <button type="button" role="menuitem" tabIndex={-1} className={styles.panelButton} data-account-row="studio"',
         },
         // their page of the account: who one is, and the way to ours on the website, where the credits, the plan and the account are. What their app draws over it reads OpenFilm's own bills
         {
           file: ACCOUNT,
           first: `import { faceColour } from '${PAGE}works.ts'; import { sitePage } from '${PAGE}home/Films.tsx'; import { online } from '${PAGE}online.ts'; import { by } from '${PAGE}tongue.ts';`,
         },
-        // online nothing is made or kept without an account: "Everything works as it is" is the sentence of one's own computer
+        // online nothing is made or kept without an account: "completely free, no sign-in required", with the ways to one's own assistants, is the page of one's own computer
         {
           file: ACCOUNT,
-          from: "t('settings.account.signingIn') : t('settings.account.localHint');",
-          to: "t('settings.account.signingIn') : online() ? by({ zh: '登录后即可创作并保存作品。', en: 'Sign in to make and save your work.', ja: 'ログインすると、作品を作って保存できます。', ko: '로그인하면 작품을 만들고 저장할 수 있습니다.', es: 'Inicia sesión para crear y guardar tus obras.' }) : t('settings.account.localHint');",
+          from: "{(state === 'local' || state === 'signing-in') && (",
+          to: "{online() && (state === 'local' || state === 'signing-in') ? <SettingsItem mark={<User size={18} strokeWidth={1.75} aria-hidden />} title={by({ zh: '登录后即可创作并保存作品。', en: 'Sign in to make and save your work.', ja: 'ログインすると、作品を作って保存できます。', ko: '로그인하면 작품을 만들고 저장할 수 있습니다.', es: 'Inicia sesión para crear y guardar tus obras.' })} description={problem} control={cancel ?? <SettingsButton variant=\"primary\" disabled={busy} onClick={() => void hook.signIn('openfilm')}>{t('settings.account.signIn')}</SettingsButton>} /> : (state === 'local' || state === 'signing-in') && (",
         },
         { file: ACCOUNT, from: 'studioHost?.settings?.accountView && own.accountId;', to: '(false as boolean) && own.accountId;' },
         { file: ACCOUNT, from: 'href="https://openfilm.dev/account#usage"', to: "href={sitePage('/w/account/credits')}" },
@@ -386,7 +380,7 @@ export const RULES = [
     BRAND.community,
     {
       file: `${UI}shell/top-bar.tsx`,
-      from: '<AppMenu sidebar onSettings={frame.setSettingsOpen} /><NotificationsButton />',
+      from: '<AppMenu sidebar onSettings={frame.setSettingsOpen} /><NotificationsButton key={scope} />',
       to: '<AppMenu sidebar onSettings={frame.setSettingsOpen} />',
     },
     {
@@ -401,78 +395,52 @@ export const RULES = [
     },
   ),
   ...(BRAND.community ? COMMUNITY : []),
-  // "Plugins" in the bar is one place for all there is to add. OpenFilm's Community is for films now, and its plugins, skills and material are stores one comes to from the Library, each by
-  // itself: here their page of plugins has a row of each of the others below its own (PluginsFront.tsx), the way over all of these pages begins there, and so does their window
-  { file: WINDOW_AT, from: "FIRST_LINE: PluginsLine = 'examples';", to: "FIRST_LINE: PluginsLine = 'plugins';" },
+  // what there is to add, and what one has of it, are OpenFilm's Tools (Library, `COMMUNITY` in each): they ask for an account before they are shown, and its community's they are. Here it is a list of ours
+  // (../plugins.json) and the free library, for everybody; and where there is no account at all, nothing asks for one
+  {
+    file: `${UI}lib/sign-in-gate.ts`,
+    from: '  if (signedInNow()) return true;\n',
+    to: `  if (signedInNow()${BRAND.service ? " || reason === 'community'" : ' || !(false as boolean)'}) return true;\n`,
+  },
   {
     file: WINDOW_AT,
-    from: "export const isStore = (line: PluginsLine): boolean => line === 'skills'",
-    to: "export const isStore = (line: PluginsLine): boolean => line === 'benchmark' || line === 'sources' || line === 'skills'",
+    from: "if (!publicPage(next) && !requireAccount('community', ",
+    to: "if (!publicPage(next) && !requireAccount('publish', ",
+  }, // what is one's own there, still
+  { file: WINDOW_AT, from: "return line === 'examples' ||", to: "return line === 'sources' || line === 'examples' ||" },
+  // it is out, and not handed in (`AT_ONCE`, below)
+  { file: `${UI}i18n/en.ts`, from: 'sent: "“{name}” is submitted"', to: 'sent: "“{name}” is published"' },
+  { file: `${UI}i18n/zh-CN.ts`, from: 'sent: "「{name}」已提交"', to: 'sent: "「{name}」已发布"' },
+  { file: `${UI}i18n/ja.ts`, from: 'sent: "「{name}」を提出しました"', to: 'sent: "「{name}」を公開しました"' },
+  { file: `${UI}i18n/ko.ts`, from: 'sent: "‘{name}’을(를) 제출했습니다"', to: 'sent: "‘{name}’을(를) 게시했습니다"' },
+  { file: `${UI}i18n/es.ts`, from: 'sent: "«{name}» se ha enviado"', to: 'sent: "«{name}» se ha publicado"' },
+  // what is said about a plugin or a skill has no place at our service yet: no tab for it on their pages
+  {
+    file: `${UI}components/chat-home/tools/ToolPage.tsx`,
+    from: "...(about.source === 'official' && !connector ? ['comments' as const] : []),",
+    to: "...((false as boolean) && about.source === 'official' && !connector ? ['comments' as const] : []),",
   },
   {
-    file: `${UI}components/PluginsWindow.tsx`,
-    from: "    const root = own ?? t(store ? 'desktopNavigation.library' : 'desktopNavigation.create');\n",
-    to: "    const root = own ?? (store ? names.plugins! : t('assetDrawer.pluginsWindow'));\n",
-  },
-  // from the page with all there is one comes to what one has, to switch it on and off or to change it: OpenFilm's own pages for that, in the Library
-  {
-    file: `${UI}components/PluginsWindow.tsx`,
-    first: `import { Installed } from '../../../../../../pominis/page/PluginsFront.tsx';`,
-  },
-  {
-    file: `${UI}components/PluginsWindow.tsx`,
-    from: '          ) : undefined}>\n          {pane}',
-    to: '          ) : store && !page ? <Installed onPick={toLibrary} /> : undefined}>\n          {pane}',
-  },
-  {
-    file: `${UI}components/PluginsWindow.tsx`,
-    from: '      else if (store) toLibrary();\n      else sideHistory.backToHome();\n',
-    to: "      else showPluginsLine(store ? 'plugins' : 'examples');\n",
-  },
-  {
-    file: `${UI}components/PluginsWindow.tsx`,
-    from: '...(where ? [{ label: where, onPick:',
-    to: "...(where && category !== 'plugins' ? [{ label: where, onPick:",
+    file: `${UI}components/SkillPage.tsx`,
+    from: "...(entry ? [{ id: 'comments' as const",
+    to: "...((false as boolean) && entry ? [{ id: 'comments' as const",
   },
   {
     file: `${UI}components/library/PluginsPane.tsx`,
-    first: `import { Beside, rowsBeside } from '${PAGE}PluginsFront.tsx';`,
+    from: "tabs={entry ? <WorkTabs tabs={[{ id: 'about' as const",
+    to: "tabs={(false as boolean) && entry ? <WorkTabs tabs={[{ id: 'about' as const",
   },
+  // where there is no community, none takes one of somebody's: no way to publish in the corner of those pages
+  ...without(BRAND.community, {
+    file: `${UI}lib/library-kinds.ts`,
+    from: "kind is PublishToolKind => kind === 'skill' || kind === 'connector' || kind === 'plugin';",
+    to: "kind is PublishToolKind => (false as boolean) && (kind === 'skill' || kind === 'connector' || kind === 'plugin');",
+  }),
+  // nor does anything take a pack, a subject or material, beside the packs and in the menus (ContextMenu, below)
   {
-    file: `${UI}components/library/PluginsPane.tsx`,
-    from: '    const category = groups.find(({ key }) => key === sub);\n',
-    to: `    const category = groups.find(({ key }) => key === sub);
-    const beside = rowsBeside({
-      t, grids: home, asked: Boolean(storeAsked), hands,
-      skills: byInstalls(catalogSkills.filter((k) => storeHit(words(k).title, words(k).summary, k.uid))).slice(0, 12).map(catalogCard),
-      packs: (library?.packs ?? []).filter((p) => !p.lone && !p.retired && storeHit(nameOf(p.name, lang), p.by)),
-    });
-`,
-  },
-  {
-    file: `${UI}components/library/PluginsPane.tsx`,
-    from: 'chips: [all, ...groups.map(({ key, label, count }) => ({ key, label, count }))], chosen: category?.key ?? all.key, panel: pluginPanel,',
-    to: 'chips: [{ key: all.key as string, label: all.label }, ...groups.map(({ key, label, count }) => ({ key, label, count })), ...beside.map(({ key, label }) => ({ key, label }))], chosen: category?.key ?? all.key, panel: pluginPanel,',
-  },
-  {
-    file: `${UI}components/library/PluginsPane.tsx`,
-    from: "onChip: (key) => showPluginsLine('plugins', key === all.key ? null : key), placeholder:",
-    to: "onChip: (key) => (beside.some((one) => one.key === key) ? showPluginsLine(key) : showPluginsLine('plugins', key === all.key ? null : key)), placeholder:",
-  },
-  {
-    file: `${UI}components/library/PluginsPane.tsx`,
-    from: "            ) : null)) : storeNone ?? <Empty text={t('communityHome.emptyCategory')} />}\n        </div>\n",
-    to: "            ) : null)) : beside.some(({ there }) => there) ? null : storeNone ?? <Empty text={t('communityHome.emptyCategory')} />}\n          {category ? null : <Beside rows={beside} />}\n        </div>\n",
-  },
-  {
-    file: `${UI}components/library/ModelBenchmark.tsx`,
-    from: 'export function BenchmarkOverview({ onOpen }: { onOpen: (key: BoardKey) => void }) {',
-    to: 'export function BenchmarkOverview({ onOpen, most }: { onOpen: (key: BoardKey) => void; most?: number }) {',
-  },
-  {
-    file: `${UI}components/library/ModelBenchmark.tsx`,
-    from: '{BOARDS.map(board => <BoardCard key={board.key} board={board} onOpen={onOpen} />)}\n      <About />',
-    to: '{BOARDS.slice(0, most).map(board => <BoardCard key={board.key} board={board} onOpen={onOpen} />)}\n      {most ? null : <About />}',
+    file: `${UI}components/library-page/MediaCommunity.tsx`,
+    from: 'const guide = !pack && (!id || replacements) && (',
+    to: 'const guide = (false as boolean) && !pack && (!id || replacements) && (',
   },
   // the ways to begin a project: the films of their community are none here; an example is a story of ours (sample.ts), and beside the folder of somebody's project stand an empty board, a script, finished clips and a story file (FirstPage.tsx).
   {
@@ -505,17 +473,29 @@ export const RULES = [
     to: 'emptyBody: "What is in your library is there in every project:',
   },
   { file: `${UI}i18n/en.ts`, from: 'choose Save to Mine. Keep it in order', to: 'choose Save to Library. Keep it in order' },
-  // what somebody says into the microphone is written down by a model on their own computer: OpenFilm's service for it is not ours
+  // what somebody says into the microphone is heard with the credits of their account, or by a model on their own computer
   ...[
-    ['en', "Heard by OpenFilm\\'s own model, or by one installed on this computer", 'Heard by a model installed on this computer'],
+    [
+      'en',
+      "Heard by OpenFilm\\'s own model, or by one installed on this computer",
+      'Uses credits; a model installed on this computer uses none',
+    ],
     [
       'zh-CN',
       '按下输入框里的麦克风，说话代替打字。用 OpenFilm 提供的模型，也可以换成装在这台电脑上的模型',
-      '使用输入框中的麦克风输入文字，由本机安装的模型识别',
+      '使用输入框中的麦克风输入文字，按时长消耗积分；使用本机安装的模型不消耗积分',
     ],
-    ['ja', 'OpenFilm のモデルか、このコンピューターに入れたモデルが聞き取ります', 'このコンピューターに入れたモデルが聞き取ります'],
-    ['ko', 'OpenFilm의 모델이나 이 컴퓨터에 설치한 모델이 듣습니다', '이 컴퓨터에 설치한 모델이 듣습니다'],
-    ['es', 'Te escucha el modelo de OpenFilm o uno instalado en este ordenador', 'Te escucha un modelo instalado en este ordenador'],
+    [
+      'ja',
+      'OpenFilm のモデルか、このコンピューターに入れたモデルが聞き取ります',
+      'クレジットを使います。このコンピューターに入れたモデルでは使いません',
+    ],
+    ['ko', 'OpenFilm의 모델이나 이 컴퓨터에 설치한 모델이 듣습니다', '크레딧을 사용합니다. 이 컴퓨터에 설치한 모델은 사용하지 않습니다'],
+    [
+      'es',
+      'Te escucha el modelo de OpenFilm o uno instalado en este ordenador',
+      'Usa créditos; un modelo instalado en este ordenador no los usa',
+    ],
   ].map(([language, from, to]) => ({ file: `${UI}i18n/${language}.ts`, from, to })),
   // a page that is open while the Studio is started again: what to do stands in our words, without an address to be typed
   {
@@ -526,8 +506,8 @@ export const RULES = [
   // a film is called what the window says it will be called, not by the folder of its time line ("way-e1 1080p.mp4")
   {
     file: 'plugins/cut/src/components/export/ExportCenter.tsx',
-    from: "const typed = nameTyped && !toDrafts && dest !== 'media' ? exportName.trim() : '';",
-    to: "const typed = !toDrafts && dest !== 'media' ? (nameTyped && exportName.trim()) || props.title : '';",
+    from: 'const fileName = typedName || timelineName;',
+    to: "const fileName = typedName || timelineName || (toDrafts || dest === 'media' ? '' : props.title);",
   },
   // the account's credits are ours: said in our words, with the way to more of them; other services keep theirs
   {
@@ -574,14 +554,12 @@ export const RULES = [
     from: "<span>{t(gone ? (studioHost ? 'connection.goneApp'",
     to: "<span>{gone && pominisAway() ? pominisAway() : t(gone ? (studioHost ? 'connection.goneApp'",
   },
-  // their menus: no line that leads to a community there is none of, and on the board "Undo" knows what was done on the plot, too (StoryPage.tsx)
+  // their menus: no line that gives plugins, skills, subjects or material to a community, which takes none (`COMMUNITY`), and on the board "Undo" knows what was done on the plot, too (StoryPage.tsx)
   { file: `${UI}components/ContextMenu.tsx`, first: "import { asHere } from '../../../../../../pominis/page/desktop.ts';" },
   {
     file: `${UI}components/ContextMenu.tsx`,
     from: 'tidySeparators(given)',
-    to: `tidySeparators(((window as { pominisMenu?: ((all: readonly ContextMenuEntry[]) => ContextMenuEntry[]) | null }).pominisMenu ?? ((all: readonly ContextMenuEntry[]) => all))(given.map(asHere)${
-      BRAND.community ? '' : '.filter((one) => !/^(share|publish)$/.test(one.id))'
-    }))`,
+    to: 'tidySeparators(((window as { pominisMenu?: ((all: readonly ContextMenuEntry[]) => ContextMenuEntry[]) | null }).pominisMenu ?? ((all: readonly ContextMenuEntry[]) => all))(given.map(asHere).filter((one) => !/^(share|publish|share-pack)$/.test(one.id))))',
   },
   // OpenFilm's way to other platforms with a finished video is the app's: it opens their pages and reads the numbers there. In a browser "Your work" says so (MyStories.tsx); without a community there is no such page
   ...without(
@@ -615,19 +593,23 @@ export const RULES = [
     from: 'match: [title, nameOf(id)]',
     to: 'match: [session.title, nameOf(id)]',
   },
-  // beside the home the plugins have their place, as in the bar
-  { file: `${UI}components/SearchPalette.tsx`, first: "import { COMMUNITY_ICON as Community } from './feature-kinds';" },
+  // beside the home OpenFilm's tools have their place, as in the bar
+  {
+    file: `${UI}components/SearchPalette.tsx`,
+    first:
+      "import { TOOL_KINDS } from '@/lib/library-kinds'; import { ToolsIcon } from './ToolsIcon'; import { toTools } from '../../../../../../pominis/page/Assets.tsx';",
+  },
   {
     file: `${UI}components/SearchPalette.tsx`,
     from: "{ key: 'page-home', kind: 'actions', icon: <SquarePen size={16} strokeWidth={1.7} />, label: t('desktopNavigation.create'), alias: t('desktopNavigation.home'), run: () => close(() => onPage('home')) },",
-    to: "{ key: 'page-home', kind: 'actions', icon: <SquarePen size={16} strokeWidth={1.7} />, label: t('desktopNavigation.home'), alias: t('desktopNavigation.create'), run: () => close(() => onPage('home')) }, { key: 'page-store', kind: 'actions', icon: <Community size={16} strokeWidth={1.7} />, label: t('assetDrawer.tab_plugins'), alias: t('assetDrawer.tab_skills'), run: () => close(() => onPage('store')) },",
+    to: "{ key: 'page-home', kind: 'actions', icon: <SquarePen size={16} strokeWidth={1.7} />, label: t('desktopNavigation.home'), alias: t('desktopNavigation.create'), run: () => close(() => onPage('home')) }, { key: 'page-tools', kind: 'actions', icon: <ToolsIcon />, label: t('desktopNavigation.libToolsHead'), alias: TOOL_KINDS.map((kind) => t(`libraryKinds.${kind}`)).join(' '), run: () => close(toTools) },",
   },
   // the free library is read when somebody opens it, not with every project that names a thing of it (../web/quiet.mjs)
   { file: `${UI}lib/library.ts`, first: "import { opened } from '../../../../../../pominis/page/library.ts';" },
   {
     file: `${UI}lib/library.ts`,
     from: '  React.useEffect(() => {\n    void readIndex();',
-    to: '  React.useEffect(() => {\n    if (refresh === null) void readIndex(); else void opened(() => { readAt = 0; }).then(readIndex);',
+    to: '  React.useEffect(() => {\n    if (refresh === null) void readIndex(); else void opened(() => { readAt = 0; }).then(() => readIndex());',
   },
   {
     file: `${UI}shell/library.tsx`,
@@ -788,12 +770,6 @@ export const RULES = [
     from: "{showing === 'agents' && <AgentsSection />}",
     to: "{showing === 'agents' && <><OneKey zh={language === 'zh-CN'} onDone={onClose} /><AgentsSection /></>}",
   },
-  // the account's assistant and service have our sign, not OpenFilm's logo
-  {
-    file: `${UI}lib/provider-marks.ts`,
-    from: "  openfilm: { viewBox: '0 0 24 24', d: '', parts: [",
-    to: "  openfilm: { viewBox: '0 0 507 530', d: 'M65.140 44.250C65.140 28.640 73.360 14.190 86.770 6.220C100.180 -1.760 116.800 -2.080 130.520 5.370L493.370 202.570C504.040 208.370 509.420 220.670 506.420 232.440C503.430 244.210 492.830 252.450 480.690 252.450H71.040C67.780 252.450 65.140 249.810 65.140 246.550V44.250ZM0 283.130C0 279.870 2.650 277.230 5.900 277.230H415.550C427.700 277.230 438.300 285.470 441.290 297.240C444.280 309.010 438.910 321.310 428.230 327.110L65.380 524.310C51.670 531.760 35.050 531.440 21.640 523.460C8.220 515.490 0 501.040 0 485.430V283.130Z' }, theirs: { viewBox: '0 0 24 24', d: '', parts: [",
-  },
   // who writes is chosen on one's own computer, where there are several (Claude Code, Codex, a key of one's own); online Pominis writes, out of the credits
   {
     file: `${UI}components/settings/SettingsModal.tsx`,
@@ -816,6 +792,13 @@ export const RULES = [
     ],
     ['picture: e.poster ? <img src={e.poster} alt=""', 'picture: e.picture ?? e.poster ? <img src={(e.picture ?? e.poster)!} alt=""'],
   ].map(([from, to]) => ({ file: `${UI}components/library/PluginsPane.tsx`, from, to })),
+  // the first folder and the first board of one's files are laid once somebody has an account: a visitor who only looked in was asked to sign in for them
+  { file: `${UI}components/library-page/LibraryPage.tsx`, first: "import { guest } from '../../../../../../../pominis/page/online.ts';" },
+  {
+    file: `${UI}components/library-page/LibraryPage.tsx`,
+    from: "{spot.kind === 'files' && <InitialPlaces",
+    to: "{spot.kind === 'files' && !guest() && <InitialPlaces",
+  },
   // a visitor has nothing there: the room shown would be that of everybody's example
   {
     file: `${UI}components/settings/SettingsModal.tsx`,
@@ -842,12 +825,6 @@ export const RULES = [
     file: `${UI}components/settings/OutsideSection.tsx`,
     from: 'mcpServers: { openfilm: it.mcp }',
     to: `mcpServers: { ${BRAND.command}: it.mcp }`,
-  },
-  // how long an assistant may be silent: online it is ours, and no other
-  {
-    file: `${UI}components/settings/SettingsModal.tsx`,
-    from: "<SettingsGroup title={t('settings.agentWait.group')}>",
-    to: "<SettingsGroup title={t(online() ? 'settings.sections.agents' : 'settings.agentWait.group')}>",
   },
   // the models one has on one's own computer, asked for from a menu
   {
@@ -887,16 +864,11 @@ export const RULES = [
     from: "<ServicesBar hook={hook} onOpen={open} local={[localEntry(t, local), comfyEntry(t, state.providers.find((p) => p.id === 'comfyui'))]} />",
     to: "{online() ? null : <ServicesBar hook={hook} onOpen={open} local={[localEntry(t, local), comfyEntry(t, state.providers.find((p) => p.id === 'comfyui'))]} />}",
   },
-  // what somebody says into the microphone: OpenFilm's service writes it down, ours does not yet. A model on one's own computer does
-  {
-    file: `${UI}components/settings/ModelsSection.tsx`,
-    from: '<VoiceInputRow hook={hook} local={local} onConnect={connect} />',
-    to: "{online() ? <SettingsItem mark={<Mic size={17} strokeWidth={1.75} />} title={t('settings.models.voiceInput.title')} description={t('settings.models.voiceInput.about')} control={<DesktopMark />} /> : <VoiceInputRow hook={hook} local={local} onConnect={connect} />}",
-  },
+  // what somebody says into the microphone is heard with the account; online a model on one's own computer is none of ours
   {
     file: `${UI}components/settings/ModelsSection.tsx`,
     from: "const own = ['openfilm', 'local'].map(",
-    to: "const own = ['local'].map(",
+    to: "const own = (online() ? ['openfilm'] : ['openfilm', 'local']).map(",
   },
   {
     file: `${UI}components/settings/ModelsSection.tsx`,
@@ -913,19 +885,17 @@ export const RULES = [
     from: '      <CustomServices hook={hook} adding={0} />',
     to: "      {online() ? <SettingsGroup title={t('settings.providers.own.title')}><SettingsItem title={t('settings.providers.own.note')} control={<DesktopMark />} /></SettingsGroup> : <CustomServices hook={hook} adding={0} />}",
   },
-  // what is built in says so once, not by its maker, too
-  { file: `${UI}components/library/PluginsPane.tsx`, from: "authorOf(k) : 'openfilm'} />", to: 'authorOf(k) : undefined} />' },
   // nor is it told on which disk of ours a file lies
   { file: `${UI}components/library-page/InfoFile.tsx`, first: `import { online } from '${PAGE}online.ts';` },
   {
     file: `${UI}components/library-page/InfoFile.tsx`,
-    from: "<Fact name={words('keptOn')} says><button",
-    to: "<Fact name={words('keptOn')} says>{online() ? null : <button",
+    from: "      <Fact name={filePanel ? words('location') : words('keptOn')} says>\n",
+    to: "      {online() ? null : <Fact name={filePanel ? words('location') : words('keptOn')} says>\n",
   },
   {
     file: `${UI}components/library-page/InfoFile.tsx`,
-    from: "words('thisComputer')}</span><FolderOpen size={13} strokeWidth={1.7} aria-hidden /></button></Fact>",
-    to: "words('thisComputer')}</span><FolderOpen size={13} strokeWidth={1.7} aria-hidden /></button>}</Fact>",
+    from: '        </button>\n      </Fact>\n    </dl>\n',
+    to: '        </button>\n      </Fact>}\n    </dl>\n',
   },
   // a folder of one's own computer cannot be linked from a page
   {
@@ -1048,6 +1018,8 @@ export const RULES = [
     from: 'const allKey = list && list.length > 1 ? JSON.stringify(list.map((x) => [x.id, timelineLabel(t, x)]))',
     to: 'const allKey = list && list.length > 1 ? JSON.stringify(list.filter((x) => !(x.main && (window as { pominisStory?: { project: string | null } }).pominisStory?.project)).map((x) => [x.id, timelineLabel(t, x)]))',
   },
+  // OpenFilm's awards (`OURS`, below) are counted out of what is done in the editor and sent with one's account: nothing is counted
+  { file: 'plugins/film/src/lib/keepsake-live.ts', from: 'const scope = access?.scope();', to: 'const scope = null as string | null;' },
   ...WINDOW,
   ...EYE,
 ];
@@ -1059,6 +1031,9 @@ export const OURS = {
   [`${UI}components/BrandLogo.tsx`]: 'mark.tsx',
   [`${CHAT}components/BrandLogo.tsx`]: 'mark.tsx',
   [`${UI}lib/product-links.ts`]: 'links.ts',
+  /* OpenFilm's awards for what somebody has made are given by its service, to its accounts: no sign of them here, and nothing about the work is counted for them (rules above) */
+  [`${UI}components/KeepsakeNotice.tsx`]: 'noAwards.tsx',
+  [`${UI}components/library/CreatorBadges.tsx`]: 'noAwards.tsx',
   ...(BRAND.community ? { [`${UI}lib/work-links.ts`]: 'workLinks.ts' } : {}),
 };
 /** The words of their window, which is no community as long as there is none of ours. */
@@ -1130,11 +1105,11 @@ const PUBLISH = {
   es: 'Publicar una serie interactiva',
 };
 const SEARCH = {
-  en: 'Search interactive series',
+  en: 'Search series',
   'zh-CN': '搜索互动剧集',
   ja: 'インタラクティブシリーズを検索',
   ko: '인터랙티브 시리즈 검색',
-  es: 'Buscar series interactivas',
+  es: 'Buscar series',
 };
 const NONE = {
   en: 'No interactive series yet',
@@ -1241,18 +1216,109 @@ const STORIES = {
     es: 'Series interactivas para vivirlas y hacerlas tuyas',
   },
 };
+/** What is published is looked at by a program and is out at once: nobody reads it first (our service, community/plugins.ts), so no sentence of theirs may say that somebody does. */
+const AT_ONCE = {
+  en: 'An automatic check runs first. Once it passes, everyone can install it.',
+  'zh-CN': '发布后自动检查，通过后立即上线，所有人均可安装。',
+  ja: '公開すると自動チェックが行われ、通過するとすぐに誰でもインストールできます。',
+  ko: '게시하면 자동 검사를 거치며, 통과하면 바로 누구나 설치할 수 있습니다.',
+  es: 'Primero pasa una comprobación automática. Después, cualquiera puede instalarlo.',
+};
+const AT_ONCE_AGAIN = {
+  en: 'An automatic check runs first. Once it passes, people who have it see the update.',
+  'zh-CN': '新版本自动检查通过后立即上线，已安装的用户会看到更新。',
+  ja: '自動チェックを通過すると新しいバージョンが公開され、利用中の人に更新が表示されます。',
+  ko: '자동 검사를 통과하면 새 버전이 바로 공개되고, 설치한 사람에게 업데이트가 표시됩니다.',
+  es: 'Primero pasa una comprobación automática. Después, quienes lo tienen ven la actualización.',
+};
+const CHECKING = { en: 'Checking', 'zh-CN': '检查中', ja: 'チェック中', ko: '검사 중', es: 'En comprobación' };
+const TOOLS = {
+  reviewFirst: AT_ONCE,
+  reviewAgain: AT_ONCE_AGAIN,
+  sentFirst: {
+    en: 'Everyone can find and install it now.',
+    'zh-CN': '现在所有人都可以找到并安装。',
+    ja: '誰でも見つけてインストールできます。',
+    ko: '이제 누구나 찾아서 설치할 수 있습니다.',
+    es: 'Ya lo puede encontrar e instalar cualquiera.',
+  },
+  sentAgain: {
+    en: 'The new version is out. People who have it see the update.',
+    'zh-CN': '新版本已上线，已安装的用户会看到更新。',
+    ja: '新しいバージョンを公開しました。利用中の人に更新が表示されます。',
+    ko: '새 버전이 공개되었습니다. 설치한 사람에게 업데이트가 표시됩니다.',
+    es: 'La nueva versión ya está disponible. Quienes lo tienen ven la actualización.',
+  },
+  'codePublish reviewText': AT_ONCE,
+  'codePublish reviewTextUpdate': AT_ONCE_AGAIN,
+  'codePublish scriptsNote': {
+    en: 'It holds scripts. Whoever installs it is told so.',
+    'zh-CN': '包含脚本，安装时会向用户说明。',
+    ja: 'スクリプトが含まれています。インストールする人に表示されます。',
+    ko: '스크립트가 들어 있으며, 설치하는 사람에게 표시됩니다.',
+    es: 'Contiene scripts. Se avisa a quien lo instala.',
+  },
+  'publishGuide skill_review': AT_ONCE,
+  'publishGuide plugin_review': AT_ONCE,
+  'publishGuide skill_limits': {
+    en: 'At most 300 files, 20 MB in all and 10 MB each. No compiled programs, no keys.',
+    'zh-CN': '最多 300 个文件，合计不超过 20 MB，单个不超过 10 MB。不能包含编译后的程序和密钥。',
+    ja: '最大 300 ファイル、合計 20 MB、1 ファイル 10 MB まで。コンパイル済みのプログラムとキーは入れられません。',
+    ko: '파일 최대 300개, 합계 20MB, 파일당 10MB. 컴파일된 프로그램과 키는 넣을 수 없습니다.',
+    es: 'Como máximo 300 archivos, 20 MB en total y 10 MB cada uno. Sin programas compilados ni claves.',
+  },
+  'publishGuide plugin_limits': {
+    en: 'At most 300 files, 20 MB in all and 10 MB each. No compiled programs, no keys.',
+    'zh-CN': '最多 300 个文件，合计不超过 20 MB，单个不超过 10 MB。不能包含编译后的程序和密钥。',
+    ja: '最大 300 ファイル、合計 20 MB、1 ファイル 10 MB まで。コンパイル済みのプログラムとキーは入れられません。',
+    ko: '파일 최대 300개, 합계 20MB, 파일당 10MB. 컴파일된 프로그램과 키는 넣을 수 없습니다.',
+    es: 'Como máximo 300 archivos, 20 MB en total y 10 MB cada uno. Sin programas compilados ni claves.',
+  },
+  'publishProgress step_hand': { en: 'Check', 'zh-CN': '检查', ja: 'チェック', ko: '검사', es: 'Comprobar' },
+  'publishProgress goHand': { en: 'Checking…', 'zh-CN': '检查中…', ja: 'チェック中…', ko: '검사 중…', es: 'Comprobando…' },
+  made_reviewing: CHECKING,
+  made_next_reviewing: {
+    en: 'Checking the new version',
+    'zh-CN': '新版本检查中',
+    ja: '新しいバージョンをチェック中',
+    ko: '새 버전 검사 중',
+    es: 'Comprobando la nueva versión',
+  },
+  'works reviewing': CHECKING,
+  codeShareMissing_title: {
+    en: 'An English title and summary (title.en and summary.en in openfilm.json; for a plugin in plugin.json)',
+    'zh-CN': '英文标题和简介（title.en 和 summary.en，技能写在 openfilm.json，插件写在 plugin.json）',
+    ja: '英語のタイトルと概要（title.en と summary.en。スキルは openfilm.json、プラグインは plugin.json）',
+    ko: '영어 제목과 요약(title.en, summary.en. 스킬은 openfilm.json, 플러그인은 plugin.json)',
+    es: 'Un título y un resumen en inglés (title.en y summary.en en openfilm.json; en un plugin, en plugin.json)',
+  },
+  codeShareHigh: {
+    en: 'The checks here found {n} serious thing(s). Look at them before you publish.',
+    'zh-CN': '检查发现 {n} 个严重问题，发布前请核对。',
+    ja: 'チェックで重大な問題が {n} 件見つかりました。公開前に確認してください。',
+    ko: '검사에서 심각한 문제 {n}건을 찾았습니다. 게시하기 전에 확인하세요.',
+    es: 'La comprobación ha encontrado {n} problema(s) grave(s). Revísalos antes de publicar.',
+  },
+  codeShareDone: {
+    en: 'Published. Everyone can install it now.',
+    'zh-CN': '已发布，所有人均可安装。',
+    ja: '公開しました。誰でもインストールできます。',
+    ko: '게시했습니다. 이제 누구나 설치할 수 있습니다.',
+    es: 'Publicado. Ya lo puede instalar cualquiera.',
+  },
+  shareError_in_progress: {
+    en: 'It is being checked right now. Try again in a minute.',
+    'zh-CN': '正在检查中，请稍后再试。',
+    ja: '現在チェック中です。しばらくしてからもう一度お試しください。',
+    ko: '지금 검사 중입니다. 잠시 후 다시 시도하세요.',
+    es: 'Se está comprobando ahora mismo. Inténtalo dentro de un minuto.',
+  },
+};
 const WORDS = BRAND.community
-  ? { ...STORY, ...STORIES }
+  ? { ...STORY, ...STORIES, ...TOOLS }
   : {
       ...STORY,
       pluginsWindow: PLUGINS,
-      tab_plugins: {
-        en: 'Editors and connections',
-        'zh-CN': '编辑器和连接',
-        ja: 'エディターと接続',
-        ko: '편집기와 연결',
-        es: 'Editores y conexiones',
-      },
       communityName: { 'en-US': 'Plugins', 'zh-CN': '插件', ja: 'プラグイン', ko: '플러그인', es: 'Plugins' },
       communityNote: {
         'en-US': 'Editors, connections, skills and material',

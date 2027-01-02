@@ -36,11 +36,11 @@ export function firstDetours({ page, id, words, say, shot, pause, until, get, pr
   return {
     async front() {
       await home();
-      const covers = page.locator('[data-projects-page] main img');
-      const box = await covers.first().boundingBox();
+      const shelf = id('home-mine');
+      const box = (await shelf.count()) ? await shelf.locator('img').first().boundingBox() : { width: 2, height: 1 }; // nothing of one's own yet: no shelf
       say(
         box && box.width > box.height * 1.2,
-        'front: the shelf is as OpenFilm has it, its cards lie wide',
+        "front: one's own projects lie under the box, their cards wide",
         box && `${Math.round(box.width)} x ${Math.round(box.height)}`,
       );
       const { cookies } = await page.context().storageState();
@@ -69,7 +69,7 @@ export function firstDetours({ page, id, words, say, shot, pause, until, get, pr
       const { projects } = await get('/api/projects');
       const mine = projects.find((one) => !one.example && !one.missing);
       if (mine) {
-        await page.locator('[data-projects-page] main', { hasText: mine.name }).getByText(mine.name, { exact: true }).first().click();
+        await shelf.getByText(mine.name, { exact: true }).first().click();
         say(
           await until(async () => page.url().includes(mine.id), 8000),
           "front: one press opens one's own story, as it does the example",

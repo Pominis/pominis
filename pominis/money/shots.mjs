@@ -478,7 +478,7 @@ export async function sumOfRuns(runs, root = null) {
   const asked_ = new Map(); // so many alike are asked for once: only of speech the words change the price
   const priceOne = async ({ verb, args = {}, via, model }) => {
     const service =
-      ['image', 'video', 'tts', 'music'].includes(verb) && (await serviceFor(verb, { any: true, ...(via ? { via, model } : {}) }));
+      ['image', 'video', 'tts', 'music', 'sfx'].includes(verb) && (await serviceFor(verb, { any: true, ...(via ? { via, model } : {}) }));
     if (!service) return null;
     paid.add(service.price?.currency ?? 'USD');
     if (service.provider.id === ACCOUNT) {
@@ -494,7 +494,11 @@ export async function sumOfRuns(runs, root = null) {
     return costOf(
       asked(service.price, refs),
       verb,
-      verb === 'video' ? lengthFor(service.model, Number(args.duration ?? args.sec) || 5) : speechSeconds(String(args.text ?? '')),
+      verb === 'video'
+        ? lengthFor(service.model, Number(args.duration ?? args.sec) || 5)
+        : verb === 'sfx'
+        ? Number(args.sec) || 5
+        : speechSeconds(String(args.text ?? '')),
       String(args.text ?? '').length,
     );
   };

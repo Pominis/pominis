@@ -88,5 +88,5 @@ export function welcome(): void {
   } catch {
     return;
   }
-  firstTime.go('welcome');
+  firstTime.go('way');
 }

@@ -4,8 +4,11 @@
  * is one place for that, and not two.
  */
 import * as React from 'react';
-import { ExternalLink, Share2, Upload } from 'lucide-react';
+import { Clapperboard, ExternalLink, Share2, Upload } from 'lucide-react';
+import { PLUGIN_ICON, SKILL_ICON } from '../../packages/openfilm/studio/ui/src/components/feature-kinds.tsx';
+import { workFilterForFocus, workFocus } from '../../packages/openfilm/studio/ui/src/components/library/my-works.ts';
 import { useLanguage } from '../../packages/openfilm/studio/ui/src/i18n/index.ts';
+import { askPublishKind } from '../../packages/openfilm/studio/ui/src/lib/community-share.ts';
 import { studioHost } from '../../packages/openfilm/studio/ui/src/lib/host.ts';
 import { closePlugins, openExample, showPluginsLine } from '../../packages/openfilm/studio/ui/src/lib/plugins-window.ts';
 import { openNext } from './doors.ts';
@@ -71,8 +74,27 @@ export function share(project: string): void {
   studioHost?.tabs?.open(project);
 }
 
-/** What "Publish" offers in the community's window: this list, at once. */
-export const publishStory = (label: string) => [{ id: 'story', label, onPick: () => showPluginsLine('publish') }];
+/** What "Publish" offers in the community's window: one's stories, and a plugin or a skill on OpenFilm's page for it. */
+export const publishStory = (t: (key: string) => string, mark: object) => [
+  { id: 'story', label: t('communityHome.publishShort'), icon: <Clapperboard {...mark} />, onPick: () => showPluginsLine('publish') },
+  {
+    id: 'plugin',
+    label: t('publishGuide.publish_plugin'),
+    icon: <PLUGIN_ICON {...mark} />,
+    onPick: () => askPublishKind('code', 'plugin'),
+  },
+  { id: 'skill', label: t('publishGuide.publish_skill'), icon: <SKILL_ICON {...mark} />, onPick: () => askPublishKind('code', 'skill') },
+];
+export const toolsTitle = () =>
+  by({
+    zh: '插件和技能',
+    en: 'Plugins and skills',
+    ja: 'プラグインとスキル',
+    ko: '플러그인과 스킬',
+    es: 'Plugins y habilidades',
+  });
+/** Of one's own works the plugins and skills: their list, or one of them (OpenFilm's my-works.ts). */
+export const ofTools = (focus?: string | null) => Boolean(focus && (/^skill:/.test(focus) || workFilterForFocus(focus) === 'tools'));
 
 export type Mine = typeof WORDS.zh;
 export const storiesTitle = (language: string) => told('mine', WORDS, language).title;
@@ -112,6 +134,7 @@ export function MyStories(): React.JSX.Element {
     </li>
   );
   const pages = sitePage();
+  const tools = () => showPluginsLine('publish', workFocus('tools'));
   return (
     <div className="pof-mine" data-testid="my-stories">
       {said && !said.signedIn ? (
@@ -179,6 +202,22 @@ export function MyStories(): React.JSX.Element {
           ) : (
             <p>{w.nothing}</p>
           )}
+        </section>
+      ) : null}
+      {said?.signedIn ? (
+        <section>
+          <ul>
+            <li data-testid="my-tools">
+              <button type="button" className="pof-mine-open" onClick={tools}>
+                <span>
+                  <b>{toolsTitle()}</b>
+                </span>
+              </button>
+              <button type="button" onClick={tools}>
+                {w.manage}
+              </button>
+            </li>
+          </ul>
         </section>
       ) : null}
       {said ? (

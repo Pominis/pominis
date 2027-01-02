@@ -46,8 +46,8 @@ test(
     assert.ok(at.offers.all.amount > at.offers.all.count * 0.03 + 0.04);
     await p.press('all');
     at = await p.done('all');
-    assert.deepEqual([bills('music').length, bills('sound').length], [2, 0]);
-    assert.equal(at.sound.lacks.sounds, 2, 'nobody connected makes sounds, and it is said');
+    assert.deepEqual([bills('music').length, bills('sound').length], [2, 2]);
+    assert.equal(at.sound.lacks.sounds, 0, 'and sounds, which the same key makes, too');
     assert.equal(at.sound.lines.length, 0);
     const spent = bills().reduce((sum, one) => sum + one.cost, 0);
     assert.ok(Math.abs(at.paid.sum - spent) < 0.004, `${at.paid.sum} said, ${spent} billed`);
@@ -63,7 +63,7 @@ test(
     const story = p.read('story/story.json');
     assert.equal(story.nodes.s1.music, 'letter');
     assert.equal(story.nodes.s6.music, 'silence');
-    assert.ok(!story.studio.clips.s1.sounds, 'a sound that is not there is not named');
+    assert.equal(story.studio.clips.s1.sounds?.length, 1, 'the knock');
   },
 );
 test(

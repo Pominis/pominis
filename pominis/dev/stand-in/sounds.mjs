@@ -121,3 +121,24 @@ export const mp3 = (raw, title = '') =>
     run.stdin.on('error', () => {});
     run.stdin.end(raw);
   });
+/** One channel as two that are the same. */
+export const twice = (raw) => {
+  const two = Buffer.alloc(raw.length * 2);
+  for (let at = 0; at + 1 < raw.length; at += 2) two.writeInt32LE((raw.readUInt16LE(at) * 0x10001) | 0, at * 2);
+  return two;
+};
+/** How long a recording is, in seconds, whatever it is written in. */
+export const lasts = (bytes) =>
+  new Promise((done, fail) => {
+    const run = spawn('ffmpeg', ['-v', 'error', '-i', 'pipe:0', '-f', 's16le', '-ac', '1', '-ar', '8000', 'pipe:1'], {
+      stdio: ['pipe', 'pipe', 'ignore'],
+    });
+    let size = 0;
+    run.stdout.on('data', (d) => {
+      size += d.length;
+    });
+    run.on('error', fail);
+    run.on('close', () => done(size / 16000));
+    run.stdin.on('error', () => {});
+    run.stdin.end(bytes);
+  });

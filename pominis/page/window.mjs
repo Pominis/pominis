@@ -47,8 +47,8 @@ export const WINDOW = [
   },
   {
     file: `${UI}shell/workbenches.tsx`,
-    from: '    if (awayNow(windowProject.current).has(name)) { studioHost?.windows?.show(windowProject.current, name); return; }\n    const now = showingRef.current;',
-    to: '    if (awayNow(windowProject.current).has(name)) { studioHost?.windows?.show(windowProject.current, name); return; }\n    if (ledAway(name, projectId, windowProject.current)) return;\n    const now = showingRef.current;',
+    from: '    setChoice(previous => ({\n      projectId, conversation, name,\n',
+    to: '    if (ledAway(name, projectId, windowProject.current)) return;\n    setChoice(previous => ({\n      projectId, conversation, name,\n',
   },
   {
     file: `${UI}shell/workbenches.tsx`,
@@ -121,13 +121,13 @@ export const WINDOW = [
   },
   {
     file: 'plugins/canvas/src/index.tsx',
-    from: "{ addTo('cut', [file.path]); }",
-    to: "{ if (!toScene(projectId, [file.path])) addTo('cut', [file.path]); }",
+    from: "{ addTo('cut', [file.path], {",
+    to: "{ if (!toScene(projectId, [file.path])) addTo('cut', [file.path], {",
   },
   {
     file: 'plugins/canvas/src/index.tsx',
-    from: "{ addTo('cut', list.map((file) => file.path), { show: true }); }",
-    to: "{ const paths = list.map((file) => file.path); if (!toScene(projectId, paths)) addTo('cut', paths, { show: true }); }",
+    from: "{ addTo('cut', list.map((file) => file.path), {",
+    to: "{ const paths = list.map((file) => file.path); if (!toScene(projectId, paths)) addTo('cut', paths, {",
   },
   // and what their digital presenter has made, with the words over its beginning
   {
@@ -207,17 +207,12 @@ export const sideHistory = {`,
   {
     file: `${UI}components/library-page/LibraryPage.tsx`,
     from: '<DeskProvider projectId={projectId}><Room /></DeskProvider>',
-    to: '<AssetsPage places={(column) => <LibraryList open listId="assets-list" shown onShow={() => {}} column={column} />}><DeskProvider projectId={projectId}><Room /></DeskProvider></AssetsPage>',
+    to: '<AssetsPage places={<LibraryList open listId="assets-list" shown onShow={() => {}} />}><DeskProvider projectId={projectId}><Room /></DeskProvider></AssetsPage>',
   },
   {
     file: `${UI}components/library-page/LibraryPage.tsx`,
-    from: "if (opening) showLibrarySpot(spotNamed(opening.place, opening.at), 'page');",
-    to: "if (opening && !landed(opening.place)) showLibrarySpot(spotNamed(opening.place, opening.at), 'page');",
-  },
-  {
-    file: `${UI}components/library-page/LibraryPage.tsx`,
-    from: "if (to.page === 'library') showLibrarySpot(",
-    to: "if (to.page === 'library' && !landed(to.place)) showLibrarySpot(",
+    from: "    if (to.page !== 'library') return;\n",
+    to: "    if (to.page !== 'library' || landed(to.place)) return;\n",
   },
   {
     file: `${UI}components/library-page/LibraryPage.tsx`,
@@ -231,13 +226,13 @@ export const sideHistory = {`,
   },
   {
     file: `${UI}components/library-page/LibraryPage.tsx`,
-    from: '        <KindPage spot={spot} asked={asked} />\n        {!column.open ? null',
-    to: "        {made ? <Assets onCreate={() => sideHistory.open({ page: 'home' })} onUpload={(files) => void landFiles('files', files.map(named), [], landing)} onFolder={(path) => { landed(null); showInFolder(path); }} /> : <KindPage spot={spot} asked={asked} />}\n        {made || !column.open ? null",
+    from: '        <KindPage spot={spot} asked={asked} />\n        {!column.open ||',
+    to: "        {made ? <Assets onCreate={() => sideHistory.open({ page: 'home' })} onUpload={(files) => void landFiles('files', files.map(named), [], landing)} onFolder={(path) => { landed(null); showInFolder(path); }} /> : <KindPage spot={spot} asked={asked} />}\n        {made || !column.open ||",
   },
   {
     file: `${UI}components/library-page/LibraryPage.tsx`,
-    from: '        <Info />\n        <Corner field={field} />',
-    to: '        {made ? null : <><Info /><Corner field={field} /></>}',
+    from: "        <Info />\n        <Corner field={field} bare={spot.kind === 'files' && (sought || Boolean(like))} />",
+    to: "        {made ? null : <><Info /><Corner field={field} bare={spot.kind === 'files' && (sought || Boolean(like))} /></>}",
   },
   // online nobody is told where the library lies on our server, nor led to a Finder there
   { file: `${UI}components/library-page/InfoHere.tsx`, first: "import { online } from '../../../../../../../pominis/page/online.ts';" },
@@ -252,7 +247,7 @@ export const sideHistory = {`,
     from: "sideHistory.here({ page: 'library', place: spot.kind, at: spot.at });",
     to: "sideHistory.here({ page: 'library', place: madePlace() ?? spot.kind, at: spot.at });",
   },
-  // one bar beside the things is enough: a kind's folders lie over them, as OpenFilm has it where there is less room
+  // one bar beside the things is enough: a kind's folders lie over them, as OpenFilm has it where there is less room. Its tools have no bar of ours, and keep their column
   {
     file: `${UI}components/library-page/column-here.ts`,
     first:
@@ -261,26 +256,31 @@ export const sideHistory = {`,
   {
     file: `${UI}components/library-page/column-here.ts`,
     from: 'const open = belongs && room >= THREE;',
-    to: "const paned = usePaned(), place = useLibraryPlace(); const open = belongs && room >= THREE && !(paned && place === 'page');",
+    to: "const paned = usePaned(), place = useLibraryPlace(); const open = belongs && room >= THREE && !(paned && place === 'page' && of !== 'tool');",
   },
   {
     file: `${UI}components/DesktopNavigation.tsx`,
-    first: "import { openAssets, usePaned } from '../../../../../../pominis/page/Assets.tsx';",
+    first: "import { landed, openAssets, useMadeShown, usePaned } from '../../../../../../pominis/page/Assets.tsx';",
   },
   {
     file: `${UI}components/DesktopNavigation.tsx`,
-    from: "  const inAssets = page === 'library' && !inTools;",
-    to: "  const inAssets = page === 'library' && !inTools; const paned = usePaned();",
+    from: "const currentBranch = page === 'library' ? (isToolKind(kind) ?",
+    to: "const made = useMadeShown(), paned = usePaned(); const currentBranch = page === 'library' ? (isToolKind(kind) && !made ?",
   },
   {
     file: `${UI}components/DesktopNavigation.tsx`,
-    from: 'open={assetsOpen} setOpen={setAssetsOpen}',
-    to: 'open={assetsOpen && !paned} setOpen={paned ? openAssets : setAssetsOpen}',
+    from: '  const showTool = (tool: ToolKind) => {\n',
+    to: '  const showTool = (tool: ToolKind) => {\n    landed(null);\n',
   },
   {
     file: `${UI}components/DesktopNavigation.tsx`,
-    from: "<LibraryList shown={inAssets} listId={assetsId} open={assetsOpen} onShow={() => onPage('library')} column={tree} />",
-    to: "{paned ? null : <LibraryList shown={inAssets} listId={assetsId} open={assetsOpen} onShow={() => onPage('library')} column={tree} />}",
+    from: "open={branch === 'assets'}\n        setOpen={open => setBranch(open ? 'assets' : null)}",
+    to: "open={branch === 'assets' && !paned}\n        setOpen={paned ? openAssets : open => setBranch(open ? 'assets' : null)}",
+  },
+  {
+    file: `${UI}components/DesktopNavigation.tsx`,
+    from: "<LibraryList shown={currentBranch === 'assets'} listId={assetsId} open={branch === 'assets'} onShow={() => onPage('library')} />",
+    to: "{paned ? null : <LibraryList shown={currentBranch === 'assets'} listId={assetsId} open={branch === 'assets'} onShow={() => onPage('library')} />}",
   },
   {
     file: `${UI}components/LibraryNavigation.tsx`,
@@ -288,13 +288,19 @@ export const sideHistory = {`,
   },
   {
     file: `${UI}components/LibraryNavigation.tsx`,
-    from: 'export function LibraryList({ open, listId, shown, onShow, column }: Branch & { column: React.RefObject<HTMLElement | null> }) {\n',
-    to: 'export function LibraryList({ open, listId, shown: there, onShow, column }: Branch & { column: React.RefObject<HTMLElement | null> }) {\n  const made = useMadeShown(); const shown = there && !made;\n',
+    from: 'export function LibraryList({ open, listId, shown, onShow }: Branch) {\n',
+    to: 'export function LibraryList({ open, listId, shown: there, onShow }: Branch) {\n  const made = useMadeShown(); const shown = there && !made;\n',
   },
   {
     file: `${UI}components/LibraryNavigation.tsx`,
-    from: "    queryCell.set('', 'page');\n",
-    to: "    landed(null); queryCell.set('', 'page');\n",
+    from: "at = '') => {\n    queryCell.set('', 'page');\n",
+    to: "at = '') => {\n    landed(null); queryCell.set('', 'page');\n",
+  },
+  // out of the bar Assets begins with all there is
+  {
+    file: `${UI}components/LibraryNavigation.tsx`,
+    from: "      queryCell.set('', 'page');\n      showLibrarySpot(FIRST_SPOT, 'page');\n",
+    to: "      landed('made'); queryCell.set('', 'page');\n      showLibrarySpot(FIRST_SPOT, 'page');\n",
   },
   {
     file: `${UI}components/LibraryNavigation.tsx`,
@@ -621,11 +627,6 @@ export const sideHistory = {`,
     to: '    if (!frame.inChat && videoHere()) setChatStart(windowProject);\n',
   }, // a new conversation begins beside the story, as every other: theirs filled the window and put the story away
   // beside the Studio OpenFilm has a second way of working, Chat: it is there for a video (video.ts); a story has the Studio alone
-  {
-    file: `${UI}shell/top-bar.tsx`,
-    from: "const next = asked ?? (home ? 'home' : null);\n    if (next === 'community') openPlugins(); else closePlugins();",
-    to: "const next = (asked ?? (home ? 'home' : null)) as SidePage | null;\n    if (next === 'community') openPlugins(); else if (next === 'store') openPlugins({ line: 'plugins' }); else closePlugins();",
-  },
   { file: `${UI}lib/app-mode.ts`, first: `import { twoWays, useTwoWays } from '${OURS_UI}video.ts';` },
   {
     file: `${UI}lib/app-mode.ts`,
@@ -649,11 +650,12 @@ export const sideHistory = {`,
     to: "label: inTongue({ zh: '从侧栏移除', en: 'Remove from sidebar', ja: 'サイドバーから外す', ko: '사이드바에서 제거', es: 'Quitar de la barra lateral' }),",
   },
   { file: `${UI}components/DesktopNavigation.tsx`, from: '    <AppModeSwitch />\n', to: '' }, // the two stand over the video itself
+  { file: `${UI}shell/top-bar.tsx`, first: "import { AppModeSwitch } from '@/components/AppModeSwitch';" },
   {
     file: `${UI}shell/top-bar.tsx`,
-    from: '{inChat && !frame.projectSidebar.docked && <AppModeSwitch compact />}',
-    to: '<AppModeSwitch compact />',
-  },
+    from: '        {inChat && title && <span data-chat-project',
+    to: '        <span data-two-ways="" className="contents"><AppModeSwitch /></span>\n        {inChat && title && <span data-chat-project',
+  }, // its size there: look.css
   // the home is that page of theirs with a way more, and the first: an interactive series (ways.ts, FirstPage.tsx). Over the question the films run, under the cards lie one's own projects
   {
     file: `${UI}components/chat-home/ChatHome.tsx`,
@@ -683,14 +685,14 @@ export const sideHistory = {`,
     : [
         {
           file: `${UI}components/chat-home/ChatHome.tsx`,
-          from: "  const there = React.useMemo(() => PARTS.filter((part) => part !== 'activities' || told), [told]);",
-          to: "  const there = React.useMemo(() => PARTS.filter((part) => part !== 'ideas' && (part !== 'activities' || told)), [told]);",
+          from: "PARTS.filter((part) => (part === 'activities' ? told :",
+          to: "PARTS.filter((part) => part !== 'ideas' && (part === 'activities' ? told :",
         },
       ]),
   {
     file: `${UI}components/chat-home/ChatHome.tsx`,
-    from: "            {shown('ideas') && <Inspiration />}",
-    to: "            <Mine open={onOpenProject} />\n            {there.includes('ideas') && shown('ideas') && <Inspiration />}",
+    from: "            {shown('ideas') && <Inspiration key={scope} />}",
+    to: "            <Mine open={onOpenProject} />\n            {there.includes('ideas') && shown('ideas') && <Inspiration key={scope} />}",
   },
   {
     file: `${UI}components/chat-home/home-mode.ts`,
@@ -775,20 +777,27 @@ export const sideHistory = {`,
     from: '  const refs = [\n    ...(inline ?? []),\n',
     to: "  await videoOn(made.project.id, 'cut');\n  const refs = [\n    ...(inline ?? []),\n",
   },
-  // OpenFilm's round for somebody new: its first scene, about a video, when that way is chosen for the first time (the questions after it, which way, which AI, what is on one's computer, have their
-  // answers here); and its list of first steps in our words, for a series as well (home/Steps.tsx)
-  { file: `${UI}lib/first-time-steps.ts`, from: 'step: STEPS[0], done: []', to: 'step: null, done: []' },
+  // OpenFilm's round for somebody new: of its three pages the one with its two ways of working, Chat and Studio, when a video is chosen for the first time (video.ts; the name and which AI have
+  // their answers here), in the window as it is; and its list of first steps, which it gives to nobody new any more, in our words and for a series as well (home/Steps.tsx)
+  { file: `${UI}lib/first-time-steps.ts`, from: '...NEVER, step: STEPS[0] }', to: '...NEVER, done: [] }' },
   {
     file: `${UI}lib/first-time-steps.ts`,
     from: "DEEDS = ['put', 'make', 'ring', 'save'] as const",
     to: "DEEDS = ['put', 'make', 'see', 'ring', 'save'] as const",
   },
   {
-    file: `${UI}lib/first-time-steps.ts`,
-    from: "({ both, agents }: { both: boolean; agents: boolean }): readonly Step[] => STEPS.filter((step) => (step === 'way' ? both : step === 'agent' ? agents : true))",
-    to: '(_: { both: boolean; agents: boolean }): readonly Step[] => STEPS.slice(0, 1)',
+    file: `${UI}components/first/Scene.tsx`,
+    from: "<Back onClick={back} /><Next onClick={finish}>{t('firstTime.enter')}</Next>",
+    to: "<Next onClick={finish}>{t('firstTime.begin')}</Next>",
   },
-  { file: `${UI}components/first/Scene.tsx`, from: '            <Agree />\n', to: '' }, // agreed to at signing in
+  // asked on the home, before the first video is there: it has both ways then (video.ts `twoWays`)
+  { file: `${UI}components/first/Scene.tsx`, from: "    if (step === 'way' && !both) firstTime.end();\n", to: '' },
+  {
+    file: `${UI}components/first/Scene.tsx`,
+    from: "else if (step === 'way') previous();",
+    to: "else if (step === 'way') firstTime.end();",
+  },
+  { file: `${UI}components/first/First.tsx`, from: 'studioHost?.firstTime?.window?.(on, scene.current)', to: 'undefined' },
   { file: `${UI}components/first/First.tsx`, first: "import { useSteps } from '../../../../../../../pominis/page/home/Steps.tsx';" },
   { file: `${UI}components/first/First.tsx`, from: '  useDeeds(now, projectId);\n', to: '  useDeeds(now, projectId);\n  useSteps();\n' },
   {
@@ -955,14 +964,14 @@ export const sideHistory = {`,
   // while it waits; taken back out of the line it stands in the box as something pointed at
   {
     file: `${CHAT}App.tsx`,
-    from: '  function submitWithQuotes(quoteDraftItems: readonly ChatQuoteDraftItem[], queue = false): boolean {\n',
-    to: '  function submitWithQuotes(quoteDraftItems: readonly ChatQuoteDraftItem[], queue = false): boolean {\n    const said = latestDraft.current.trim() || toChatQuoteItems(quoteDraftItems).length;\n    const given = said ? withChosen(chosen, latestDraft.current, followUpRefs, studioRefs, (ref) => refPill(undefined, ref), promptReferenceToken) : { text: latestDraft.current, pills: followUpRefs, refs: studioRefs };\n    return sendWithQuotes(quoteDraftItems, queue, given.text, given.pills, given.refs);\n  }\n  function sendWithQuotes(quoteDraftItems: readonly ChatQuoteDraftItem[], queue: boolean, draftText: string, followUpRefs: PromptReference[], studioRefs: Map<string, Reference>): boolean {\n',
+    from: '  function submitWithQuotes(quoteDraftItems: readonly ChatQuoteDraftItem[], queue = false, freeOnly = false): boolean {\n',
+    to: '  function submitWithQuotes(quoteDraftItems: readonly ChatQuoteDraftItem[], queue = false, freeOnly = false): boolean {\n    const said = latestDraft.current.trim() || toChatQuoteItems(quoteDraftItems).length;\n    const given = said ? withChosen(chosen, latestDraft.current, followUpRefs, studioRefs, (ref) => refPill(undefined, ref), promptReferenceToken) : { text: latestDraft.current, pills: followUpRefs, refs: studioRefs };\n    return sendWithQuotes(quoteDraftItems, queue, freeOnly, given.text, given.pills, given.refs);\n  }\n  function sendWithQuotes(quoteDraftItems: readonly ChatQuoteDraftItem[], queue: boolean, freeOnly: boolean, draftText: string, followUpRefs: PromptReference[], studioRefs: Map<string, Reference>): boolean {\n',
   },
   { file: `${CHAT}App.tsx`, from: '    const draftText = latestDraft.current;\n', to: '' },
   {
     file: `${CHAT}App.tsx`,
-    from: 'draft: { ...composing, text: draftText }',
-    to: 'draft: { ...composing, text: draftText, references: followUpRefs, studio: studioRefs }',
+    from: 'draft: { ...composing, text: draftText,',
+    to: 'draft: { ...composing, text: draftText, references: followUpRefs, studio: studioRefs,',
   },
   {
     file: `${CHAT}App.tsx`,
@@ -984,8 +993,8 @@ export const sideHistory = {`,
   // a step of ours that did not succeed keeps its name: theirs calls every such one "Tool"
   {
     file: `${CHAT}components/AgentActivityRow.tsx`,
-    from: "    item.label === 'act.external' ? 'activityStep.external' :",
-    to: "    item.label.startsWith('act.story.') ? actCopyKey(item.label, true) :\n    item.label === 'act.external' ? 'activityStep.external' :",
+    from: ': actCopyKey(stepLabel(item), item.pending);',
+    to: ": item.outcome === 'failed' && item.label?.startsWith('act.story.') ? actCopyKey(item.label, true) : actCopyKey(stepLabel(item), item.pending);",
   },
   {
     file: `${CHAT}components/AgentActivityRow.tsx`,
@@ -1007,18 +1016,18 @@ export const sideHistory = {`,
   },
   {
     file: `${CHAT}components/ProjectStarters.tsx`,
-    from: "  const plain = useAppMode().mode === 'chat';\n",
-    to: "  const plain = useAppMode().mode === 'chat';\n  const beside = useBeside();\n",
+    from: '  const cards = [\n',
+    to: '  const beside = useBeside();\n  const cards = [\n',
   },
   {
     file: `${CHAT}components/ProjectStarters.tsx`,
-    from: "{t(plain ? 'starter.plainTitle' :",
-    to: "{beside?.title ?? t(plain ? 'starter.plainTitle' :",
+    from: "{t('starter.title')}",
+    to: "{beside?.title ?? t('starter.title')}",
   },
   {
     file: `${CHAT}components/ProjectStarters.tsx`,
-    from: "{t(plain ? 'starter.plainSubtitle' :",
-    to: "{beside?.how ?? t(plain ? 'starter.plainSubtitle' :",
+    from: "{t('starter.subtitle')}",
+    to: "{beside?.how ?? t('starter.subtitle')}",
   },
   // a version says what has changed in words, not by the names of our files (files.ts)
   ...['ProjectHistoryControls', 'ProjectHistoryParts'].map((name) => ({
@@ -1093,8 +1102,8 @@ export const sideHistory = {`,
   // the first clip of a project whose Cut was never opened: its empty film has not been drawn yet, and it was refused as one that cannot be read (theirs does the same for the library, `placePart`)
   {
     file: 'plugins/cut/src/components/ProjectView.tsx',
-    from: '        void forShell.current.receiveMedia(files, show, paths.length === 1 ? openingTitle : undefined);',
-    to: '        if (!filmRef.current) ReactDOM.flushSync(showUndrawn);\n        void forShell.current.receiveMedia(files, show, paths.length === 1 ? openingTitle : undefined);',
+    from: '        void forShell.current.receiveMedia(files, show, paths.length === 1 ?',
+    to: '        if (!filmRef.current) ReactDOM.flushSync(showUndrawn);\n        void forShell.current.receiveMedia(files, show, paths.length === 1 ?',
   },
   // the list of voices keeps to the room over its button, as the list of models does: in a low window its search stood outside
   {
@@ -1109,8 +1118,8 @@ export const sideHistory = {`,
   },
   {
     file: 'plugins/canvas/src/components/panels.tsx',
-    from: "data.make === 'tts' ? voicesOf(library, serviceOf(picked ?? fallback)) : [];",
-    to: "data.make === 'tts' ? heardFrom(voicesOf(library, serviceOf(picked ?? fallback)), (picked ?? fallback)?.model) : [];",
+    from: "data.make === 'tts' ? voicesOf(library, serviceOf(shownModel)) : [];",
+    to: "data.make === 'tts' ? heardFrom(voicesOf(library, serviceOf(shownModel)), shownModel?.model) : [];",
   },
   { file: CANVAS, first: "import { heardFrom } from '../../../../pominis/money/gemini-voices.mjs';" },
   {
@@ -1181,33 +1190,50 @@ export const sideHistory = {`,
   // the bar at the left as it stands online (home/Bar.tsx): the home, a new project, the assets, the website's films; a project with its picture, which opens it; signing in and the credits at the foot
   {
     file: `${UI}components/DesktopNavigation.tsx`,
-    first: `import { Cover, HomePlace, NewProject, Plugins, Watch } from '${OURS_UI}home/Bar.tsx'; import { Steps } from '${OURS_UI}home/Steps.tsx';`,
+    first: `import { Cover, HomePlace, NewProject, Watch } from '${OURS_UI}home/Bar.tsx'; import { Steps } from '${OURS_UI}home/Steps.tsx';`,
   },
   {
     file: `${UI}components/DesktopNavigation.tsx`,
-    from: "{place('projects', <Folders size={16} aria-hidden />, t('projects.sideProjects'))}",
+    from: "{place('projects', Folders, t('projects.sideProjects'))}",
     to: "<HomePlace className={styles.place} here={page === 'home' || page === 'community'} onHere={() => onPage('home')} /><NewProject className={styles.place} onNew={() => { onPage('home'); begin('blank'); }} />",
   },
   {
     file: `${UI}components/DesktopNavigation.tsx`,
-    from: "{place('home', <SquarePen size={16} aria-hidden />, t('desktopNavigation.create'))}",
+    from: "{place('home', SquarePen, t('desktopNavigation.create'))}",
     to: '',
   },
-  // their Library with its list; behind it the films, and what there is to add. Their menu "Tools" beside it (skills, plugins, connectors) is that last place here, and has no second door
+  // their Library with its list, then the films, then their Tools (skills, connectors, plugins, voices) with theirs: a place of the bar as every other, and not above one's projects in what goes by below it
   {
     file: `${UI}components/DesktopNavigation.tsx`,
-    from: 'data-library-tools="" data-own-keys=""',
-    to: 'data-library-tools="" data-own-keys="" style={{ display: "none" }}',
+    from: "onShow={() => { leaveLibraryPicker('page'); onPage('library'); }} />\n    </nav>",
+    to: "onShow={() => { leaveLibraryPicker('page'); onPage('library'); }} />\n      <Watch className={styles.place} />\n      {tools}\n    </nav>",
   },
-  { file: `${UI}components/DesktopNavigation.tsx`, from: "lit={page === 'store'}", to: 'lit={false}' },
   {
     file: `${UI}components/DesktopNavigation.tsx`,
-    from: '      </div>\n    </nav>\n    <div ref={tree}',
-    to: "      </div>\n      <Watch className={styles.place} />\n      <Plugins className={styles.place} here={page === 'store' || inTools} onHere={() => onPage('store')} />\n    </nav>\n    <div ref={tree}",
+    from: '  return <section ref={panel} className={styles.panel} data-project-navigator',
+    to: `  const tools = <>
+    <LibraryHub page="tools" shown={currentBranch === 'tools'} listId={toolsId} open={branch === 'tools'} setOpen={open => setBranch(open ? 'tools' : null)} onShow={() => showTool('skill')} />
+    <ToolsList listId={toolsId} open={branch === 'tools'} current={currentBranch === 'tools' ? kind : null} onSelect={showTool} />
+  </>;
+  return <section ref={panel} className={styles.panel} data-project-navigator`,
+  },
+  {
+    file: `${UI}components/DesktopNavigation.tsx`,
+    from: `      <div className={styles.toolsRow}>
+        <LibraryHub page="tools" shown={currentBranch === 'tools'} listId={toolsId} open={branch === 'tools'}
+          setOpen={open => setBranch(open ? 'tools' : null)} onShow={() => showTool('skill')} />
+      </div>
+      <ToolsList listId={toolsId} open={branch === 'tools'} current={currentBranch === 'tools' ? kind : null} onSelect={showTool} />
+`,
+    to: '',
   },
   { file: `${UI}components/LibraryNavigation.tsx`, first: `import { assetsSign, assetsWord } from '${OURS_UI}home/Bar.tsx';` },
-  { file: `${UI}components/LibraryNavigation.tsx`, from: "const name = t('desktopNavigation.library');", to: 'const name = assetsWord();' },
-  { file: `${UI}components/LibraryNavigation.tsx`, from: '<LibraryIcon /><span>{name}</span>', to: '{assetsSign}<span>{name}</span>' },
+  {
+    file: `${UI}components/LibraryNavigation.tsx`,
+    from: "const name = t(tools ? 'desktopNavigation.libToolsHead' : 'desktopNavigation.library');",
+    to: "const name = tools ? t('desktopNavigation.libToolsHead') : assetsWord();",
+  },
+  { file: `${UI}components/LibraryNavigation.tsx`, from: '{!tools && <LibraryIcon />}', to: '{!tools && assetsSign}' },
   {
     file: `${UI}components/DesktopNavigation.tsx`,
     from: '  const FolderIcon = open ? FolderOpen : FolderClosed;\n',
@@ -1220,7 +1246,7 @@ export const sideHistory = {`,
   }, // one press opens it; in the project one is at it shows and hides its conversations, as theirs does everywhere
   {
     file: `${UI}shell/top-bar.tsx`,
-    first: `import { videoHere } from '${OURS_UI}video.ts'; import { House, Last, Rail, Search, SignIn, Top } from '${OURS_UI}home/Bar.tsx'; import { Me } from '${OURS_UI}home/Me.tsx';`,
+    first: `import { videoHere } from '${OURS_UI}video.ts'; import { House, Last, Rail, Search, SignIn, Top } from '${OURS_UI}home/Bar.tsx'; import { Foot } from '${OURS_UI}home/Foot.tsx'; import { Me } from '${OURS_UI}home/Me.tsx';`,
   },
   {
     file: `${UI}shell/top-bar.tsx`,
@@ -1236,7 +1262,7 @@ export const sideHistory = {`,
   {
     file: `${UI}shell/top-bar.tsx`,
     from: '    {open && <aside id={id}',
-    to: `    {!docked && workspaceLeft > 0 && <Rail page={page === 'community' ? 'home' : page} onPage={visitPage} onSearch={() => setSearching(true)} onNew={() => { showPage('home'); begin('blank'); }} onOpen={() => (windowProject ? sidebar.showPreview() : sidebar.toggle())}><Last onSettings={frame.setSettingsOpen} /><SignIn /><Me onSettings={frame.setSettingsOpen}><AppMenu sidebar onSettings={frame.setSettingsOpen} /></Me>${
+    to: `    <Foot />{!docked && workspaceLeft > 0 && <Rail page={page === 'community' ? 'home' : page} onPage={visitPage} onSearch={() => setSearching(true)} onNew={() => { showPage('home'); begin('blank'); }} onOpen={() => (windowProject ? sidebar.showPreview() : sidebar.toggle())}><Last onSettings={frame.setSettingsOpen} /><SignIn /><Me onSettings={frame.setSettingsOpen}><AppMenu sidebar onSettings={frame.setSettingsOpen} /></Me>${
       BRAND.community ? '<NotificationsButton />' : ''
     }</Rail>}\n    {open && <aside id={id}`,
   },
@@ -1310,13 +1336,6 @@ export const sideHistory = {`,
     file: 'apps/desktop/shell/bridge.ts',
     from: '  social: {\n    bilibili:',
     to: '  social: !native.social ? undefined : {\n    bilibili:',
-  },
-  // spoken instead of typed: heard by a model on one's own computer; our service hears nobody yet, so online there is no microphone
-  { file: `${CHAT}lib/voice.ts`, first: "import { online } from '../../../../../pominis/page/online.ts';" },
-  {
-    file: `${CHAT}lib/voice.ts`,
-    from: "available: Boolean(navigator.mediaDevices) && typeof MediaRecorder !== 'undefined',",
-    to: "available: !online() && Boolean(navigator.mediaDevices) && typeof MediaRecorder !== 'undefined',",
   },
   { file: `${UI}lib/hover-open.ts`, from: 'PROJECT_SIDEBAR_WIDTH = 224', to: 'PROJECT_SIDEBAR_WIDTH = 240' },
 ];

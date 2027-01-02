@@ -371,7 +371,7 @@ const WALKS = {
         rows
           .slice(0, 3)
           .join(' ')
-          .match(zh ? /场景.*选择.*结局/s : /Scene.*Choice.*Ending/s),
+          .match(zh ? /场景.*选项.*结局/s : /Scene.*Choice.*Ending/s),
         'board: a double press on it offers ours first, then theirs',
         rows.join(', '),
       );

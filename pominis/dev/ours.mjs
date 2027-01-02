@@ -51,7 +51,9 @@ export function put(from, to, file) {
 /** The packages: pnpm's links between folders as they are, its store as one link. */
 export function packages(copy) {
   const link = (path, target) => {
-    if (lstatSync(join(copy, path), { throwIfNoEntry: false })) return;
+    const there = lstatSync(join(copy, path), { throwIfNoEntry: false });
+    if (there?.isSymbolicLink() && readlinkSync(join(copy, path)) !== target) rmSync(join(copy, path)); // another version since
+    else if (there) return;
     mkdirSync(dirname(join(copy, path)), { recursive: true });
     symlinkSync(target, join(copy, path));
   };

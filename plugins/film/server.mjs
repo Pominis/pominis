@@ -35,8 +35,12 @@
  *   projects/<p>/exports[/…]     its exports (exports.mjs): GET (`view` queue, timelines, captions, project, settings, else all),
  *                                POST one or `{ jobs }`; DELETE exports/<id>; POST exports/<id>/reveal or open. Each
  *                                change of one is told its pages as `{ type: 'export', job }` (the film library's event)
+ *   festival/screening-projects  GET the listed films available for a private screening
+ *   festival/screening-export/<p> POST a temporary movie, GET progress while it renders
  *   projects/<p>/community[/…]   the film as it would be shared with the Community (GET), its render for that (POST
  *                                render: a video into the project's folder) and sharing it (POST share → { job })
+ *   films/new                    GET ?since=<ms> → { films }: those of every project changed since, newest first
+ *                                index=1 → { changes } with only IDs and times; repeated id selects a batch (new-films.mjs)
  *   community/bound              GET ?owner=&name= → { project }: the project here a film of the Community is, or null
  *   community/edit               POST: a listed film changed in its words alone, no project (startFilmEdit) → { job }
  *   projects/<p>/cover/frame     POST { ms }: the project's cover made of the film at that moment
@@ -66,17 +70,20 @@ import {
   CoverFilmError, ExportError, FILM_PAGE, beginTemplateFilm, clearMainCover, FILM_PAGES, PageFactsError, PageFrameError, SavedError, bringClip, cancelPreviews, clipFiles, fitTaken, saveClip, saveGroup, captionRoutes, closePageFrames, nestedFilmSrc,
   compoundSound, createExports, currentRender, draftApps, exportCapabilities, exportedVideos, filmFirstFrame, filmPoster, filmShareable, filmStageOf, mixLoudness, mixedWaveform, pageClipLook, pageFacts,
   pageFrame, probe, projectSizes, putRender, renderClash, renderLength, sameAsListed, sharedFilmOf, startFilmEdit, startFilmShare, captionTrackRoutes, clearPreviews, coverFolder, coverFrame, coverLook, coverLooks, coverPeek, coverPicture,
-  discardCover, healCover, drawCover, drawCovers, ensurePreviews, knownLate, listCovers, mainCover, mainCoverPicture, madeCoverPictures, makeCover, pausePreviews, restoreCover,
+  discardCover, healCover, drawCover, drawCovers, ensurePreviews, knownLate, listCovers, mainCover, mainCoverPicture, madeCoverPictures, makeCover, pausePreviews, previewProgress, restoreCover,
   retryPreviews, setMainCover, sharpenCovers, transitionPageRoutes, warmCovers, warmFilmPoster, writeSubtitleStyle,
 } from './lib/film-server.mjs';
 import {
   COVER_FRAME_W, CoverError, HttpError, exportsRoot, forgetProject, keepAside, listProjects, openProject, projectById, readCover, reveal, servable, setCover, trashFile,
 } from 'openfilm/plugin-server';
 import { cutoutRequest, stopTracking } from './server/cutout.mjs';
+import { filmChanges, newFilms } from './server/new-films.mjs';
 import { recentExports, rememberExport } from './server/export-history.mjs';
 import { reviewPreview } from './server/review-preview.mjs';
+import { folderServer } from 'openfilm/kernel/folder-server';
 import { noteExported } from './server/exported.mjs';
 import { exportVolumeSpace } from './server/export-volume.mjs';
+import { screeningRoutes } from './server/screening.mjs';
 import { folderMoved as personEditsMoved, forgetWithin as forgetPersonEdits } from './server/person-edits.mjs';
 import { readMarkers, writeMarkers } from './markers.mjs';
 import { copyTimeline } from './server/timeline-copy.mjs';
@@ -200,11 +207,11 @@ export async function poster(root, folder, width) {
  * A page's frame asked `clear` is drawn on nothing (WebP), to lie over another (Screening's strip), else on black.
  * @param {string} root
  * `look`: a clip's changes to draw a page with, when it is no clip of the film (a saved clip's picture).
- * @param {{ what: string | null, path: string, folder: string, folderOf: (root: string) => string, params: URLSearchParams,
+ * @param {{ what: string | null, signal?: AbortSignal, path: string, folder: string, folderOf: (root: string) => string, params: URLSearchParams,
  *   look?: { overrides: unknown[] | null, size: { w: number, h: number } | null } }} ask
  * @returns {Promise<{ json: unknown } | { picture: Buffer, changing: boolean } | null>}
  */
-export async function derive(root, { what, path: at, folder, folderOf, params, look: given }) {
+export async function derive(root, { what, signal, path: at, folder, folderOf, params, look: given }) {
   if (what === 'probe' && isPage(at)) return { json: await pageFacts(root, folder, at).catch(factsRefused) };
   if (what === 'wave' && nestedFilmSrc(at)) {
     const outerRoot = compoundOuter(root);
@@ -232,7 +239,7 @@ export async function derive(root, { what, path: at, folder, folderOf, params, l
     const stage = (what === 'frame' || at !== FILM_PAGE) && !look?.size ? await filmStageOf(root) : null;
     const size = look?.size ?? (stage && !(stage.w === 1920 && stage.h === 1080) ? stage : null);
     const picture = await pageFrame(root, folder, at, what === 'poster' ? -1 : Number(params.get('ms')), what === 'poster' ? 480 : Number(params.get('w')),
-      /** @type {object[] | null} */ (look?.overrides ?? null), size, what === 'poster' || params.get('clear') === '1', params.get('kept') === '1').catch(drawRefused);
+      /** @type {object[] | null} */ (look?.overrides ?? null), size, what === 'poster' || params.get('clear') === '1', params.get('kept') === '1', at === FILM_PAGE ? signal : undefined).catch(drawRefused);
     return { picture, changing: true };
   }
   return null;
@@ -422,7 +429,10 @@ export default (studio) => {
      hidden folder of it holding the render under its own name */
   /** @type {Map<string, { root: string, aside: string }>} */
   const rendersAside = new Map();
-  const exports = exportQueue = createExports({ waitForFfmpeg: studio.waitForFfmpeg, onChange: (job) => {
+  const exports = exportQueue = createExports({ waitForFfmpeg: studio.waitForFfmpeg,
+    /* no page shows it as an export: told for the app alone, which keeps the computer awake meanwhile */
+    onTemporary: (project, id, active) => studio.emit(project.path, { type: 'private-film', id, active }),
+    onChange: (job) => {
     const at = exportRoots.get(job.project);
     if (at) {
       studio.emit(at, { type: 'export', job });
@@ -542,6 +552,7 @@ export default (studio) => {
     });
   };
   return {
+    ...screeningRoutes(exports),
     /* exports (what one asks: see exports.mjs). GET also says where they go by default, what this machine encodes and
        how many subtitle cues the film has (the subtitle choices need some), and how big the project and its parts are */
     'GET /projects/:project/exports': async ({ params, url, res }) => {
@@ -607,6 +618,11 @@ export default (studio) => {
       }
       return queuing;
     },
+    'POST /projects/:project/exports/:id/seeking': async ({ params }) => {
+      const project = await studio.project(params.project);
+      exports.seeking(project.id, params.id);
+      return {};
+    },
     'DELETE /projects/:project/exports/:id': async ({ params }) => {
       const project = await studio.project(params.project);
       if (exports.list(project.id).some((j) => j.id === params.id)) exports.cancel(params.id);
@@ -647,12 +663,29 @@ export default (studio) => {
       }
       return { project: null };
     },
+    /* the films changed after `since` (ms) (server/new-films.mjs) */
+    'GET /films/new': async ({ url }) => {
+      const since = Number(url.searchParams.get('since') ?? NaN);
+      if (!Number.isFinite(since) || since < 0) throw new studio.HttpError(400, 'since: a time, in milliseconds');
+      const listed = await listProjects({ listedOnly: true });
+      if (url.searchParams.get('index') === '1') return { changes: await filmChanges(since, listed) };
+      return { films: await newFilms(since, listed, url.searchParams.getAll('id')) };
+    },
     /* Only a verified local export or a submission that kept the listed video. */
     'GET /community/preview': async ({ url }) => {
-      const source = await reviewPreview(url.searchParams.get('film') ?? '', url.searchParams.get('submission') ?? '', projectById);
+      const film = url.searchParams.get('film') ?? '', submission = url.searchParams.get('submission') ?? '';
+      const source = await reviewPreview(film, submission, projectById);
       if (!source || source === 'listed') return { source };
+      if ('cached' in source) return { source: `/api/plugins/film/community/preview/video?${new URLSearchParams({ film, submission })}` };
       const folder = await studio.folderOf(await studio.project(source.project));
       return { source: `${folder}${encodeURIComponent(source.name)}?of-original=1&v=${source.sha256}` };
+    },
+    /* Keep the movie behind the same account and submission check, including every seek. */
+    'GET /community/preview/video': async ({ req, res, url }) => {
+      const source = await reviewPreview(url.searchParams.get('film') ?? '', url.searchParams.get('submission') ?? '', projectById);
+      if (!source || source === 'listed' || !('cached' in source)) throw new studio.HttpError(404, 'No review video.');
+      const send = folderServer(dirname(source.cached), { headers: { 'cross-origin-resource-policy': 'same-origin', 'x-content-type-options': 'nosniff' } });
+      if (!send(req, res, basename(source.cached))) throw new studio.HttpError(404, 'No review video.');
     },
     /* a film the Community lists changed in its words alone, with no project (community-film.mjs startFilmEdit): its
        files, render and playback stay as listed, its poster too unless a new one is sent → { job }, followed as any share */
@@ -849,7 +882,7 @@ export default (studio) => {
       /** @type {import('openfilm/plugin-server').PluginHandler} */ (async ({ req, params, url }) => {
         const at = await root(params.project);
         const body = req.method === 'GET' ? { ranges: knownLate(at), fps: url.searchParams.get('fps') } : await studio.readJson(req);
-        const { ranges, fps, action, playing: isPlaying } = /** @type {{ ranges?: unknown, fps?: unknown, action?: unknown, playing?: boolean }} */ (body);
+        const { ranges, fps, action, playing: isPlaying, pending } = /** @type {{ ranges?: unknown, fps?: unknown, action?: unknown, playing?: boolean, pending?: unknown }} */ (body);
         if (action === 'retry') { retryPreviews(at); return { retried: true }; }
         if (action === 'clear') { clearPreviews(at); return { late: [], ranges: [] }; }
         if (action === 'cancel') { cancelPreviews(at); return { late: [], ranges: [] }; }
@@ -857,6 +890,10 @@ export default (studio) => {
         const rate = Number(fps);
         const list = Array.isArray(ranges) ? ranges.filter((r) => Array.isArray(r) && r.length === 2 && r.every(Number.isFinite) && r[1] > r[0] && r[0] >= 0).slice(0, 1000) : [];
         if (!(rate > 0 && rate <= 240)) throw new studio.HttpError(400, 'fps: a frame rate');
+        if (req.method === 'POST' && !isPlaying && pending) {
+          const progress = previewProgress(at, pending);
+          if (progress) return { progress };
+        }
         const { proxies } = studio.prefs();
         if (req.method === 'POST' && isPlaying) pausePreviews(at, true);
         const result = list.length ? ensurePreviews(at, /** @type {[number, number][]} */ (list), rate, proxies.height, undefined, { schedule: req.method === 'POST' && !isPlaying }) : [];

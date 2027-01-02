@@ -143,7 +143,7 @@ test(
       const count = (kind) => all.filter((one) => one.kind === kind);
       assert.ok(count('music').length > 0 && count('voice').length > 8);
       const listed = count('music').length * 0.04;
-      const wanted = [...count('image'), ...count('voice')].reduce((sum, one) => sum + one.cost, 0) + listed;
+      const wanted = [...count('image'), ...count('voice'), ...count('sound')].reduce((sum, one) => sum + one.cost, 0) + listed;
       let at = await p.now();
       assert.ok(Math.abs(at.paid.sum - wanted) < 0.01, `${at.paid.sum}, billed ${wanted}`);
       assert.equal(at.paid.about, true, 'music by the price of its list, because 0 is no price');

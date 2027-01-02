@@ -7,11 +7,12 @@
  * the picture reads it again. A file the agent wrote is read again when the folder says it changed (refreshCaptionTracks).
  */
 import * as React from 'react';
+import { receipt } from './keepsake-live.ts';
 import { readVtt, writeVtt } from '../../lib/captions.mjs';
 import { withIds, type Vtt } from './caption-edits.ts';
 import type { OutsideStep } from './undo.ts';
 
-type Entry = { vtt: Vtt | null; text: string | null; error: string | null; loading: symbol | null };
+type Entry = { vtt: Vtt | null; text: string | null; error: string | null; loading: AbortController | null; refresh?: boolean };
 
 const entries = new Map<string, Entry>();
 const listeners = new Set<() => void>();
@@ -38,13 +39,26 @@ const base = (projectId: string) => `/api/plugins/film/projects/${encodeURICompo
 
 async function load(projectId: string, src: string): Promise<void> {
   const key = keyOf(projectId, src);
-  const entry = entries.get(key) ?? { vtt: null, text: null, error: null, loading: null };
+  const entry: Entry = entries.get(key) ?? { vtt: null, text: null, error: null, loading: null };
   entries.set(key, entry);
-  const reading = Symbol();
-  entry.loading = reading;
-  const res = await fetch(`${base(projectId)}/file?src=${encodeURIComponent(src)}`).catch(() => null);
-  const body = res ? await res.json().catch(() => ({})) as { text?: string; error?: string } : {};
-  if (entry.loading !== reading) return; // a later refresh or a successful save superseded this read
+  entry.loading?.abort();
+  const request = new AbortController();
+  entry.loading = request;
+  entry.refresh = false;
+  const read = async () => {
+    const res = await fetch(`${base(projectId)}/file?src=${encodeURIComponent(src)}`, { signal: request.signal }).catch(() => null);
+    const body = res ? await res.json().catch(() => ({})) as { text?: string; error?: string } : {};
+    return { res, body };
+  };
+  let { res, body } = await read();
+  if (entry.loading !== request) return;
+  // A file replacement can briefly leave a gap. Do not cache a transient failure as an empty row.
+  if (!res || res.status === 404 || res.status >= 500 || (res.ok && typeof body.text !== 'string')) {
+    await new Promise(resolve => setTimeout(resolve, 200));
+    if (entry.loading !== request) return;
+    ({ res, body } = await read());
+    if (entry.loading !== request) return;
+  }
   if (res?.ok && typeof body.text === 'string') {
     entry.text = body.text;
     entry.vtt = withIds(readVtt(body.text));
@@ -57,13 +71,17 @@ async function load(projectId: string, src: string): Promise<void> {
   }
   entry.loading = null;
   tell();
+  if (entry.refresh) void load(projectId, src);
 }
 
 /** The caption tracks' files read again (the folder changed: the agent may have written one). */
 export function refreshCaptionTracks(projectId: string): void {
-  for (const key of entries.keys()) {
+  for (const [key, entry] of entries) {
     const [id, src] = key.split('\0') as [string, string];
-    if (id === projectId) void load(id, src);
+    if (id !== projectId) continue;
+    // A busy folder can change faster than a track loads. Finish this read, then take the newest version once.
+    if (entry.loading) entry.refresh = true;
+    else void load(id, src);
   }
 }
 
@@ -77,7 +95,11 @@ async function put(projectId: string, src: string, text: string, expected?: stri
   }
   if (!res?.ok) return ((await res?.json().catch(() => ({})))?.error as string | undefined) ?? 'could not write the captions';
   const entry = entries.get(keyOf(projectId, src));
-  if (entry) { entry.loading = null; entry.text = text; entry.vtt = withIds(readVtt(text)); entry.error = null; }
+  if (entry) {
+    entry.loading?.abort();
+    entry.loading = null;
+    entry.text = text; entry.vtt = withIds(readVtt(text)); entry.error = null;
+  }
   tell();
   editors.get(projectId)?.written();
   for (const listener of [...writes]) listener(projectId);
@@ -110,10 +132,13 @@ export async function writeCaptionTrack(projectId: string, src: string, next: Ca
     return put(projectId, src, text, conditional ? before : undefined);
   };
   if (!editor) return redo();
-  return editor.commit(label, {
+  const record = receipt(projectId);
+  const why = await editor.commit(label, {
     undo: () => put(projectId, src, before ?? 'WEBVTT\n', conditional ? text : undefined),
     redo,
   });
+  if (!why) record?.((session) => session.caption(src, before ? withIds(readVtt(before)) : null, withIds(readVtt(text))));
+  return why;
 }
 
 /**
@@ -147,7 +172,7 @@ export function useCaptionTrack(projectId: string, src: string): { vtt: Vtt | nu
   const entry = entries.get(key);
   React.useEffect(() => {
     const e = entries.get(key);
-    if (!e) { const fresh: Entry = { vtt: null, text: null, error: null, loading: null }; entries.set(key, fresh); void load(projectId, src); }
+    if (!e) void load(projectId, src);
   }, [key, projectId, src]);
   const write = React.useCallback((next: CaptionEdit, label: string) => writeCaptionTrack(projectId, src, next, label), [projectId, src]);
   return { vtt: entry?.vtt ?? null, write };
@@ -166,8 +191,6 @@ export function useCaptionTracksOf(projectId: string, srcs: readonly string[]): 
     for (const src of key ? key.split('\0') : []) {
       const k = keyOf(projectId, src);
       if (entries.has(k)) continue;
-      const fresh: Entry = { vtt: null, text: null, error: null, loading: null };
-      entries.set(k, fresh);
       void load(projectId, src);
     }
   }, [projectId, key]);

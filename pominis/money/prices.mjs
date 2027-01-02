@@ -30,7 +30,7 @@ export const MEASURED = {
   'google/gemini-nano-banana-3': { picture: 0.055, look: 0.043 },
   'meta/muse-image-2': { picture: 0.01 },
 };
-/** The same for speech (a second of it, and every sign that is spoken) and music (a piece). */
+/** The same for speech (a second of it, and every sign that is spoken), music (a piece), sounds and what is heard (a second). */
 const KNOWN_SOUND = {
   'elevenlabs/eleven-v4': { second: 0, character: 0.00008 },
   'google/gemini-3.8-flash-tts': { second: 0.000225, character: 0.0000005 / 3 },
@@ -38,6 +38,8 @@ const KNOWN_SOUND = {
   'google/lyria-3-clip-preview': { piece: 0.04 },
   'google/lyria-3-pro-preview': { piece: 0.08 },
   'google/lyria-4': { piece: 0.1 },
+  'bytedance-seed/seed-audio-1-5': { second: 0.0025 },
+  'elevenlabs/scribe-v3': { second: 0.2 / 3600 },
 };
 /** Video, a second at 720p. */
 const KNOWN_VIDEO = {
@@ -83,6 +85,12 @@ function sound(model, endpoints) {
   const rank = (one) => (one.piece ?? 0) * 1e6 + (one.second ?? 0) * 1e3 + (one.character ?? 0);
   return found.sort((a, b) => rank(b) - rank(a))[0] ?? null;
 }
+/** A sound costs by the second it has, what is said in a recording by the second that is heard: each stands in a place of its own. */
+const second = (field) => (_model, endpoints) => {
+  const all = endpoints.map(({ pricing }) => amount(pricing?.[field])).filter(Boolean);
+  return all.length ? { second: Math.max(...all) } : null;
+};
+const READS = { image: picture, tts: sound, music: sound, sfx: second('completion'), asr: second('prompt') };
 /** ByteDance counts a video in tokens: height × width × seconds × 24 / 1024 (openrouter.ai/bytedance/seedance-2.0-fast); a second of 720p has so many. */
 const VIDEO_TOKENS = (1280 * 720 * 24) / 1024;
 /** Dollars a second at 720p with sound, or the dearest the list names that is not larger. */
@@ -109,11 +117,7 @@ function video(rows, model) {
 export function readPrice(kind, model, answer, read) {
   const data = answer && typeof answer === 'object' ? answer.data ?? answer : null;
   const found =
-    kind === 'video'
-      ? video(data, model)
-      : Array.isArray(data?.endpoints)
-      ? (kind === 'image' ? picture : sound)(model, data.endpoints)
-      : null;
+    kind === 'video' ? video(data, model) : Array.isArray(data?.endpoints) ? READS[kind]?.(model, data.endpoints) ?? null : null;
   return found ? { currency: 'USD', ...found, source: 'openrouter.ai', read } : null;
 }
 
@@ -136,7 +140,7 @@ const answerOf = (address) => {
 export async function priceOf(provider, kind, model) {
   if (provider.ready) return FREE;
   if (provider.id === ACCOUNT) return creditsFor(kind, model);
-  if (provider.id !== 'openrouter' || !['image', 'video', 'tts', 'music'].includes(kind) || !model) return null;
+  if (provider.id !== 'openrouter' || !['image', 'video', 'tts', 'music', 'sfx', 'asr'].includes(kind) || !model) return null;
   if (kind === 'image' && MEASURED[model]) return copy(kind, model);
   const key = `${kind} ${model}`;
   const had = kept.get(key);
@@ -164,7 +168,7 @@ const copy = (kind, model) => {
       ? KNOWN[model]
       : kind === 'video'
       ? KNOWN_VIDEO[model]
-      : kind === 'tts' || kind === 'music'
+      : ['tts', 'music', 'sfx', 'asr'].includes(kind)
       ? KNOWN_SOUND[model]
       : null;
   return known
@@ -187,7 +191,7 @@ export function costOf(price, kind, seconds = 0, signs = 0) {
       ? price.picture
       : kind === 'music'
       ? price.piece
-      : (kind === 'video' || kind === 'tts') && price.second !== undefined
+      : ['video', 'tts', 'sfx', 'asr'].includes(kind) && price.second !== undefined
       ? price.second * seconds + (price.character ?? 0) * signs + (price.once ?? 0)
       : undefined;
   return one ?? null;

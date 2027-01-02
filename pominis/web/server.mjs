@@ -21,7 +21,7 @@ import { desktopAccount } from '../../packages/openfilm/studio/server/account.mj
 import { acceptWebSocket } from '../../packages/openfilm/studio/server/websocket.mjs';
 import { closeBrowsers } from '../../packages/openfilm/src/browser.mjs';
 import { recordProblem } from '../../packages/openfilm/src/problems.mjs';
-import { readPreferences, registerChatIpc, writePreferences } from '../../apps/desktop/src/chat-ipc.mjs';
+import { registerChatIpc, writePreferences } from '../../apps/desktop/src/chat-ipc.mjs';
 import { firstMessageOf } from '../../apps/desktop/src/first-message.mjs';
 import { createChatDrafts } from '../../apps/desktop/src/chat-drafts.mjs';
 import { registerLocalAgentIpc } from '../../apps/desktop/src/local-agents-ipc.mjs';
@@ -182,7 +182,6 @@ const awake = stayAwake({ making: busy, log: (line) => log(line) });
 const key = told.key ?? randomBytes(24).toString('hex');
 rmSync(join(HOME, 'key'), { force: true });
 await layShelf(log);
-const agentSessions = new Map();
 const studio = await unasked(() =>
   startStudio({
     port: PORT,
@@ -198,7 +197,6 @@ const studio = await unasked(() =>
       broadcast('pominis:open', { url, here: true });
     },
     onPluginEvent: awake.event,
-    /* what a command of OpenFilm's assistant may ask of the Studio: its own project's things, while its turn runs */ agentSessions,
     working: () => agents?.working() ?? [],
     release: (folder) => agents?.release(folder),
     /* as their app does (main.mjs, answerStudio): the assistant the chat used last, else the first one that is ready */
@@ -275,9 +273,6 @@ agents = registerLocalAgentIpc(ipcMain, {
   trusted,
   log,
   skills: { ...plugins.skills, projectFiles },
-  agentWaitMinutes: () => readPreferences(DATA).agentWaitMinutes,
-  /* online, and in the sandbox of our tests, the whole Studio is in a box already, and its assistant's commands go as before (../app/names.mjs, pi-shell) */
-  studioAddress: () => (OUT || process.env.POMINIS_BOXED ? null : { origin: studio.origin, pagesOrigin: studio.pagesOrigin }),
   harness: async (id) => (id === 'byok' || (id === 'openfilm' && BRAND.service) ? roster?.harness(id) ?? null : null),
   onConnectionResult: (id, error) => roster?.recordConnectionResult(id, error),
   onTouch: ({ cwd, turnId, paths, call, ends, at }) => {
@@ -286,11 +281,7 @@ agents = registerLocalAgentIpc(ipcMain, {
       .catch(() => {});
   },
   binDir: installOpenfilmCommand(DATA),
-  onWorking: (folders) => {
-    awake.working(folders);
-    agentSessions.clear();
-    for (const [one, what] of agents?.studioSessions() ?? []) agentSessions.set(one, what);
-  },
+  onWorking: awake.working,
   /* where the Studio's folders and its drawing browser are, and that OpenFilm's servers are closed (quiet.mjs) */
   env: {
     ...handsOf(),
@@ -508,6 +499,8 @@ const EMPTY = {
       'update-check',
       'capture',
       'browser:place',
+      'browser:close-tabs',
+      'guide', // the browser keeps itself that it was gone through
       'agents:usage',
       'agents:model-refresh',
       'agents:report',

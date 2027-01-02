@@ -41,6 +41,51 @@
   display: inline;
 }
 
+/* ---------- at the foot, on a telephone (Foot.tsx) */
+.pmb-tabs {
+  display: none;
+}
+@media (max-width: 760px) {
+  body:has([data-desktop-home]) > .pmb-tabs {
+    position: fixed;
+    z-index: 40;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    box-sizing: border-box;
+    height: calc(57px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--side-rule);
+    background: var(--side-ground);
+    font-family: var(--pmh-sans);
+  }
+  /* the pages end over it */
+  body:has([data-desktop-home]):has(> .pmb-tabs) [data-side-page-host] {
+    bottom: calc(57px + env(safe-area-inset-bottom));
+  }
+  .pmb-tabs > a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    color: var(--side-text);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+  }
+  .pmb-tabs i {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--side-red-fill);
+    color: #fff;
+  }
+}
+
 /* ---------- open: OpenFilm's, from above its search, its places, the projects, the foot */
 [data-project-sidebar] {
   background: var(--side-ground) !important;
@@ -123,8 +168,7 @@ header:not([data-veils]):has(> [data-project-sidebar]:not([data-docked]))::befor
 }
 :is(
     [data-project-navigator] > nav > :is(button, a),
-    [data-project-navigator] [data-navigation-page='library'],
-    [data-library-tools],
+    [data-project-navigator] :is([data-navigation-page='library'], [data-navigation-page='tools']),
     .pmb-place
   ) {
   display: flex;
@@ -141,35 +185,30 @@ header:not([data-veils]):has(> [data-project-sidebar]:not([data-docked]))::befor
   text-decoration: none;
   white-space: nowrap;
 }
-:is([data-project-navigator] > nav > :is(button, a), [data-project-navigator] [data-navigation-page='library'], .pmb-place) svg {
+:is(
+    [data-project-navigator] > nav > :is(button, a),
+    [data-project-navigator] :is([data-navigation-page='library'], [data-navigation-page='tools']),
+    .pmb-place
+  )
+  svg {
   flex: none;
   width: var(--side-sign);
   height: var(--side-sign);
   color: inherit;
 }
-[data-navigation-page='store'] svg {
+/* OpenFilm draws it for 16 pixels: the same weight as our signs beside it */
+:is([data-navigation-page='tools'], [data-rail-page='tools']) svg {
   box-sizing: border-box;
   padding: 1px;
 }
-:is([data-project-navigator] > nav > :is(button, a), [data-library-tools], .pmb-place):is(:hover, [aria-expanded='true']) {
+:is([data-project-navigator] > nav > :is(button, a), .pmb-place):is(:hover, [aria-expanded='true']) {
   background: var(--side-hover);
-}
-/* the library and, beside it, what one works with: two in a row, each as high as the others */
-[data-library-tools][data-library-tools] {
-  flex: none;
-  gap: 3px;
-  width: auto;
-  padding: 0 8px;
-  color: var(--side-muted);
-}
-[data-library-tools][data-library-tools]:not([aria-current]):is(:hover, [aria-expanded='true']) {
-  color: var(--side-text);
 }
 [data-project-navigator] > nav > div > div {
   border-radius: var(--side-round);
 }
 /* their list of what is in it: its lines hang from the middle of our signs, which are larger */
-[data-library-list][data-library-list] {
+:is([data-library-list][data-library-list], [data-tools-list][data-tools-list]) {
   --hub-line: 23.5px;
   --group-line: 47.5px;
   --group: 34px;
@@ -190,6 +229,7 @@ header:not([data-veils]):has(> [data-project-sidebar]:not([data-docked]))::befor
   background: var(--side-hover);
 }
 [data-project-navigator] > [data-navigation-column] {
+  --tools-height: 0px; /* their Tools stand with the other places, above it (window.mjs) */
   margin: 10px var(--side-pad) 0;
   padding: 0;
   border-top: 1px solid var(--side-rule);

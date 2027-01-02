@@ -67,7 +67,7 @@ const waiting = () =>
 export function useOffers(id: string, on: boolean, scene: string, sign: unknown): Offers | null | undefined {
   const [offers, set] = useState<Offers | null>();
   const [pressed, press] = useReducer((n: number) => n + 1, 0);
-  const asks = useRef({ soon: 0, round: 0, busy: false, again: false });
+  const asks = useRef({ soon: 0, later: 0, round: 0, busy: false, again: false });
   useEffect(() => {
     const begun = () => {
       set(
@@ -83,18 +83,25 @@ export function useOffers(id: string, on: boolean, scene: string, sign: unknown)
     const now = asks.current;
     return () => {
       window.clearTimeout(now.soon); // of another project, or of a card that offers nothing: nobody waits for it
-      Object.assign(now, { soon: 0, round: now.round + 1, busy: false, again: false });
+      window.clearTimeout(now.later);
+      Object.assign(now, { soon: 0, later: 0, round: now.round + 1, busy: false, again: false });
     };
   }, [id, on, scene]);
   useEffect(() => {
     if (!on) return set(undefined);
     const now = asks.current;
-    const ask = () => {
+    /* asked once more a moment after each answer: how long the last voices are is measured when everything is made already, no event tells of it, and the button said less than "Make all" */
+    const ask = (sure = false) => {
       const mine = now.round;
       Object.assign(now, { soon: 0, busy: true });
       void filming<Offers>(id, { ways: true, scene, waits: waiting() })
         .then(
-          (said) => mine === now.round && set(said),
+          (said) => {
+            if (mine !== now.round) return;
+            set(said);
+            window.clearTimeout(now.later);
+            if (!sure) now.later = window.setTimeout(() => now.busy || ask(true), 1500);
+          },
           () => mine === now.round && set((was) => was ?? null),
         )
         .finally(() => {

@@ -85,6 +85,7 @@ import { turnsNow } from './turns.mjs';
 import { BRAND } from '../brand.mjs';
 import { communityRoute } from '../community/routes.mjs';
 import { storyCover } from '../web/story-name.mjs';
+import { readCatalog } from '../../packages/openfilm/studio/server/skill-catalog.mjs';
 import '../web/versions.mjs';
 import { tongueOf } from '../../plugins/story/speak.mjs';
 
@@ -127,6 +128,15 @@ async function answered(req, res, parts, url, studio) {
     return json(res, 200, { credits: null, ...(await purse()) });
   }
   if (area === 'key' && parts.length === 1 && req.method === 'GET') return json(res, 200, oneKey());
+  /* what people have published that runs code of its own: a Studio online shows it and says that it is for one's own computer (../page/desktop.ts) */
+  if (area === 'desktop' && parts.length === 1 && req.method === 'GET') {
+    const all = (readCatalog()?.listed ?? []).filter((one) => one.desktop && one.owner);
+    return json(
+      res,
+      200,
+      all.map(({ owner, name }) => `${owner}/${name}`),
+    );
+  }
   if (area === 'back' && id && what && parts.length === 3) {
     if (studio.caller !== 'person') throw new HttpError(403, 'the person takes back what an assistant has done');
     const { path } = await projectById(id);

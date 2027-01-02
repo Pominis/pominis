@@ -76,6 +76,30 @@ test('which encoders can be held to a quality: H.264 and HEVC on a chip that tak
   assert.equal(await holdsQuality('hevc_videotoolbox'), false);
 });
 
+test('HEVC Main 10 needs its own ten-bit trial even when eight-bit NVENC works', async t => {
+  const calls = [];
+  const exec = t.mock.method(childProcess, 'execFile', (_file, args, _options, done) => {
+    calls.push(args);
+    done(args.includes('main10') ? new Error('10 bit encode not supported') : null);
+  });
+  syncBuiltinESMExports();
+  try {
+    const fresh = await import('./encoders.mjs?main10');
+    const ordinary = () => fresh.hardwareEncoder('hevc', new Set(['hevc_nvenc']), 'win32');
+    assert.equal(await ordinary(), 'hevc_nvenc');
+    assert.deepEqual(await Promise.all([fresh.nvencMain10(), fresh.nvencMain10()]), [false, false]);
+    assert.equal(await ordinary(), 'hevc_nvenc');
+    assert.equal(calls.length, 2);
+    const trial = calls[1];
+    assert.match(trial[trial.indexOf('-i') + 1], /,format=p010le$/);
+    assert.equal(trial[trial.indexOf('-pix_fmt') + 1], '+p010le');
+    assert.equal(trial[trial.indexOf('-c:v') + 1], 'hevc_nvenc');
+  } finally {
+    exec.mock.restore();
+    syncBuiltinESMExports();
+  }
+});
+
 test('AMF quality trials and retries at small sizes leave full-size exports alone', async (t) => {
   const trials = [];
   const exec = t.mock.method(childProcess, 'execFile', (_file, args, _options, done) => {
@@ -218,6 +242,94 @@ test('Windows skips missing drivers, but retries ambiguous quality failures at a
     assert.equal(await fresh.holdsQuality('hevc_nvenc'), false);
     assert.deepEqual(trials, [['hevc_nvenc', true], ['hevc_nvenc', false]]);
   } finally {
+    exec.mock.restore();
+    syncBuiltinESMExports();
+  }
+});
+
+test('Linux prefers NVENC to Quick Sync for H.264, HEVC and AV1', async t => {
+  const trials = [];
+  const exec = t.mock.method(childProcess, 'execFile', (_file, args, _options, done) => {
+    trials.push(args[args.indexOf('-c:v') + 1]);
+    done(null);
+  });
+  syncBuiltinESMExports();
+  try {
+    const fresh = await import('./encoders.mjs?linux-order');
+    for (const codec of ['h264', 'hevc', 'av1']) {
+      const nvenc = `${codec}_nvenc`, qsv = `${codec}_qsv`;
+      assert.equal(await fresh.hardwareEncoder(codec, new Set([qsv, nvenc]), 'linux'), nvenc);
+      assert.equal(await fresh.hardwareEncoder(codec, new Set([qsv]), 'linux'), qsv);
+      assert.deepEqual(trials.splice(0), [nvenc, qsv]);
+    }
+  } finally {
+    exec.mock.restore();
+    syncBuiltinESMExports();
+  }
+});
+
+test('Linux skips missing drivers and retries unsupported QSV quality at a bitrate', async t => {
+  const trials = [];
+  const exec = t.mock.method(childProcess, 'execFile', (_file, args, _options, done) => {
+    const encoder = args[args.indexOf('-c:v') + 1];
+    const quality = args.includes('-cq') || args.includes('-global_quality');
+    trials.push([encoder, quality]);
+    const message = {
+      h264_nvenc: 'Cannot load libcuda.so.1',
+      h264_qsv: quality && 'Unsupported rate control mode',
+      hevc_nvenc: 'Cannot load libnvidia-encode.so.1',
+      hevc_qsv: 'Error creating a MFX session: -9.',
+      av1_qsv: 'No VA display found for device.',
+    }[encoder];
+    done(message ? new Error('ffmpeg failed') : null, '', message || '');
+  });
+  syncBuiltinESMExports();
+  try {
+    const fresh = await import('./encoders.mjs?linux-drivers');
+    const size = { w: 1080, h: 1920 };
+    const select = codec => fresh.hardwareEncoder(codec, new Set([`${codec}_nvenc`, `${codec}_qsv`]), 'linux', size);
+    assert.equal(await select('h264'), 'h264_qsv');
+    assert.equal(await fresh.holdsQuality('h264_qsv', size), false);
+    assert.deepEqual(trials.splice(0), [['h264_nvenc', true], ['h264_qsv', true], ['h264_qsv', false]]);
+    assert.equal(await select('hevc'), null);
+    assert.deepEqual(trials.splice(0), [['hevc_nvenc', true], ['hevc_qsv', true]]);
+    assert.equal(await fresh.hardwareEncoder('av1', new Set(['av1_qsv']), 'linux', size), null);
+    assert.equal(await fresh.hardwareEncoder('av1', new Set(['av1_qsv']), 'linux'), null);
+    assert.deepEqual(trials, [['av1_qsv', true]]);
+  } finally {
+    exec.mock.restore();
+    syncBuiltinESMExports();
+  }
+});
+
+test('Linux probes unusual QSV dimensions separately and shares a successful quality trial', async t => {
+  const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+  const trials = [];
+  const exec = t.mock.method(childProcess, 'execFile', (_file, args, _options, done) => {
+    const size = args[args.indexOf('-i') + 1];
+    const quality = args.includes('-global_quality');
+    trials.push([size, quality]);
+    done(size.includes('7680x4320') ? new Error('size rejected') : null);
+  });
+  try {
+    Object.defineProperty(process, 'platform', { value: 'linux' });
+    syncBuiltinESMExports();
+    const fresh = await import('./encoders.mjs?linux-size');
+    const select = size => fresh.hardwareEncoder('h264', new Set(['h264_qsv']), 'linux', size);
+    assert.equal(await select(), 'h264_qsv');
+    assert.equal(await select({ w: 7680, h: 4320 }), null);
+    const narrow = { w: 120, h: 180 };
+    assert.deepEqual(await Promise.all([select(narrow), select(narrow)]), ['h264_qsv', 'h264_qsv']);
+    assert.equal(await fresh.holdsQuality('h264_qsv', narrow), true);
+    assert.equal(await select(), 'h264_qsv');
+    assert.deepEqual(trials, [
+      ['testsrc2=size=640x360:rate=30', false],
+      ['testsrc2=size=7680x4320:rate=30', true],
+      ['testsrc2=size=7680x4320:rate=30', false],
+      ['testsrc2=size=120x180:rate=30', true],
+    ]);
+  } finally {
+    Object.defineProperty(process, 'platform', platform);
     exec.mock.restore();
     syncBuiltinESMExports();
   }

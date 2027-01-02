@@ -904,3 +904,56 @@ body:has([data-testid='next-buy'], [data-testid='auto-buy']) [role='alertdialog'
     display: none;
   }
 }
+
+/* Chat and Studio stand over the video itself, in the bar of the window: small there */
+html [data-two-ways] > [data-app-mode] {
+  width: 158px;
+  height: 26px;
+  margin: 0 4px 0 2px;
+  border-radius: 8px;
+}
+html [data-two-ways] > [data-app-mode]::before {
+  border-radius: 6px;
+}
+html [data-two-ways] [data-app-mode-option] {
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* the settings on a telephone: their places in one line above the page, and the page as wide as the window (two columns left it a hundred points, one sign a line) */
+@media (max-width: 760px) {
+  [role='dialog'][aria-labelledby='settings-title'] {
+    flex-direction: column;
+  }
+  [role='dialog'][aria-labelledby='settings-title'] > nav {
+    flex: none;
+    width: 100%;
+    padding: 10px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--settings-line);
+    overflow: auto hidden;
+  }
+  [role='dialog'][aria-labelledby='settings-title'] > nav > :is(label, div:last-child) {
+    display: none;
+  }
+  [role='dialog'][aria-labelledby='settings-title'] > nav > div {
+    flex-direction: row;
+    margin: 0;
+  }
+  [role='dialog'][aria-labelledby='settings-title'] > nav button {
+    flex: none;
+    white-space: nowrap;
+  }
+  [role='dialog'][aria-labelledby='settings-title'] > div {
+    min-height: 0;
+  }
+  [role='dialog'][aria-labelledby='settings-title'] > div > div {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* of OpenFilm's guide one page is left: its button stands where it stood beside "Back" */
+[data-first='way'] footer {
+  justify-content: flex-end;
+}

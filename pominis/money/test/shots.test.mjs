@@ -8,6 +8,7 @@ import { applyOps, clipSound, enumerateRoutes, forFile, fromFile, storyRoom } fr
 import { says, speechEnd } from '../shots.mjs';
 import { harness, pause, until } from './harness.mjs';
 
+process.env.POMINIS_SAMPLE = new URL('../../../story-kit/examples/last-train', import.meta.url).pathname; // the example of pictures and voices; the one in the sources is a film already
 const LONG = { timeout: 120_000 };
 const OMNI = 'google/gemini-omni-1.2-flash';
 const HEYGEN = 'heygen/heygen-video-1';

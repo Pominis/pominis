@@ -6,10 +6,12 @@ import { parseFfprobeJson } from 'openfilm/kernel/ffprobe-json';
 import { footageClock, pictureLead, SEEK_NUDGE_SECONDS } from './rate.mjs';
 import { createHash } from 'node:crypto';
 import { previewPackets } from './hevc-preview-packets.mjs';
+import { avcPreviewIndexes } from './avc-preview-index.mjs';
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, normalize, resolve, sep } from 'node:path';
+import { observeDecoders } from './apple-decode.mjs';
 import { DEFAULT_STAGE, FILM_FILE, readFilmFile, treatAsked } from './film-doc.mjs';
 import { readableFile, readableMedia, referenceSource } from 'openfilm/kernel/media-links';
 import { heicPicture } from 'openfilm/kernel/heic-picture';
@@ -63,8 +65,52 @@ function FilmDate(...a){const d=a.length?new D(...a):new D(calendarTime());retur
 // grid would round to half as much again, or to nothing.
 // Not reached from here: a 2D context in a worker, and DOM text, whose `font-size` takes the same road.
 export const FONT_GRID = `(()=>{const SIZE=/^((?:[^"'(),\\/]*?\\s)?)\\+?((?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?)px(?=[\\s\\/"'])/i;for(const C of[self.CanvasRenderingContext2D,self.OffscreenCanvasRenderingContext2D]){const d=C&&Object.getOwnPropertyDescriptor(C.prototype,'font');if(!d||!d.set||d.set.__film)continue;const set=function(v){const s=String(v),m=SIZE.exec(s);d.set.call(this,m&&m[2]>=1?m[1]+Math.round(m[2]*32)/32+'px'+s.slice(m[0].length):s)};set.__film=true;Object.defineProperty(C.prototype,'font',{configurable:true,enumerable:true,get:d.get,set})}})();`;
-// Before any page script: the host flag, the seek fix, the clock and the font sizes above.
-export const HOST_FLAG = `window.filmHost={version:'0.1',name:'film',seekNudge:${SEEK_NUDGE_SECONDS},pictureClock:${process.platform === 'darwin'},reuseWakeFrame:${process.platform === 'win32'},videoOnDemand:${process.platform === 'win32'}};${SEEK_INSIDE_FRAME}${FILM_CLOCK}${FONT_GRID}`;
+// A title can wait on fonts.load in film.ready. Chromium rejects it when none of a face's
+// local() names are installed, even though CSS can still draw the title in its next font.
+// Treat only that case as no matching face. A bad URL, missing file or other rejected promise
+// must still stop the edit. The same script runs in Studio, exports and the Community inspector.
+function localFontFallback() {
+  const fonts = document.fonts;
+  if (!fonts?.load || fonts.load.__film) return;
+  const load = fonts.load;
+  const family = name => name.replace(/^["']|["']$/g, '').toLowerCase();
+  function localOnly(query) {
+    const style = document.createElement('span').style;
+    style.font = query;
+    const name = family(style.fontFamily);
+    if (!name || name.includes(',')) return false;
+    const faces = [...fonts].filter(face => family(face.family) === name);
+    if (!faces.some(face => face.status === 'error')) return false;
+    // FontFace doesn't expose its source. Account for every face in the family, including
+    // imported rules. If a script added a face or a sheet is unreadable, keep the error.
+    const sources = [];
+    const seen = new Set();
+    function visit(sheet) {
+      if (!sheet || seen.has(sheet)) return;
+      seen.add(sheet);
+      for (const rule of sheet.cssRules) {
+        if (rule.type === CSSRule.FONT_FACE_RULE && family(rule.style.fontFamily) === name) {
+          sources.push(rule.style.getPropertyValue('src'));
+        } else if (rule.type === CSSRule.IMPORT_RULE) visit(rule.styleSheet);
+        else if (rule.cssRules) visit(rule);
+      }
+    }
+    for (const sheet of [...document.styleSheets, ...document.adoptedStyleSheets]) visit(sheet);
+    return faces.length === sources.length && sources.every(src =>
+      /^local\("[^"]*"\)(?:,\s*local\("[^"]*"\))*$/i.test(src));
+  }
+  fonts.load = function (query, ...rest) {
+    return load.call(this, query, ...rest).catch(error => {
+      if (this === fonts && error?.name === 'NetworkError' && typeof query === 'string') {
+        try { if (localOnly(query)) return []; } catch { /* Keep the original exception. */ }
+      }
+      throw error;
+    });
+  };
+  fonts.load.__film = true;
+}
+// Before any page script: the host flag, the seek fix, the clock and font handling above.
+export const HOST_FLAG = `window.filmHost={version:'0.1',name:'film',seekNudge:${SEEK_NUDGE_SECONDS},pictureClock:${process.platform === 'darwin'},reuseWakeFrame:${process.platform === 'win32'},videoOnDemand:${process.platform === 'win32'}};${SEEK_INSIDE_FRAME}${FILM_CLOCK}${FONT_GRID}(${localFontFallback})();`;
 // For a host that keeps a film's pages open while a person watches (Studio's preview), after HOST_FLAG: how many WebGL
 // contexts the page has made, as `filmHost.gl`. A browser gives one process only so many (16), and takes the oldest
 // away past that, so the timeline keeps few of the pages that draw in 3D open at once, and many more of those that made
@@ -92,7 +138,7 @@ const TEXT_DIR = new URL('library/text/text/files/', import.meta.resolve('openfi
    video effects with their workers, and live grading
    (what they import of the kernel, a page is served by the kernel's vision-assets.mjs, beside them) */
 const PAGE_MODULES = new Set(['scrub-window.mjs', 'mask-path.mjs', 'clip-audio.mjs', 'ducking.mjs', 'clip-motion.mjs', 'color-motion.mjs', 'text-scan.mjs', 'hevc-preview.mjs', 'hevc-preview-playback.mjs', 'hevc-preview-surfaces.mjs', 'hevc-preview-native.mjs', 'hevc-preview-scene.mjs', 'hevc-preview-stage.mjs', 'hevc-preview-motion.mjs', 'hevc-preview-near.mjs', 'video-effects.mjs', 'video-lut.mjs', 'video-fill.mjs', 'kept-picture.mjs', 'finish.mjs', 'clip-mask.mjs', 'mask-motion.mjs', 'layer-place.mjs', 'layer-mask.mjs', 'vision-preview.mjs', 'vision-cache.mjs', 'vision-input-cache.mjs', 'vision-worker.mjs',
-  'vision-sam.mjs', 'vision-track.mjs', 'vision-analyzer.mjs', 'vision-matting.mjs', 'vision-face.mjs', 'vision-find.mjs', 'vision-refine.mjs', 'vision-parse.mjs', 'vision-composite.mjs', 'vision-outline.mjs']);
+  'vision-sam.mjs', 'vision-track.mjs', 'vision-analyzer.mjs', 'vision-matting.mjs', 'vision-face.mjs', 'vision-find.mjs', 'vision-refine.mjs', 'vision-parse.mjs', 'vision-composite.mjs', 'vision-outline.mjs', 'avc-preview.mjs']);
 /* read as the host starts, as the timeline and film-doc.mjs above are: they are one set, each asking the others for what
    it needs by name, and one read later, after an update put new files in their place, asks the old ones for a name they
    do not have, and no film is drawn until the app starts again */
@@ -180,6 +226,8 @@ export function folderFiles(root, { inject = PAGE_INJECT, timelineInject = injec
   /** @type {Map<string, string>} */
   const photos = new Map();
   const packets = previewPackets();
+  const avcIndex = avcPreviewIndexes();
+  let avcRequests = 0;
   const files = folderServer(root, {
     headers: extraHeaders, missed, parallelMedia, everyPicture, pageIdentity: Boolean(snapshot) && !clipView && inject === PAGE_INJECT,
     prepare: (file, query, source, response) => {
@@ -298,13 +346,23 @@ export function folderFiles(root, { inject = PAGE_INJECT, timelineInject = injec
       res.writeHead(200, { ...extraHeaders, 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' }).end(OVERRIDES);
       return true;
     }
-    if (path.endsWith('/__film/hevc-index') || path.endsWith('/__film/hevc-packets')) {
+    if (path.endsWith('/__film/avc-index') || path.endsWith('/__film/hevc-index') || path.endsWith('/__film/hevc-packets')) {
       const address = query?.get('of') ?? '';
+      const avc = path.endsWith('/__film/avc-index');
+      if (avc && (avcRequests >= 12 || query?.getAll('of').length !== 1)) {
+        res.writeHead(200, { ...extraHeaders, 'content-type': 'application/json', 'cache-control': 'no-store' }).end('null');
+        return true;
+      }
+      if (avc) {
+        avcRequests++;
+        res.once('close', () => { avcRequests--; });
+      }
       const samples = path.endsWith('/__film/hevc-packets');
       const stop = new AbortController();
       const cancel = () => stop.abort();
       res.once('close', cancel);
       void probeMedia(root, address, async file => {
+        if (avc) return avcIndex(file, stop.signal);
         if (!/\.(mov|mp4|m4v)$/i.test(file)) return null;
         if (samples) {
           const frame = query?.get('frame');
@@ -660,11 +718,19 @@ function inspectOwnPageReveals() {
   return count;
 }
 
+const registrationReason = (reason) => ['script', 'missingScript', 'timeout'].includes(reason) ? reason : undefined;
+function requestLabel(message, origin, registration) {
+  const name = message.replace(`${origin}/`, '');
+  return registration ? name.split(/[?#]/, 1)[0] : name;
+}
+
 export class FrameError extends Error {
   /** @type {string[]} Project-relative files the local server returned 404 for. */
   missingFiles = [];
   /** @type {string | undefined} The timeline clip that rejected film.ready while loading its own source. */
   pageReadyClip;
+  /** @type {'missingScript' | 'script' | 'timeout' | undefined} */
+  pageReadyReason;
   /** @type {string | undefined} The clip whose trim exceeds its measured source duration. */
   trimPastEndClip;
 }
@@ -848,6 +914,10 @@ const HOLDS_LOAD = new Set(['document', 'stylesheet', 'script', 'image', 'font',
 
 /** One web page in one browser tab. */
 export class FilmPage {
+  // A metadata tab is eligible for calibration only until its first draw,
+  // including an unsuccessful seek during an earlier picture check.
+  drawnOnce = false;
+
   static async open(browser, origin, entry, { scale = 1, size = null, transparent = false, black = false, pictureOnly = false, offline = false, network = {}, loadMs = 60_000, waitMs = 10_000, readyMs = READY_MS, onVideoNotShown = videoNotShown, overlayFrom = null, pageFacts = undefined, pageObserver = undefined } = {}) {
     const film = new FilmPage();
     film.problems = [];
@@ -891,12 +961,20 @@ export class FilmPage {
        that size allows, where an editor's preview keeps them as it always did */
     await film.context.addInitScript((pictureOnly) => {
       Object.defineProperty(window, '__filmExact', { value: true });
+      // A page's first script can throw before the timeline can observe its document.
+      // Remember only that document's failure, never a stack or a signed request URL.
+      if (window !== window.top) {
+        const failed = () => { window.__filmInitScriptError = true; };
+        window.addEventListener('error', failed, { once: true });
+        window.addEventListener('unhandledrejection', failed, { once: true });
+      }
       // Apply to nested timelines as well as the film being previewed.
       if (pictureOnly) Object.defineProperty(window, '__filmPictureOnly', { value: true });
     }, pictureOnly);
     film.captureCanvas = pageObserver === observeCanvas;
     if (pageObserver) await film.context.addInitScript(pageObserver);
     film.page = await film.context.newPage();
+    await observeDecoders(film.context, film.page);
     if (networkUse?.pages && !networkUse.external && pageFacts?.network === networkUse &&
         pageFacts.entry === entry && pageFacts.scale === scale && !size) {
       await film.page.addInitScript(({ href, clips }) => {
@@ -1003,11 +1081,11 @@ export class FilmPage {
       });
     }
     /* what else the page said, once (not what `said` already says), and failed files by their path in the folder */
-    const failed = (said = '') => {
-      const req = [...new Set(problems.filter((p) => p.kind === 'request').map((p) => p.message.replace(`${origin}/`, '')))]
+    const failed = (said = '', registration = false) => {
+      const req = [...new Set(problems.filter((p) => p.kind === 'request').map((p) => requestLabel(p.message, origin, registration)))]
         .filter((m) => !said.includes(m.slice(m.indexOf(' ') + 1)));
       /* by its first line: what is said is cut there */
-      const err = problems.filter((p) => p.kind === 'error').map((p) => p.message.replace(/^Error: /, '')).filter((m) => !said.includes(m.split('\n')[0]));
+      const err = registration ? [] : problems.filter((p) => p.kind === 'error').map((p) => p.message.replace(/^Error: /, '')).filter((m) => !said.includes(m.split('\n')[0]));
       return `${err.length ? `; the page threw: ${err.join(' | ')}` : ''}${req.length ? `; failed to load: ${req.join(', ')}` : ''}`;
     };
     /* Windows can briefly run out of network buffers while loading either the page or a module it needs to
@@ -1050,7 +1128,7 @@ export class FilmPage {
       } catch (error) {
         if (typeof error?.filmTrimPastEndClip === 'string') return { trimPastEndClip: error.filmTrimPastEndClip, reason: error.message };
         if (typeof error?.filmPageReadyClip !== 'string') throw error;
-        return { pageReadyClip: error.filmPageReadyClip, reason: error.message };
+        return { pageReadyClip: error.filmPageReadyClip, pageReadyReason: error.filmPageReadyReason, reason: error.message };
       }
       await document.fonts?.ready;
       /* a page without a size of its own, opened on its own, is 1920 × 1080, or its clip's `size` (inside a film it
@@ -1063,7 +1141,10 @@ export class FilmPage {
       if (!('pageReadyClip' in result || 'trimPastEndClip' in result)) return result;
       const error = new Error(result.reason);
       if ('trimPastEndClip' in result) error.trimPastEndClip = result.trimPastEndClip;
-      else error.pageReadyClip = result.pageReadyClip;
+      else {
+        error.pageReadyClip = result.pageReadyClip;
+        error.pageReadyReason = result.pageReadyReason;
+      }
       throw error;
     }).catch(async (e) => {
       const late = e instanceof FrameError ? await stuck(film.page) : '';
@@ -1074,10 +1155,11 @@ export class FilmPage {
       } else {
         const why = String(e.message).replace(/^page\.evaluate: /, '').split('\n')[0].replace(/^Error: /, '');
         /* the built-in timeline says what failed in its own words; a page's own ready is named as such */
-        message = `${entry.startsWith('__film/') ? why : `film.ready failed: ${why}`}${failed(why)}`;
+        message = `${entry.startsWith('__film/') ? why : `film.ready failed: ${why}`}${failed(why, e.pageReadyReason)}`;
       }
       const error = new FrameError(message);
       if (e.pageReadyClip !== undefined) error.pageReadyClip = e.pageReadyClip;
+      error.pageReadyReason = registrationReason(e.pageReadyReason);
       if (e.trimPastEndClip !== undefined) error.trimPastEndClip = e.trimPastEndClip;
       error.missingFiles = problems.flatMap((p) => p.missingPath ? [p.missingPath] : []);
       throw error;
@@ -1104,15 +1186,16 @@ export class FilmPage {
    * `timeoutMs` (one that says nothing of how far it is, `timeoutMs` after it began; see whileMoving). The page is
    * told which picture of the frame this is (SPEC §2): `sample` of `samples` the host averages (motion blur), and
    * whether it is a `preview` (a quick look: Studio's, `look`'s) rather than the film's own picture.
-   * @returns {Promise<{ asked: boolean, late: boolean, lateFile: boolean }>} whether the drawing asked for a font, or a file, it did not wait for
+   * @returns {Promise<{ asked: boolean, late: boolean, lateFile: boolean, svg: boolean }>} resource waits and eligibility to reuse SVG warm-ups
    */
-  async drawOnce(t, { timeoutMs = 60_000, sample = 0, samples = 1, preview = false, captureNext = false, surface = null } = {}) {
+  async drawOnce(t, { timeoutMs = 60_000, sample = 0, samples = 1, preview = false, captureNext = false, svgOverlay = false, surface = null } = {}) {
+    this.drawnOnce = true;
     /* the sample is said with the frame: a page's noise is seeded by it, so it may be why */
     const frame = `frame(${Number(t.toFixed(3))}${samples > 1 ? `, sample ${sample} of ${samples}` : ''})`;
-    const describe = (message) => {
+    const describe = (message, registration = false) => {
       const why = String(message).replace(/^page\.evaluate: /, '').split('\n')[0].replace(/^Error: /, '');
       const origin = new URL(this.page.url()).origin;
-      const failed = [...new Set(this.problems.filter((p) => p.kind === 'request').map((p) => p.message.replace(`${origin}/`, '')))]
+      const failed = [...new Set(this.problems.filter((p) => p.kind === 'request').map((p) => requestLabel(p.message, origin, registration)))]
         .filter((m) => !/^net::ERR_ABORTED /.test(m) && !why.includes(m.slice(m.indexOf(' ') + 1)));
       const said = /^clip "/.test(why) ? why : `${frame} threw: ${why}`;
       return `${said}${failed.length ? ` (failed to load: ${failed.join(', ')})` : ''}`;
@@ -1135,6 +1218,7 @@ export class FilmPage {
           ? window.__filmFailedPage(error) : null;
         return { frameError: String(error?.message ?? error),
           image: typeof page?.image === 'string' ? page.image : '',
+          ready: page?.ready === true, readyReason: page?.readyReason,
           localVideoTimedOut: location.pathname.endsWith('/film.html') && typeof window.__filmLocalVideoTimeout === 'function' && window.__filmLocalVideoTimeout(error) === true,
           page: typeof page?.clip === 'string' && typeof page?.source === 'string' ? { clip: page.clip, source: page.source } : null };
       }
@@ -1224,8 +1308,11 @@ export class FilmPage {
       // A fresh video callback plus an immediate CDPScreenshotNewSurface capture needs no intervening
       // layout frame if the surrounding layers have already painted this exact state. Commit flat changes
       // once and keep both waits for filters, 3D, an author's loop or a layer just coming into view.
-      const ready = captureNext && !asked && !waited.size && (captureNext === 'canvas'
-        ? window.__filmPresentedCanvas?.() : window.__filmPresentedVideo?.(stillPictures, true));
+      const canPresent = captureNext && !asked && !waited.size;
+      const svg = canPresent && captureNext !== 'canvas' && !unseen && window.__filmPresentedSvg?.();
+      const overlay = captureNext === 'svg-video' && !unseen;
+      const ready = svg || (canPresent && (captureNext === 'canvas'
+        ? window.__filmPresentedCanvas?.() : window.__filmPresentedVideo?.(stillPictures, true, overlay)));
       // A drawable canvas signals its own completed paint. A synchronous,
       // same-origin card can wait for that exact record instead of polling
       // the display twice. Leave the media and author-loop waits intact.
@@ -1251,8 +1338,9 @@ export class FilmPage {
       const lateEntries = performance.getEntriesByType('resource').filter((entry) => entry.startTime >= startedAt && entry.responseEnd > endedAt);
       const late = lateEntries.length > 0;
       const lateFile = lateEntries.some((entry) => !['css', 'video', 'audio'].includes(entry.initiatorType));
-      return { videos: window.__filmVideos?.() ?? null, pageReveals: !!window.filmHost?.pendingPageReveals?.size, asked, late, lateFile };
-    }, [t, { sample, samples, preview }, captureNext && !preview && samples === 1 && (this.captureCanvas ? 'canvas' : 'video'),
+      return { videos: window.__filmVideos?.() ?? null, pageReveals: !!window.filmHost?.pendingPageReveals?.size,
+        asked, late, lateFile, svg: overlay ? ready === 'svg-video' : svg };
+    }, [t, { sample, samples, preview }, captureNext && !preview && samples === 1 && (this.captureCanvas ? 'canvas' : svgOverlay ? 'svg-video' : 'video'),
       captureNext && !this.captureCanvas ? this.stillPictures?.() : null, surface, !!this.context.unseen]).catch((e) => {
       throw new FrameError(describe(e.message));
     });
@@ -1263,11 +1351,14 @@ export class FilmPage {
     const result = await whileMoving(this.page, drawn, timeoutMs, why, { progress: drawingProgress, stopped })
       .catch(async (e) => { throw e.message === why || e.message === stopped ? new FrameError(`${e.message}${await stuck(this.page)}`) : e; });
     if (typeof result?.frameError === 'string') {
-      const message = describe(result.frameError);
+      const message = describe(result.frameError, result.ready);
       const image = result.image;
       const error = new PageFrameError(image && !message.includes(image) ? `${message} (visible image: ${image})` : message);
       error.localVideoTimedOut = result.localVideoTimedOut === true;
-      if (result.page) error.pageFrameFailure = { ...result.page, time: t };
+      if (result.page && result.ready) {
+        error.pageReadyClip = result.page.clip;
+        error.pageReadyReason = registrationReason(result.readyReason);
+      } else if (result.page) error.pageFrameFailure = { ...result.page, time: t };
       throw error;
     }
     this.pageReveals = result?.pageReveals === true;
@@ -1282,7 +1373,7 @@ export class FilmPage {
         throw new FrameError(`this browser never showed the film's video frames (${videos.unshown} sought), so its picture would be black. On Windows, updating the graphics driver can help.`);
       }
     }
-    return { asked: result?.asked === true, late: result?.late === true, lateFile: result?.lateFile === true };
+    return { asked: result?.asked === true, late: result?.late === true, lateFile: result?.lateFile === true, svg: result?.svg === true };
   }
 
   /**
@@ -1294,15 +1385,19 @@ export class FilmPage {
    * nothing while it draws and is drawn once, as before.
    */
   async seek(t, options = {}) {
+    this.svgReady = false;
     for (let round = 0; ; round++) {
       const before = this.asked;
-      const { asked, late, lateFile } = await this.drawOnce(t, options);
+      const { asked, late, lateFile, svg } = await this.drawOnce(t, options);
       /* what this drawing asked for and did not wait for: a font still loading when frame(t) returned, or a file it
          began while it drew that was not through by then (one still on its way is in `loading`; one it waited for
          came in before frame(t) returned and is neither). A page that loads inside frame(t) and waits for it, which
          SPEC §2 allows, is drawn once. */
       const onItsWay = [...this.loading.entries()].filter(([, ordinal]) => ordinal > before);
-      if (round >= 1 || !(asked || late || onItsWay.length > 0)) return;
+      if (round >= 1 || !(asked || late || onItsWay.length > 0)) {
+        this.svgReady = svg && !round && !this.pageReveals;
+        return;
+      }
       const file = lateFile || onItsWay.some(([r]) => !['font', 'media'].includes(r.resourceType()));
       if (round === 0 && (asked || file)) this.redrawn?.push({ t, font: asked, file });
       /* still loading when the time is up: a page that keeps asking for things while it draws is not waited for */

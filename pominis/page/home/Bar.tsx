@@ -6,13 +6,14 @@
  */
 import './home.css';
 import * as React from 'react';
-import { COMMUNITY_ICON as Community } from '../../../packages/openfilm/studio/ui/src/components/feature-kinds.tsx';
+import { ToolsIcon } from '../../../packages/openfilm/studio/ui/src/components/ToolsIcon.tsx';
 import { useOpenFilmAccount, useProviders } from '../../../packages/openfilm/studio/ui/src/lib/providers.ts';
 import { useLanguageChoice, useT } from '../../../packages/openfilm/studio/ui/src/i18n/index.ts';
 import { Tooltip } from '../../../packages/openfilm/studio/ui/src/components/Tooltip.tsx';
 import { shortcutHint } from '../../../packages/openfilm/studio/ui/src/lib/shortcut-hint.ts';
 import { settleWorkbenches } from '../../../packages/openfilm/studio/ui/src/studio/hub.ts';
 import { BRAND } from '../../brand.mjs';
+import { openAssets, toTools, useToolsShown } from '../Assets.tsx';
 import { by, tongue } from '../tongue.ts';
 import { online, useEarly } from '../online.ts';
 import { away, inBrowser, sitePage } from './Films.tsx';
@@ -26,7 +27,6 @@ const SAY = {
   fresh: { zh: '新建项目', en: 'New project', ja: '新規プロジェクト', ko: '새 프로젝트', es: 'Proyecto nuevo' },
   assets: { zh: '资产', en: 'Assets', ja: 'アセット', ko: '에셋', es: 'Recursos' },
   watch: { zh: '社区作品', en: 'Community', ja: 'コミュニティ作品', ko: '커뮤니티 작품', es: 'Comunidad' },
-  plugins: { zh: '插件', en: 'Plugins', ja: 'プラグイン', ko: '플러그인', es: 'Complementos' },
   search: { zh: '搜索', en: 'Search', ja: '検索', ko: '검색', es: 'Buscar' },
   signIn: { zh: '登录', en: 'Sign in', ja: 'サインイン', ko: '로그인', es: 'Iniciar sesión' },
   desktop: { zh: '桌面版', en: 'Desktop', ja: 'デスクトップ版', ko: '데스크톱', es: 'Escritorio' },
@@ -54,34 +54,6 @@ export function Watch({ className }: { className?: string }) {
       <Sign name="smart_display" />
       <span>{by(SAY.watch)}</span>
     </a>
-  );
-}
-/** On this platform the community are the films and those who make them. What there is to add, plugins and skills, OpenFilm has in stores, and these have a place of their own here. */
-export function Plugins({
-  className,
-  here,
-  onHere,
-  alone,
-}: {
-  className?: string;
-  here: boolean;
-  onHere(): void;
-  /** Its sign alone. */ alone?: boolean;
-}) {
-  const word = by(SAY.plugins);
-  return (
-    <button
-      type="button"
-      className={className}
-      title={word}
-      aria-label={word}
-      aria-current={here ? 'page' : undefined}
-      data-navigation-page="store"
-      onClick={onHere}
-    >
-      <Community size={22} aria-hidden />
-      {alone ? null : <span>{word}</span>}
-    </button>
   );
 }
 /** Over the places of the open bar: what one looks for, in a window over the page (OpenFilm's, which ⌘K opens too). */
@@ -270,7 +242,7 @@ export function Top({ onFold }: { onFold(): void }) {
 }
 interface Folded {
   page: string | null;
-  onPage(page: 'home' | 'projects' | 'library' | 'store'): void;
+  onPage(page: 'home' | 'projects' | 'library'): void;
   onNew(): void;
   onSearch(): void;
   onOpen(): void;
@@ -281,6 +253,8 @@ export function Rail({ page, onPage, onNew, onSearch, onOpen, children }: Folded
   const t = useT();
   const open = t('desktopNavigation.sidebarShow');
   const mark = React.useRef<HTMLButtonElement>(null);
+  const inTools = useToolsShown() && page === 'library';
+  const tools = t('desktopNavigation.libToolsHead');
   /* folded with the keyboard: it stays at what folds and opens */
   React.useEffect(() => {
     if (document.activeElement?.matches('[data-project-sidebar-trigger]')) mark.current?.focus({ preventScroll: true });
@@ -306,13 +280,22 @@ export function Rail({ page, onPage, onNew, onSearch, onOpen, children }: Folded
           title={assetsWord()}
           aria-label={assetsWord()}
           data-rail-page="library"
-          aria-current={page === 'library' ? 'page' : undefined}
-          onClick={() => (page === 'library' ? onOpen() : onPage('library'))}
+          aria-current={page === 'library' && !inTools ? 'page' : undefined}
+          onClick={() => (page === 'library' && !inTools ? onOpen() : openAssets())}
         >
           {assetsSign}
         </button>
         <Watch />
-        <Plugins alone here={page === 'store' || page === 'community'} onHere={() => onPage('store')} />
+        <button
+          type="button"
+          title={tools}
+          aria-label={tools}
+          data-rail-page="tools"
+          aria-current={inTools ? 'page' : undefined}
+          onClick={toTools}
+        >
+          <ToolsIcon />
+        </button>
       </nav>
       <div className="pmb-foot">{children}</div>
     </aside>

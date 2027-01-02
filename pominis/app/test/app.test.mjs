@@ -76,7 +76,8 @@ test("no address of OpenFilm's own app is left: nothing can bring theirs over ou
 
 test("where a person reads a name in the app's own windows it is ours", () => {
   /* there they know their own skill by its words, in an assistant's folder */ for (const file of theirs.filter(
-    (one) => says(one) && one !== 'apps/desktop/src/agent-skills.mjs',
+    /* nor is what OpenFilm's service answers read by anybody here */ (one) =>
+      says(one) && !['apps/desktop/src/agent-skills.mjs', 'apps/desktop/src/deepseek-offer.mjs'].includes(one),
   ))
     assert.doesNotMatch(bare(text(file)), /(?<![A-Za-z$])OpenFilm(?![A-Za-z])/, file);
   assert.match(text('apps/desktop/src/main.mjs'), /details\.serviceName !== 'Pominis Studio'/);
@@ -149,6 +150,14 @@ test('our plugin finds every file it asks for from where it lies in the app, whi
         `${file} asks for ${asked}: the app has no ${lies}`,
       );
     }
+});
+
+test("the box around our assistant's commands goes along: its packager sees the sandbox's package, and our files for it are there", async () => {
+  const { importsOf } = await import('../../../apps/desktop/scripts/node-programs.mjs');
+  const named = importsOf(text('apps/desktop/src/pi-agent.mjs')); // what it is not named lies in the archive, where the app's Node reads nothing
+  assert.ok(named.includes('@anthropic-ai/sandbox-runtime') && named.includes('openfilm/pominis/web/box/box.mjs'), named.join(' '));
+  assert.ok(JSON.parse(read('apps/desktop/package.json')).dependencies['@anthropic-ai/sandbox-runtime'], 'a dependency of the app');
+  for (const file of ['box', 'door', 'fence', 'files', 'studio']) assert.match(`pominis/web/box/${file}.mjs`, RUNS);
 });
 
 test('what the start from a terminal runs of the app lies outside its archive, also what is started by its path', () => {

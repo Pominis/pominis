@@ -24,7 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { useOtherProjects, useProjectMedia } from '../../packages/openfilm/studio/ui/src/lib/other-projects.ts';
-import { librarySpot } from '../../packages/openfilm/studio/ui/src/lib/library-kinds.ts';
+import { isToolKind, librarySpot, useLibrarySpot } from '../../packages/openfilm/studio/ui/src/lib/library-kinds.ts';
 import { useLibraryWall } from '../../packages/openfilm/studio/ui/src/lib/library-wall.ts';
 import { useProviders } from '../../packages/openfilm/studio/ui/src/lib/providers.ts';
 import { savedSources } from '../../packages/openfilm/studio/ui/src/lib/saved.ts';
@@ -119,6 +119,13 @@ export const openAssets = () => {
   landed(ALL);
   goTo(ALL);
 };
+/** OpenFilm's Tools (skills, connectors, plugins, voices), which are pages of its Library too. */
+export const toTools = () => sideHistory.open({ page: 'library', place: 'skill', at: '' });
+/** Whether one of them is what the Library shows. */
+export const useToolsShown = () => {
+  const { kind } = useLibrarySpot('page');
+  return usePlace() === null && isToolKind(kind);
+};
 /** The website led here, once the page can be led on; the address is as always afterwards. */
 export function fromSite() {
   const url = new URL(location.href);
@@ -162,16 +169,10 @@ export function MadeRow({ className, here, onShow }: { className?: string; here:
     </button>
   );
 }
-/** `places`: OpenFilm's, drawn in `column`. */
-export function AssetsPage({
-  places,
-  children,
-}: {
-  places(column: React.RefObject<HTMLElement | null>): React.ReactNode;
-  children: React.ReactNode;
-}) {
+/** `places`: OpenFilm's own. Its Tools, which are drawn in the same page, are no assets and have none of this beside them. */
+export function AssetsPage({ places, children }: { places: React.ReactNode; children: React.ReactNode }) {
   const now = usePlace();
-  const column = React.useRef<HTMLElement>(null);
+  const tools = useToolsShown();
   /* each place is a step, here and back (backWay.ts) */
   React.useEffect(() => {
     const { kind, at } = librarySpot('page');
@@ -195,11 +196,11 @@ export function AssetsPage({
   );
   return (
     <div className="pma-page">
-      {paned ? (
-        <aside ref={column} className="pma-side" data-testid="assets-places">
+      {tools ? null : paned ? (
+        <aside className="pma-side" data-testid="assets-places">
           <h1>{assetsName()}</h1>
           {own}
-          <Inside.Provider value>{places(column)}</Inside.Provider>
+          <Inside.Provider value>{places}</Inside.Provider>
         </aside>
       ) : now === null ? null : (
         <div className="pma-top">{own}</div>

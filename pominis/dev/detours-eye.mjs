@@ -49,7 +49,7 @@ export function eyeDetours({ page, id, words, say, shot, pause, until, zh, origi
       await one.locator('summary').click();
       const text = await one.locator('pre').innerText();
       say(
-        text.startsWith(readFileSync(join(root, 'LICENSE'), 'utf8').trim()),
+        text.startsWith(readFileSync(join(root, 'packages/openfilm/LICENSE'), 'utf8').trim()),
         "eye: OpenFilm's among them, its copyright and licence whole",
         text.slice(0, 60),
       );

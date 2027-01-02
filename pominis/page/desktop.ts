@@ -6,8 +6,29 @@ interface Said {
   desktop?: string[];
 }
 const said = (): Said => (typeof window === 'undefined' ? {} : (window as { openfilmWeb?: Said }).openfilmWeb ?? {});
+/** What people have published that runs code of its own (../money/routes.mjs), asked for again at most every half minute while somebody looks. */
+let shared: readonly string[] = [];
+let asked = 0;
+function learn(): void {
+  if (Date.now() - asked < 30_000) return;
+  asked = Date.now();
+  void fetch('/api/pominis/desktop')
+    .then((res) => (res.ok ? (res.json() as Promise<string[]>) : shared))
+    .then(
+      (all) => {
+        shared = all;
+      },
+      () => {},
+    );
+}
 /** `id`: a plugin's or a skill's, whose it is and its name (`openfilm/blender`). */
-export const onDesktop = (id: string) => online() && (said().desktop ?? []).includes(id.toLowerCase());
+export function onDesktop(id: string): boolean {
+  if (!online()) return false;
+  learn();
+  const one = id.toLowerCase();
+  return (said().desktop ?? []).includes(one) || shared.includes(one);
+}
+if (online()) learn();
 export const inDesktop = () =>
   by({
     zh: '桌面版可用',

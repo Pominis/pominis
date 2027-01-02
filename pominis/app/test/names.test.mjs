@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { BRAND } from '../../brand.mjs';
 import { changes, named } from '../../dev/ours.mjs';
-import { inCode, inWords, says } from '../names.mjs';
+import { RULES, inCode, inWords, says } from '../names.mjs';
+import { ruled } from '../../page/rules.mjs';
 import { asText, forPage, licences } from '../licences.mjs';
 import { asTyped } from '../../page/steps.ts';
 
@@ -45,7 +46,8 @@ test('names things are found by stay, so that a project opens in both programs',
   const layout = "const NOTE = 'NOTE OpenFilm subtitle layout v1 ';";
   assert.equal(inCode(layout, 'a.mjs'), layout, 'a mark in a file of the person’s');
   for (const file of files.filter((one) => one.endsWith('.mjs') && says(one))) {
-    const [was, now] = [read(file), named(file, read(file))];
+    const now = named(file, read(file));
+    const was = RULES.reduce((text, rule) => (rule.file === file ? ruled(text, rule) : text), read(file)); // a rule may say one more of them itself
     const marks = (text) => (text.match(/\.openfilm\b|OPENFILM_\w+|x-openfilm-\w+|openfilm\/(?!pominis\/)[\w./-]+/g) ?? []).sort().join(); // openfilm/pominis/… is ours, where it lies in the app
     if (was !== now && !file.endsWith('openfilm-command.mjs')) assert.equal(marks(now), marks(was), file);
   }

@@ -624,6 +624,7 @@
     "presetCustom": "カスタム",
     "presetCustomHint": "設定を調整済みです。続けて編集するか、別のプリセットを選べます。",
     "presetDefault": "デフォルト",
+    "previewRefreshing": "プレビューを更新しています。表示されている内容を確認してから書き出してください。",
     "projectFolder": "フォルダー",
     "projectFolderHint": "プロジェクトフォルダーのコピー。そのまま開けます。",
     "projectHint": "キャッシュは含まれません。プロジェクトを開くと OpenFilm が作り直します。",
@@ -645,6 +646,10 @@
     "qBitrate": "ビットレート",
     "qHigh": "高画質",
     "qMaster": "マスター",
+    "encoderApple": "Apple ハードウェアのみ",
+    "appleUnavailable": "H.264 または HEVC のハードウェアエンコードに対応する Apple シリコン搭載 Mac が必要です。",
+    "appleLimits": "Apple 専用モードでは先頭のカバーをオフにし、画質か平均ビットレートを選択してください。サイズとピークの制限は使えません。",
+    "appleHint": "Apple 専用モードではエンコード失敗時に停止します。ビットレートは平均目標値で、映像の合成方式は別に決まります。",
     "encoderMode": "動画エンコーダー",
     "encoderAutomatic": "自動",
     "encoderSoftware": "ソフトウェアエンコード",
@@ -774,6 +779,30 @@
     "close": "閉じる"
   },
   "exportTray": {
+    "compositionRoutes": {
+      "native": "ネイティブ合成",
+      "layers": "レイヤー合成",
+      "direct": "素材を直接読み込み",
+      "saved": "レンダリング済みの区間",
+      "browser": "ブラウザ描画",
+      "grade": "{name} カラー補正"
+    },
+    "encoderReasons": {
+      "rateSoftware": "macOS の自動モードでは、ビットレートを制限するためにソフトウェアエンコードを使用します。",
+      "required": "Apple ハードウェアのみ。ソフトウェアへの切り替えは無効です。",
+      "average": "Apple ハードウェアのみ。ビットレートは平均目標値です。",
+      "browserVT": "ブラウザは {count} 個のプレーヤーで VideoToolbox の使用を報告しました。",
+      "decodeScope": "ネイティブ MovieReader にはハードウェアデコードが必要です。ブラウザと FFmpeg のハードウェアデコードセッションは未確認です。",
+      "software": "ソフトウェアを指定しました。",
+      "hardware": "ハードウェアを自動選択しました。",
+      "format": "形式に合わせて自動選択しました。",
+      "retry": "エンコードエラー後に再試行しました。",
+      "unexpected": "ハードウェア限定時に予期せずエンコーダーが変わりました。",
+      "changed": "レンダラーがエンコーダーを変更しました。"
+    },
+    "encoderReason": "選択理由",
+    "composition": "映像合成",
+    "encoder": "エンコーダー",
     "more": "その他",
     "social": "複数のプラットフォームに投稿…",
     "showFailureDetails": "書き出しに失敗しました。エラーの詳細を開くと、内容を確認してコピーできます。",
@@ -805,6 +834,11 @@
     "pageFrameFailure": "タイムラインの {time} 秒でページクリップ「{clip}」（{source}）のフレームを描画できませんでした。ページの frame() 関数と参照リソースを確認し、もう一度書き出してください。",
     "clipFrameFailure": "「{clip}」（{source}）の素材を書き出す際に {time} 秒でエラーが発生しました。ページの描画処理を確認し、もう一度書き出してください。",
     "rendererClipFailure": "「{clip}」（{source}）の処理中にレンダラーが停止しました。もう一度書き出してください。再度停止する場合は、このクリップと素材を確認してください。",
+    "pageLoad": {
+      "script": "クリップ「{clip}」（{source}）のスクリプトの起動時にエラーが発生しました。ページで window.film.frame() を定義できるよう、構文と依存関係を確認してください。",
+      "missingScript": "クリップ「{clip}」（{source}）に必要なスクリプトが見つかりません。ファイルを復元するかパスを修正して再試行してください。",
+      "timeout": "クリップ「{clip}」（{source}）の読み込みがタイムアウトしました。起動時にページが window.film.frame() を定義し、必要なリソースを読み込めるか確認してください。"
+    },
     "pageReadyFailure": "ページクリップ「{clip}」（{source}）の読み込みに失敗しました。ページのスクリプトと参照リソースを確認し、もう一度書き出してください。",
     "missingAudioTrack": "クリップ「{clip}」で素材「{source}」の音声トラック {requested} が選択されています。素材の音声トラック数は {available} です。このクリップで使用可能なトラックを選び、再度書き出してください。",
     "destinationAccess": {

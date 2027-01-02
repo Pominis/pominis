@@ -13,7 +13,7 @@
  *   another place for the projects                 online a project lies in one's Studio; files go up and down by the browser
  *   diagnostics, updates, a proxy for GitHub       about the program on that machine
  *   Avatar                                        a presenter is filmed by a service with a key of one's own
- *   works that start a program of their own        `desktop` in ../plugins.json: Python with its packages, a Chrome that draws, an encoder
+ *   works that start a program of their own        `desktop` in ../plugins.json: a Chrome that draws, an encoder
  *
  *   services with a key of one's own               online one makes with Pominis, out of the credits
  *

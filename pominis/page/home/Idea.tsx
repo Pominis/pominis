@@ -28,6 +28,7 @@ export interface IdeaBox {
     words: string,
     things: Thing[],
   ): void;
+  /** What was said into the microphone, where one writes. */ insertSpoken(words: string): void;
   /** The window of the library, without an "@". */ library(): void;
   /** What a guest had given in the window before signing in: it becomes theirs, and stands in the words. */ take(
     theirs: Kept['mine'],
@@ -73,6 +74,7 @@ export const Idea = React.forwardRef<
   React.useImperativeHandle(ref, () => ({
     focus: () => editor.current?.focus(),
     put: (words) => editor.current?.setText(words, now.current.pool),
+    insertSpoken: (words) => editor.current?.insertSpoken(words),
     given(words, things) {
       const marks = things.map(mark);
       const all = [...now.current.pool.filter(({ id }) => !marks.some((one) => one.id === id)), ...marks];
